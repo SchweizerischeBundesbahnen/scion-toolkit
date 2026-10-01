@@ -37,6 +37,17 @@
     <!-- Render column splitters. -->
     <sci-table-columns (contextmenu)="onContextMenuOpen($event)" [rows]="rows()"/>
   </sci-table-grid>
+
+  <!--eslint-disable-next-line @angular-eslint/template/click-events-have-key-events,@angular-eslint/template/interactive-supports-focus -->
+  <!-- inside viewport for style container queries as variables are defined on viewport -->
+  <!-- manual has no light dismiss, may be configurable, but not auto, but hint, see mdn: https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/popover-->
+  <!-- Disable keyboard accelerators for row actions, as triggering an action via accelerator on the hovered row is unexpected. -->
+  <sci-toolbar [name]="rowActionsToolbarName"
+               (click)="onRowActionsToolbarClick()"
+               (wheel)="onRowActionToolbarWheel($event)"
+               [acceleratorTarget]="[]"
+               popover="manual"
+               class="row-actions"/>
 </sci-table-viewport>
 
 <!-- Scrollbars -->

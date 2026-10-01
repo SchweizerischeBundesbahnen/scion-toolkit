@@ -8,8 +8,8 @@
  * SPDX-License-Identifier: EPL-2.0
  */
 
-import {Component, computed, DestroyRef, effect, ElementRef, inject, input, output, Provider, untracked, viewChild, viewChildren, ViewEncapsulation} from '@angular/core';
-import {SciTable, SciTableEvent} from './table.model';
+import {Component, computed, DestroyRef, effect, ElementRef, inject, Injector, input, output, Provider, Signal, untracked, viewChild, viewChildren, ViewEncapsulation} from '@angular/core';
+import {SciTable, SciTableEvent, skeletonRowId} from './table.model';
 import {ɵSCI_TABLE, ɵSciTable} from './ɵtable.model';
 import {SciScrollbarComponent} from '@scion/components/viewport';
 import {dimension} from '@scion/components/dimension';
@@ -23,9 +23,9 @@ import {SciTableViewportComponent} from './table-viewport.component';
 import {SciTableGridComponent} from './table-grid.component';
 import {SciTableBodyComponent} from './table-body.component';
 import {SciTableHeaderComponent} from './table-header/table-header.component';
-import {ɵisEventFromInput, SciAttributesDirective} from '@scion/components/common';
+import {SciAttributesDirective, ɵisEventFromInput} from '@scion/components/common';
 import {SciIconComponent} from '@scion/components/icon';
-import {contributeMenu, installMenuAccelerators, SciMenuRef, SciMenuService} from '@scion/components/menu';
+import {contributeMenu, installMenuAccelerators, SciMenuRef, SciMenuService, SciToolbarComponent} from '@scion/components/menu';
 import {UUID} from '@scion/toolkit/uuid';
 
 /**
@@ -120,6 +120,7 @@ import {UUID} from '@scion/toolkit/uuid';
     SciTextPipe,
     SciThrobberComponent,
     SciIconComponent,
+    SciToolbarComponent,
   ],
   providers: [
     provideSciTable(),
@@ -149,19 +150,23 @@ export class SciTableComponent<T = unknown, ID = T> {
   private readonly _menuService = inject(SciMenuService);
   private readonly _host = inject(ElementRef).nativeElement as HTMLElement;
 
-  private readonly _viewport = viewChild.required(SciTableViewportComponent, {read: ElementRef});
+  private readonly _viewport: Signal<ElementRef<HTMLElement>> = viewChild.required(SciTableViewportComponent, {read: ElementRef});
   private readonly _viewportClient = viewChild.required(SciTableGridComponent, {read: ElementRef});
   private readonly _tableHeader = viewChild(SciTableHeaderComponent, {read: ElementRef});
   private readonly _tableBody = viewChild.required(SciTableBodyComponent, {read: ElementRef});
   private readonly _itemSizeSyntheticElement = viewChild.required<ElementRef<HTMLElement>>('item_size_synthetic_element');
   private readonly _cellPaddingSyntheticElement = viewChild.required<ElementRef<HTMLElement>>('cell_padding_synthetic_element');
+  private readonly _rowActionsToolbar = viewChild.required(SciToolbarComponent);
+  private readonly _rowActionsToolbarElement: Signal<ElementRef<HTMLElement>> = viewChild.required(SciToolbarComponent, {read: ElementRef<HTMLElement>});
 
   protected readonly rows = viewChildren(SciTableRowComponent);
+  protected readonly rowActionsToolbarName = `toolbar:${UUID.randomUUID()}` as const;
 
   constructor() {
     this.connectToModel();
     this.scrollActiveRowIntoViewport();
     this.installContextMenu();
+    this.contributeRowActions();
   }
 
   protected onRowPrimaryAction(event: SciTableEvent<ID>): void {
@@ -196,6 +201,19 @@ export class SciTableComponent<T = unknown, ID = T> {
     }
   }
 
+  protected onRowActionsToolbarClick(): void {
+    const hoveredRowIndex = this.table().hoveredIndex();
+    const hoveredTreeNode = hoveredRowIndex !== -1 ? (this.table().visibleRows() ?? [])[hoveredRowIndex] : undefined;
+    const hoveredRow = hoveredTreeNode && this.table().rowsById().get(hoveredTreeNode.id);
+    this.table().setActiveItem(hoveredRow!.id as ID);
+  }
+
+  protected onRowActionToolbarWheel(event: WheelEvent): void {
+    // Enable scrolling when hoving toolbar.
+    this._viewport().nativeElement.scrollBy({top: event.deltaY});
+    event.preventDefault();
+  }
+
   private connectToModel(): void {
     const viewportDimension = dimension(this._viewport);
     const viewportClientDimension = dimension(this._viewportClient);
@@ -203,11 +221,12 @@ export class SciTableComponent<T = unknown, ID = T> {
     const tableBodyDimension = dimension(this._tableBody);
     const cellPadding = dimension(this._cellPaddingSyntheticElement);
     const itemSizeDimension = dimension(this._itemSizeSyntheticElement);
+    const rowActionsDimension = dimension(this._rowActionsToolbarElement);
 
     effect(onCleanup => {
       const name = this.name();
       const table = this.table();
-      const viewport = this._viewport().nativeElement as HTMLElement;
+      const viewport = this._viewport().nativeElement;
 
       untracked(() => {
         table.connect(name, {
@@ -219,6 +238,7 @@ export class SciTableComponent<T = unknown, ID = T> {
           cellPadding: computed(() => cellPadding().clientWidth),
           headerHeight: computed(() => tableHeaderDimension()?.offsetHeight ?? 0),
           itemHeight: computed(() => itemSizeDimension().offsetHeight),
+          rowActionsHeight: computed(() => rowActionsDimension().offsetHeight),
           scrollToTop: () => viewport.scrollTo({top: 0}),
         });
         onCleanup(() => table.disconnect());
@@ -234,7 +254,7 @@ export class SciTableComponent<T = unknown, ID = T> {
       }
 
       untracked(() => {
-        const viewport = this._viewport().nativeElement as HTMLElement;
+        const viewport = this._viewport().nativeElement;
         const viewportHeight = this.table().tableViewRef()?.viewportHeight() ?? 0;
         const itemHeight = this.table().tableViewRef()?.itemHeight() ?? 0;
         const activeIndex = this.table().rowIndexById().get(activeItem) ?? -1;
@@ -251,6 +271,49 @@ export class SciTableComponent<T = unknown, ID = T> {
           viewport.scrollTop = activeRowBottom - viewportHeight;
         }
       });
+    });
+  }
+
+  private contributeRowActions(): void {
+    const injector = inject(Injector);
+
+    // Contribute row actions and display toolbar popover.
+    effect(onCleanup => {
+      const rowActionsFactoryFn = this.table().rowActions;
+      if (!rowActionsFactoryFn) {
+        return;
+      }
+
+      const hoveredRowIndex = this.table().hoveredIndex();
+      const hoveredTreeNode = hoveredRowIndex !== -1 ? (this.table().visibleRows() ?? [])[hoveredRowIndex] : undefined;
+      const hoveredRow = hoveredTreeNode && this.table().rowsById().get(hoveredTreeNode.id);
+      if (!hoveredRow || hoveredRow.id === skeletonRowId) {
+        return;
+      }
+
+      const toolbarElement = this._rowActionsToolbarElement().nativeElement;
+      untracked(() => {
+        // Contribute row actions for hovered row.
+        const contribution = contributeMenu(this.rowActionsToolbarName, toolbar => {
+          rowActionsFactoryFn(toolbar, hoveredRow.item!, hoveredRow.index);
+        }, {injector});
+
+        // Display row actions popover.
+        toolbarElement.showPopover();
+
+        onCleanup(() => {
+          toolbarElement.hidePopover();
+          contribution.dispose();
+        });
+      });
+    });
+
+    // Track whether menu has been opened in row actions toolbar.
+    effect(onCleanup => {
+      if (this._rowActionsToolbar().menuOpen()) {
+        this.table().rowActionsMenuOpen.set(true);
+        onCleanup(() => this.table().rowActionsMenuOpen.set(false));
+      }
     });
   }
 
