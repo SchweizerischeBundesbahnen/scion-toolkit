@@ -25,8 +25,9 @@ import {SciTableBodyComponent} from './table-body.component';
 import {SciTableHeaderComponent} from './table-header/table-header.component';
 import {SciAttributesDirective, ɵisEventFromInput} from '@scion/components/common';
 import {SciIconComponent} from '@scion/components/icon';
-import {contributeMenu, installMenuAccelerators, SciMenuRef, SciMenuService, SciToolbarComponent} from '@scion/components/menu';
 import {UUID} from '@scion/toolkit/uuid';
+import {contributeMenu, installMenuAccelerators, SciMenuRef, SciMenuService, SciToolbarComponent} from '@scion/components/menu';
+import {fromEvent} from 'rxjs';
 
 /**
  * Provides a table to display tabular or hierarchical data.
@@ -157,7 +158,7 @@ export class SciTableComponent<T = unknown, ID = T> {
   private readonly _itemSizeSyntheticElement = viewChild.required<ElementRef<HTMLElement>>('item_size_synthetic_element');
   private readonly _cellPaddingSyntheticElement = viewChild.required<ElementRef<HTMLElement>>('cell_padding_synthetic_element');
   private readonly _rowActionsToolbar = viewChild.required(SciToolbarComponent);
-  private readonly _rowActionsToolbarElement: Signal<ElementRef<HTMLElement>> = viewChild.required(SciToolbarComponent, {read: ElementRef<HTMLElement>});
+  private readonly _rowActionsToolbarElement: Signal<ElementRef<HTMLElement>> = viewChild.required('row_actions', {read: ElementRef<HTMLElement>});
 
   protected readonly rows = viewChildren(SciTableRowComponent);
   protected readonly rowActionsToolbarName = `toolbar:${UUID.randomUUID()}` as const;
@@ -301,9 +302,17 @@ export class SciTableComponent<T = unknown, ID = T> {
         // Display row actions popover.
         toolbarElement.showPopover();
 
+        // Dispose contribution when closing the popover (e.g., via light dismiss).
+        const onCloseSubscription = fromEvent<ToggleEvent>(toolbarElement, 'toggle').subscribe(event => {
+          if (event.newState === 'closed') {
+            contribution.dispose();
+          }
+        });
+
         onCleanup(() => {
           toolbarElement.hidePopover();
           contribution.dispose();
+          onCloseSubscription.unsubscribe();
         });
       });
     });

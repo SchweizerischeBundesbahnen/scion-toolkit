@@ -42,12 +42,14 @@
   <!-- inside viewport for style container queries as variables are defined on viewport -->
   <!-- manual has no light dismiss, may be configurable, but not auto, but hint, see mdn: https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/popover-->
   <!-- Disable keyboard accelerators for row actions, as triggering an action via accelerator on the hovered row is unexpected. -->
-  <sci-toolbar [name]="rowActionsToolbarName"
-               (click)="onRowActionsToolbarClick()"
-               (wheel)="onRowActionToolbarWheel($event)"
-               [acceleratorTarget]="[]"
-               popover="manual"
-               class="row-actions"/>
+  <div class="row-actions" popover="hint" #row_actions>
+    <sci-toolbar [name]="rowActionsToolbarName"
+                 (click)="onRowActionsToolbarClick()"
+                 (wheel)="onRowActionToolbarWheel($event)"
+                 [acceleratorTarget]="[]"
+                 class="row-actions"/>
+
+  </div>
 </sci-table-viewport>
 
 <!-- Scrollbars -->
