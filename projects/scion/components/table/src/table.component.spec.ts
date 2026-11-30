@@ -6889,7 +6889,7 @@ describe('Table', () => {
       const table = new TablePO(fixture);
       await table.waitUntilStable();
 
-      model.select([33, 65, 66, 64, 11]);
+      model.select([11, 33, 64, 65, 66]);
       await table.waitUntilStable();
 
       expect(model.selectedItems().length).toBe(5);
@@ -6966,6 +6966,87 @@ describe('Table', () => {
       // Row should be selected when it's back in the filter.
       await table.column({name: 'column:number'})?.filter(null);
       expect(table.row({index: 2}).isSelected()).toBeTrue();
+    });
+
+    it('should not select elements with disabled selection', async () => {
+      const items: Record<string, string[]> = {
+        ['1']: ['1.1', '1.2'],
+        ['2']: ['2.1'],
+        ['3']: [],
+      };
+      const {fixture, model} = createSciTableComponent(sciTable({
+        datasource: provideTableDatasource(signal<string[]>(Object.keys(items)), item => items[item] ?? []),
+        columns: table => table.addStringColumn({
+          name: 'column:number',
+          value: item => item,
+        }),
+        selectable: false,
+        injector: TestBed.inject(Injector),
+      }));
+
+      const table = new TablePO(fixture);
+      await table.waitUntilStable();
+
+      model.select(['1.1']);
+      await table.waitUntilStable();
+      expect(model.selectedItems()).toEqual([]);
+      expect(table.rows.length).toBe(5);
+      expect(table.rows.at(0)!.isExpanded()).toEqual(true);
+      expect(table.rows.at(1)!.isActive()).toEqual(true);
+    });
+
+    it('should select last element with single selection', async () => {
+      const items: Record<string, string[]> = {
+        ['1']: ['1.1', '1.2'],
+        ['2']: ['2.1'],
+        ['3']: [],
+        ['4']: ['4.1'],
+      };
+      const {fixture, model} = createSciTableComponent(sciTable({
+        datasource: provideTableDatasource(signal<string[]>(Object.keys(items)), item => items[item] ?? []),
+        columns: table => table.addStringColumn({
+          name: 'column:number',
+          value: item => item,
+        }),
+        selectable: 'single',
+        injector: TestBed.inject(Injector),
+      }));
+
+      const table = new TablePO(fixture);
+      await table.waitUntilStable();
+
+      model.select(['1.1', '2.1', '4.1']);
+      await table.waitUntilStable();
+      expect(model.selectedItems()).toEqual(['4.1']);
+      expect(table.rows.length).toBe(5);
+      expect(table.rows.at(3)!.isExpanded()).toEqual(true);
+      expect(table.rows.at(4)!.isActive()).toEqual(true);
+    });
+
+    it('should activate last element with multi selection', async () => {
+      const items: Record<string, string[]> = {
+        ['1']: ['1.1', '1.2'],
+        ['2']: ['2.1'],
+        ['3']: [],
+        ['4']: ['4.1'],
+      };
+      const {fixture, model} = createSciTableComponent(sciTable({
+        datasource: provideTableDatasource(signal<string[]>(Object.keys(items)), item => items[item] ?? []),
+        columns: table => table.addStringColumn({
+          name: 'column:number',
+          value: item => item,
+        }),
+        injector: TestBed.inject(Injector),
+      }));
+
+      const table = new TablePO(fixture);
+      await table.waitUntilStable();
+
+      model.select(['1.1', '2.1', '4.1']);
+      await table.waitUntilStable();
+      expect(model.selectedItems()).toEqual(['1.1', '2.1', '4.1']);
+      expect(table.rows.length).toBe(8);
+      expect(table.rows.at(7)!.isActive()).toEqual(true);
     });
   });
 

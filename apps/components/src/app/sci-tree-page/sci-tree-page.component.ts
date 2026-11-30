@@ -100,7 +100,7 @@ export default class SciTreePageComponent {
       .addGroup(menu => menu
         .addMenuItem({label: 'Copy', icon: 'scion:copy', disabled: activeFile === undefined, onSelect: () => this.copyFiles(selection), accelerator: {key: 'C', ctrl: true}})
         .addMenuItem({label: 'Copy Path', disabled: activeFile === undefined, onSelect: () => this.copyFilePath(activeFile!)})
-        .addMenuItem({label: 'Paste', icon: 'scion:copy', disabled: computed(() => !this._fileService.canPaste()), onSelect: () => this.pasteFiles(activeFile, selection), accelerator: {key: 'V', ctrl: true}}),
+        .addMenuItem({label: 'Paste', icon: 'scion:paste', disabled: computed(() => !this._fileService.canPaste()), onSelect: () => this.pasteFiles(activeFile, selection), accelerator: {key: 'V', ctrl: true}}),
       )
       .addGroup(menu => menu.addMenuItem({label: 'Rename...', icon: 'scion:edit', disabled: activeFile === undefined, onSelect: () => this.renameFile(activeFile!), accelerator: {key: 'F2'}}))
       .addGroup(menu => menu.addMenuItem({label: 'Delete', icon: 'scion:delete', disabled: selection.length === 0, onSelect: () => this._fileService.deleteFiles(selection), accelerator: {key: 'Delete'}}));

@@ -24,6 +24,7 @@ import {SciTableCellValuePreloader} from './table-cell-value-preloader';
 import {SciTableTree} from './table-tree.model';
 import {MaybeArray} from '@scion/toolkit/types';
 import {SciInMemoryTableDatasource} from './in-memory-table-datasource';
+import {coerceArray} from '@angular/cdk/coercion';
 
 /**
  * @docs-private Not public API. For internal use only.
@@ -556,8 +557,26 @@ export class ɵSciTable<T = unknown, ID = T> implements SciTable<ID> {
     });
   }
 
-  public select(ids: MaybeArray<ID>): void {
-    this._tableTree.select(ids);
+  public select(id: MaybeArray<ID>): void {
+    const ids = coerceArray(id);
+    if (ids.length === 0) {
+      return;
+    }
+
+    const lastId = ids.at(-1)!;
+    switch (this.selectable()) {
+      case 'multi':
+        void this._tableTree.reveal(ids).then(() => this._tableTree.setActiveNode(lastId));
+        this._tableTree.updateSelectedNodes(() => new Set(ids));
+        break;
+      case 'single':
+        void this._tableTree.reveal(lastId).then(() => this._tableTree.setActiveNode(lastId));
+        this._tableTree.updateSelectedNodes(() => new Set([lastId]));
+        break;
+      case false:
+        void this._tableTree.reveal(lastId).then(() => this._tableTree.setActiveNode(lastId));
+        break;
+    }
   }
 
   public expand(ids: MaybeArray<ID>): void {
