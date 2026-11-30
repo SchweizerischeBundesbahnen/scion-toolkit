@@ -232,6 +232,10 @@ export class RowPO {
     return this.element.hasAttribute('data-active');
   }
 
+  public isExpanded(): boolean {
+    return this.element.getAttribute('data-state') === 'expanded';
+  }
+
   public get rowIndex(): number {
     const rowIndex = this.element.getAttribute('data-row-index');
     if (rowIndex === null) {

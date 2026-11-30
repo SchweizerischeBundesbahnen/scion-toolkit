@@ -139,7 +139,7 @@ export class SciTableTree<ID> {
     this._selectedNodes.update(updateFn);
   }
 
-  public select(ids: MaybeArray<ID>): void {
+  public reveal(ids: MaybeArray<ID>): Promise<void> {
     const nodesById = this.unfilteredNodesById();
     const nodeIds = Arrays.coerce(ids);
 
@@ -148,21 +148,13 @@ export class SciTableTree<ID> {
       const node = nodesById.get(id);
 
       if (node?.parentId !== undefined && nodesById.has(node.parentId)) {
-        // Expand all nodes before the selected ones.
+        // Expand all ancestors of the nodes to reveal.
         this.expand(getPathFromRoot(nodesById.get(node.parentId)!, nodesById));
       }
     });
 
-    // Wait for viewport height to update after expanding nodes.
-    // Else scrollActiveRowIntoViewport operates on an old viewport height.
-    requestAnimationFrame(() => {
-      this._selectedNodes.set(new Set(nodeIds));
-
-      // Find and activate last item based on the visual index.
-      const lastItemIndex = Math.max(...nodeIds.map(id => this.nodeIndexById().get(id) ?? -1));
-      const lastItem = this.visibleNodes()[lastItemIndex]?.id;
-      this._activeNode.set(lastItem);
-    });
+    // Wait an animation frame for the viewport height to reflect the expanded nodes before callers use it, for example when scrolling the active row into view.
+    return new Promise(resolve => requestAnimationFrame(() => resolve()));
   }
 
   private getIds$(query: Partial<SciTableDatasourceQuery>, options: {injector: Injector}): Observable<SciTreeTableNode<ID>[]> {
