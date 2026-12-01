@@ -1,7 +1,6 @@
-# [22.9.0](https://github.com/SchweizerischeBundesbahnen/scion-toolkit/compare/components-22.8.0...components-22.9.0) (2026-12-01)
+## [22.9.1](https://github.com/SchweizerischeBundesbahnen/scion-toolkit/compare/components-22.9.0...components-22.9.1) (2026-12-01)
 
 
 ### Bug Fixes
 
-* **components/table:** prevent selecting row if selection is disabled ([6bda160](https://github.com/SchweizerischeBundesbahnen/scion-toolkit/commit/6bda1609775de3e6803190cb7e31d09caa628204))
-* **components/text:** support newline characters in translation params ([a0cd3eb](https://github.com/SchweizerischeBundesbahnen/scion-toolkit/commit/a0cd3ebf18cce2be771e0d3e3ad1bcced0664e36))
+* **components/table:** fix emptying selection ([a919823](https://github.com/SchweizerischeBundesbahnen/scion-toolkit/commit/a9198233d5d4fa653dc6fe2903c449d9b4f5415b))
