@@ -2035,6 +2035,7 @@ describe('Table', () => {
 
       const table = new TablePO(fixture);
       await table.waitUntilStable();
+      await waitUntilStable(() => destroyRefs.length === 2);
       expect(destroyRefs).toHaveSize(2);
       expect(destroyRefs[0]!.destroyed).toBeFalse(); // pageloader
       expect(destroyRefs[1]!.destroyed).toBeFalse(); // array datasource (after pageloader because preloader is async)
@@ -2042,6 +2043,7 @@ describe('Table', () => {
       // Force reload in page loader.
       await table.column({name: 'column:0'})!.toggleSort();
       await table.waitUntilStable();
+      await waitUntilStable(() => destroyRefs.length === 3);
       expect(destroyRefs).toHaveSize(3);
       expect(destroyRefs[0]!.destroyed).toBeTrue(); // pageloader
       expect(destroyRefs[1]!.destroyed).toBeFalse(); // array datasource
@@ -2050,6 +2052,7 @@ describe('Table', () => {
       // Force reload in page loader.
       await table.column({name: 'column:0'})!.toggleSort();
       await table.waitUntilStable();
+      await waitUntilStable(() => destroyRefs.length === 4);
       expect(destroyRefs).toHaveSize(4);
       expect(destroyRefs[0]!.destroyed).toBeTrue(); // pageloader
       expect(destroyRefs[1]!.destroyed).toBeFalse(); // array datasource
@@ -2059,6 +2062,7 @@ describe('Table', () => {
       // Force reload in array datasource and pageloader.
       data.set(['value 2']);
       await table.waitUntilStable();
+      await waitUntilStable(() => destroyRefs.length === 6);
       expect(destroyRefs).toHaveSize(6);
       expect(destroyRefs[0]!.destroyed).toBeTrue(); // pageloader
       expect(destroyRefs[1]!.destroyed).toBeTrue(); // array datasource
@@ -5372,12 +5376,14 @@ describe('Table', () => {
       }));
 
       await fixture.whenStable();
+      await waitUntilStable(() => destroyRefs.length === 1);
       expect(destroyRefs).toHaveSize(1);
       expect(destroyRefs[0]!.destroyed).toBeFalse();
 
       // Sort items, to force unfiltered getIds call.
       model.sort('column:number', false);
       await fixture.whenStable();
+      await waitUntilStable(() => destroyRefs.length === 2);
       expect(destroyRefs).toHaveSize(2);
       expect(destroyRefs[0]!.destroyed).toBeTrue();
       expect(destroyRefs[1]!.destroyed).toBeFalse();
@@ -5385,6 +5391,7 @@ describe('Table', () => {
       // Filter items, to force filtered getIds call.
       model.filter('test');
       await fixture.whenStable();
+      await waitUntilStable(() => destroyRefs.length === 3);
       expect(destroyRefs).toHaveSize(3);
       expect(destroyRefs[0]!.destroyed).toBeTrue();
       expect(destroyRefs[1]!.destroyed).toBeFalse(); // All items ref is still active.
@@ -5393,6 +5400,7 @@ describe('Table', () => {
       // Force another reload of the items.
       model.filter(null);
       await fixture.whenStable();
+      await waitUntilStable(() => destroyRefs.length === 3);
       expect(destroyRefs).toHaveSize(3);
       expect(destroyRefs[0]!.destroyed).toBeTrue();
       expect(destroyRefs[1]!.destroyed).toBeFalse(); // All items ref is still active.
@@ -5414,6 +5422,7 @@ describe('Table', () => {
       }));
 
       await fixture.whenStable();
+      await waitUntilStable(() => destroyRefs.length === 1);
       expect(destroyRefs).toHaveSize(1);
       expect(destroyRefs[0]!.destroyed).toBeFalse();
 
@@ -5421,6 +5430,7 @@ describe('Table', () => {
       model.reload();
       await fixture.whenStable();
 
+      await waitUntilStable(() => destroyRefs.length === 2);
       expect(destroyRefs).toHaveSize(2);
       expect(destroyRefs[0]!.destroyed).toBeTrue();
       expect(destroyRefs[1]!.destroyed).toBeFalse();
@@ -5428,6 +5438,7 @@ describe('Table', () => {
       // Force another reload of the items.
       model.reload();
       await fixture.whenStable();
+      await waitUntilStable(() => destroyRefs.length === 3);
       expect(destroyRefs).toHaveSize(3);
       expect(destroyRefs[0]!.destroyed).toBeTrue();
       expect(destroyRefs[1]!.destroyed).toBeTrue();

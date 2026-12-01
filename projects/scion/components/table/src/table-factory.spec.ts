@@ -11,7 +11,7 @@
 import {TestBed} from '@angular/core/testing';
 import {DestroyRef, effect, inject, Injector, runInInjectionContext, signal} from '@angular/core';
 import {SciComponentDescriptor, SciTemplateDescriptor} from '@scion/components/common';
-import {createSciTableComponent} from './testing/testing.util';
+import {createSciTableComponent, waitUntilStable} from './testing/testing.util';
 import {table, table as sciTable} from './table.factory';
 import {TablePO} from './table.po';
 import {provideTableDatasource, SciTreeTableNode, ɵprovideTableDatasource} from './table-datasource';
@@ -137,12 +137,14 @@ describe('Table Factory', () => {
     }));
 
     await fixture.whenStable();
+    await waitUntilStable(() => destroyRefs.length === 1);
     expect(destroyRefs).toHaveSize(1);
     expect(destroyRefs[0]!.destroyed).toBeFalse();
 
     // Invalidate reactive context.
     flag.set(true);
     await fixture.whenStable();
+    await waitUntilStable(() => destroyRefs.length === 2);
     expect(destroyRefs).toHaveSize(2);
     expect(destroyRefs[0]!.destroyed).toBeTrue();
     expect(destroyRefs[1]!.destroyed).toBeFalse();
@@ -150,6 +152,7 @@ describe('Table Factory', () => {
     // Invalidate reactive context.
     flag.set(false);
     await fixture.whenStable();
+    await waitUntilStable(() => destroyRefs.length === 3);
     expect(destroyRefs).toHaveSize(3);
     expect(destroyRefs[0]!.destroyed).toBeTrue();
     expect(destroyRefs[1]!.destroyed).toBeTrue();
