@@ -409,13 +409,14 @@
       <form>
         <section class="methods">
           <label>
-            <input [formField]="methodsForm.selectId" class="e2e-select-ids"/>
+            <input [formField]="methodsForm.selectId" class="e2e-select-ids" placeholder="Enter of items to select. Separate multiple ids by space."/>
           </label>
           <button type="button" (click)="onSelect()" class="e2e-select">Select</button>
         </section>
 
         <button type="button" (click)="onExpandAll()" class="e2e-expand-all">Expand All</button>
         <button type="button" (click)="onCollapseAll()" class="e2e-collapse-all">Collapse All</button>
+        <button type="button" (click)="onSelectAll()">Select All</button>
       </form>
     </ng-template>
 

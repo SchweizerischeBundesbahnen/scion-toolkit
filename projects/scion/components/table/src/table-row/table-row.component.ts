@@ -9,7 +9,7 @@
  */
 
 import {Component, inject, input, output, Signal, viewChild} from '@angular/core';
-import {SciTableEvent, SciTableRow, skeletonRowId} from '../table.model';
+import {SciTableEvent} from '../table.model';
 import {SciTableCellComponent} from '../table-cell/table-cell.component';
 import {ɵSCI_TABLE, ɵSciTable} from '../ɵtable.model';
 import {SciTableSelectionService} from '../table-selection.service';
@@ -17,6 +17,7 @@ import {contributeMenu, SciToolbarComponent} from '@scion/components/menu';
 import {UUID} from '@scion/toolkit/uuid';
 import {SciIconComponent} from '@scion/components/icon';
 import {ɵisEventFromButton, ɵisEventFromInput} from '@scion/components/common';
+import {SciTreeTableRow} from '../table-tree.model';
 
 @Component({
   selector: 'sci-table-row',
@@ -31,9 +32,9 @@ import {ɵisEventFromButton, ɵisEventFromInput} from '@scion/components/common'
     '[attr.data-active]': `row().active() ? '' : null`,
     '[attr.data-selected]': `row().selected() ? '' : null`,
     '[attr.data-hovered]': `row().hovered() ? '' : null`,
-    '[attr.data-level]': 'row().level',
-    '[attr.data-state]': `row().level !== undefined && row().hasChildren() ? (row().expanded() ? 'expanded' : 'collapsed') : null`,
-    '[style.--ɵsci-table-row-level]': 'row().level', // only set if hierarchical
+    '[attr.data-level]': 'row().level()',
+    '[attr.data-state]': `row().level() !== undefined && row().children.length ? (row().expanded() ? 'expanded' : 'collapsed') : null`,
+    '[style.--ɵsci-table-row-level]': 'row().level()', // only set if hierarchical
     '(click)': 'onRowClick($event)',
     '(contextmenu)': 'onRowClick($event)',
     '(dblclick)': 'onRowDblClick($event)',
@@ -43,7 +44,7 @@ import {ɵisEventFromButton, ɵisEventFromInput} from '@scion/components/common'
 })
 export class SciTableRowComponent<T, ID> {
 
-  public readonly row = input.required<SciTableRow<T, ID>>();
+  public readonly row = input.required<SciTreeTableRow<T, ID>>();
   public readonly primaryAction = output<SciTableEvent<ID>>();
 
   protected readonly table = inject<Signal<ɵSciTable<T, ID>>>(ɵSCI_TABLE);
@@ -57,29 +58,24 @@ export class SciTableRowComponent<T, ID> {
   }
 
   protected onRowClick(event: PointerEvent): void {
-    const row = this.row();
-    if (row.id === skeletonRowId) {
+    if (this.row().isLoading()) {
       return;
     }
-    const index = this.table().rowIndexById().get(row.id) ?? -1;
-    void this._selectionService.onRowClick(index, event);
+    void this._selectionService.onRowClick(this.row(), event);
   }
 
   protected onRowDblClick(event: MouseEvent): void {
-    const row = this.row();
-    if (row.id === skeletonRowId || ɵisEventFromInput(event) || ɵisEventFromButton(event)) {
+    if (this.row().isLoading() || ɵisEventFromInput(event) || ɵisEventFromButton(event)) {
       return;
     }
-    this.primaryAction.emit({sourceEvent: event, items: [row.id]});
+    this.primaryAction.emit({sourceEvent: event, items: [this.row().id]});
   }
 
   protected onRowMouseEnter(): void {
-    const row = this.row();
-    if (row.id === skeletonRowId) {
+    if (this.row().isLoading()) {
       return;
     }
-    const index = this.table().rowIndexById().get(row.id) ?? -1;
-    this.table().hoveredIndex.set(index);
+    this.table().setHoveredItem(this.row().id);
   }
 
   protected onRowMouseLeave(event: MouseEvent): void {
@@ -89,31 +85,30 @@ export class SciTableRowComponent<T, ID> {
       return;
     }
 
-    this.table().hoveredIndex.set(-1);
+    this.table().setHoveredItem(undefined);
   }
 
   protected onActionToolbarClick(event: PointerEvent): void {
-    const row = this.row();
-    if (row.id === skeletonRowId) {
+    if (this.row().isLoading()) {
       return;
     }
     event.stopPropagation(); // prevent selecting the row
-    this.table().setActiveItem(row.id);
+    this.table().setActiveItem(this.row().id);
   }
 
   protected onTreeNodeHandle(event: PointerEvent): void {
-    const row = this.row();
-    if (row.id === skeletonRowId) {
+    if (this.row().isLoading()) {
       return;
     }
     event.stopPropagation(); // prevent selecting the row
-    this.table().toggleRow(row.id);
+    this.table().toggleRow(this.row().id);
   }
 
   private contributeRowActions(): void {
     contributeMenu(this.rowActionsToolbarName, toolbar => {
-      if (this.row().id !== skeletonRowId) {
-        this.table().rowActions?.(toolbar, this.row().item, this.row().index);
+      const item = this.row().item()!;
+      if (!this.row().isLoading()) {
+        this.table().rowActions?.(toolbar, item, this.row().index());
       }
     });
   }

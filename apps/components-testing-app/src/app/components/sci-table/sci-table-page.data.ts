@@ -14,7 +14,13 @@ export class ProductService {
 
   public readonly products = linkedSignal(() => {
     const count = this.productCount();
-    return untracked(() => Products.generate(count));
+    return untracked(() => {
+      console.log('>>> [TablePageData] Generating data');
+      console.time('[TablePageData] Generating data');
+      const products = Products.generate(count);
+      console.timeEnd('[TablePageData] Generating data');
+      return products;
+    });
   });
 
   public readonly rootProducts = computed(() => this.products().filter(p => p.parentId === undefined));

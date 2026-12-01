@@ -8,11 +8,10 @@
  * SPDX-License-Identifier: EPL-2.0
  */
 
-import {Component, inject, input, signal} from '@angular/core';
+import {Component, inject, signal} from '@angular/core';
 import {SciSplitterComponent, SplitterMoveEvent} from '@scion/components/splitter';
 import {ɵSCI_TABLE} from '../ɵtable.model';
 import {SciTableColumnLike} from '../table.model';
-import {SciTableRowComponent} from '../table-row/table-row.component';
 import {SciTableColumnService} from '../table-column/table-column.service';
 import {SciTableColumnComponent} from '../table-column/table-column.component';
 
@@ -26,8 +25,6 @@ import {SciTableColumnComponent} from '../table-column/table-column.component';
   ],
 })
 export class SciTableColumnsComponent<T> {
-
-  public readonly rows = input.required<readonly SciTableRowComponent<unknown, unknown>[]>();
 
   protected readonly table = inject(ɵSCI_TABLE);
 
@@ -50,7 +47,7 @@ export class SciTableColumnsComponent<T> {
 
     // Clear the hovered row when resizing ends outside the splitter (for example, above or below it).
     if (!this._hovered()) {
-      this.table().hoveredIndex.set(-1);
+      this.table().setHoveredItem(undefined);
     }
   }
 
@@ -73,7 +70,7 @@ export class SciTableColumnsComponent<T> {
     // Do not clear the hovered row while dragging the resize handle, or quick movements will accidentally clear it.
     // If the mouse leaves the splitter during drag (above or below), the hovered row is unset when resizing ends.
     if (!this.table().resizing()) {
-      this.table().hoveredIndex.set(-1);
+      this.table().setHoveredItem(undefined);
     }
   }
 }

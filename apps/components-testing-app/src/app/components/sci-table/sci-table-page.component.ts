@@ -491,6 +491,11 @@ export default class SciTablePageComponent {
     this.tables().forEach(table => table.select(ids));
     this.methodsForm.selectId().reset('');
   }
+
+  protected onSelectAll(): void {
+    this.tables().forEach(table => table.select([]));
+    this.methodsForm.selectId().reset('');
+  }
 }
 
 interface ColumnForm {

@@ -84,4 +84,11 @@ export class ɵSingleActiveInjectorFactory {
     this._injector = ɵcreateDestroyableInjector({parent: this._options.parent, providers: this._options.providers, name: this._options.name});
     return this._injector;
   }
+
+  /**
+   * Destroys the created injector, if any.
+   */
+  public dispose(): void {
+    this._injector?.destroy();
+  }
 }

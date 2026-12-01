@@ -8,7 +8,7 @@
  * SPDX-License-Identifier: EPL-2.0
  */
 
-import {Component, computed, DestroyRef, effect, ElementRef, inject, input, output, Provider, untracked, viewChild, viewChildren, ViewEncapsulation} from '@angular/core';
+import {afterRenderEffect, Component, computed, DestroyRef, effect, ElementRef, inject, input, output, Provider, untracked, viewChild, ViewEncapsulation} from '@angular/core';
 import {SciTable, SciTableEvent} from './table.model';
 import {ɵSCI_TABLE, ɵSciTable} from './ɵtable.model';
 import {SciScrollbarComponent} from '@scion/components/viewport';
@@ -23,7 +23,7 @@ import {SciTableViewportComponent} from './table-viewport.component';
 import {SciTableGridComponent} from './table-grid.component';
 import {SciTableBodyComponent} from './table-body.component';
 import {SciTableHeaderComponent} from './table-header/table-header.component';
-import {ɵisEventFromInput, SciAttributesDirective} from '@scion/components/common';
+import {SciAttributesDirective, ɵisEventFromInput} from '@scion/components/common';
 import {SciIconComponent} from '@scion/components/icon';
 import {contributeMenu, installMenuAccelerators, SciMenuRef, SciMenuService} from '@scion/components/menu';
 import {UUID} from '@scion/toolkit/uuid';
@@ -156,12 +156,14 @@ export class SciTableComponent<T = unknown, ID = T> {
   private readonly _itemSizeSyntheticElement = viewChild.required<ElementRef<HTMLElement>>('item_size_synthetic_element');
   private readonly _cellPaddingSyntheticElement = viewChild.required<ElementRef<HTMLElement>>('cell_padding_synthetic_element');
 
-  protected readonly rows = viewChildren(SciTableRowComponent);
-
   constructor() {
     this.connectToModel();
     this.scrollActiveRowIntoViewport();
     this.installContextMenu();
+
+    effect(() => {
+      console.log('>>> [TableComponent] row count', this.table().rowCount());
+    });
   }
 
   protected onRowPrimaryAction(event: SciTableEvent<ID>): void {
@@ -192,7 +194,7 @@ export class SciTableComponent<T = unknown, ID = T> {
 
   protected onBodyClick(event: PointerEvent): void {
     if (event.target === this._tableBody().nativeElement) {
-      this.table().updateSelectedItems(() => new Set());
+      this.table().setSelectedItems([]);
     }
   }
 
@@ -227,7 +229,8 @@ export class SciTableComponent<T = unknown, ID = T> {
   }
 
   private scrollActiveRowIntoViewport(): void {
-    effect(() => {
+    // Wait an animation frame for the viewport height to reflect the tree structure.
+    afterRenderEffect(() => {
       const activeItem = this.table().activeItem();
       if (activeItem === undefined) {
         return;
@@ -237,9 +240,9 @@ export class SciTableComponent<T = unknown, ID = T> {
         const viewport = this._viewport().nativeElement as HTMLElement;
         const viewportHeight = this.table().tableViewRef()?.viewportHeight() ?? 0;
         const itemHeight = this.table().tableViewRef()?.itemHeight() ?? 0;
-        const activeIndex = this.table().rowIndexById().get(activeItem) ?? -1;
+        const activeRowIndex = this.table().activeRow()?.index() ?? -1;
 
-        const activeRowTop = activeIndex * itemHeight;
+        const activeRowTop = activeRowIndex * itemHeight;
         const activeRowBottom = activeRowTop + itemHeight;
         const scrollTop = viewport.scrollTop;
         const scrollBottom = scrollTop + viewportHeight;
@@ -276,7 +279,7 @@ export class SciTableComponent<T = unknown, ID = T> {
     }
 
     if (event.target === this._tableBody().nativeElement) {
-      this.table().updateSelectedItems(() => new Set());
+      this.table().setSelectedItems([]);
     }
 
     return this._menuService.open(this._contextMenuName, {anchor: event});
