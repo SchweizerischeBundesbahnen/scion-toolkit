@@ -559,11 +559,8 @@ export class ɵSciTable<T = unknown, ID = T> implements SciTable<ID> {
 
   public select(id: MaybeArray<ID>): void {
     const ids = coerceArray(id);
-    if (ids.length === 0) {
-      return;
-    }
+    const lastId = ids.at(-1);
 
-    const lastId = ids.at(-1)!;
     switch (this.selectable()) {
       case 'multi':
         void this._tableTree.reveal(ids).then(() => this._tableTree.setActiveNode(lastId));
@@ -571,7 +568,7 @@ export class ɵSciTable<T = unknown, ID = T> implements SciTable<ID> {
         break;
       case 'single':
         void this._tableTree.reveal(lastId).then(() => this._tableTree.setActiveNode(lastId));
-        this._tableTree.updateSelectedNodes(() => new Set([lastId]));
+        this._tableTree.updateSelectedNodes(() => new Set(ids.slice(-1)));
         break;
       case false:
         void this._tableTree.reveal(lastId).then(() => this._tableTree.setActiveNode(lastId));

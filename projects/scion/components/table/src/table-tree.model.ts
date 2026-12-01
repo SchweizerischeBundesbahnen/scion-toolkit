@@ -139,7 +139,7 @@ export class SciTableTree<ID> {
     this._selectedNodes.update(updateFn);
   }
 
-  public reveal(ids: MaybeArray<ID>): Promise<void> {
+  public reveal(ids: MaybeArray<ID> | undefined): Promise<void> {
     const nodesById = this.unfilteredNodesById();
     const nodeIds = Arrays.coerce(ids);
 
