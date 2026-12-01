@@ -6,6 +6,15 @@
 ## [Changelog][menu-changelog] > @scion/components
 
 
+# [22.9.0](https://github.com/SchweizerischeBundesbahnen/scion-toolkit/compare/components-22.8.0...components-22.9.0) (2026-12-01)
+
+
+### Bug Fixes
+
+* **components/table:** prevent selecting row if selection is disabled ([6bda160](https://github.com/SchweizerischeBundesbahnen/scion-toolkit/commit/6bda1609775de3e6803190cb7e31d09caa628204))
+* **components/text:** support newline characters in translation params ([a0cd3eb](https://github.com/SchweizerischeBundesbahnen/scion-toolkit/commit/a0cd3ebf18cce2be771e0d3e3ad1bcced0664e36))
+
+
 # [22.8.0](https://github.com/SchweizerischeBundesbahnen/scion-toolkit/compare/components-22.7.0...components-22.8.0) (2026-11-27)
 
 
@@ -21,7 +30,6 @@
 * **components/table:** support selecting items before they exist ([a992f4a](https://github.com/SchweizerischeBundesbahnen/scion-toolkit/commit/a992f4a472245e8f5c71518bfac0c99cdab7eb1e))
 * **components/menu:** ignore accelerator keystrokes from input controls ([1de9c4e](https://github.com/SchweizerischeBundesbahnen/scion-toolkit/commit/1de9c4ecc94fa16f7174b22d111e501a7a63ed41))
 * **components/menu:** prevent context menus from closing immediately in Safari ([62aeece](https://github.com/SchweizerischeBundesbahnen/scion-toolkit/commit/62aeecec39dc8d2341cdba132c3ee2ef097e24f5))
-
 
 
 # [22.7.0](https://github.com/SchweizerischeBundesbahnen/scion-toolkit/compare/components-22.6.0...components-22.7.0) (2026-11-11)
