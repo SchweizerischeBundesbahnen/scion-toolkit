@@ -6968,6 +6968,60 @@ describe('Table', () => {
       expect(table.row({index: 2}).isSelected()).toBeTrue();
     });
 
+    it('should set empty selection with disabled selection', async () => {
+      const {fixture, model} = createSciTableComponent(sciTable<number>({
+        datasource: signal([1, 2, 3]),
+        columns: table => table.addNumberColumn(value => value),
+        selectable: false,
+        injector: TestBed.inject(Injector),
+      }));
+
+      const table = new TablePO(fixture);
+      await table.waitUntilStable();
+
+      model.select([1]);
+      expect(model.selectedItems()).toEqual([]);
+
+      model.select([]);
+      expect(model.selectedItems()).toEqual([]);
+    });
+
+    it('should set empty selection with single selection', async () => {
+      const {fixture, model} = createSciTableComponent(sciTable<number>({
+        datasource: signal([1, 2, 3]),
+        columns: table => table.addNumberColumn(value => value),
+        selectable: 'single',
+        injector: TestBed.inject(Injector),
+      }));
+
+      const table = new TablePO(fixture);
+      await table.waitUntilStable();
+
+      model.select([1]);
+      expect(model.selectedItems()).toEqual([1]);
+
+      model.select([]);
+      expect(model.selectedItems()).toEqual([]);
+    });
+
+    it('should set empty selection with multi selection', async () => {
+      const {fixture, model} = createSciTableComponent(sciTable<number>({
+        datasource: signal([1, 2, 3]),
+        columns: table => table.addNumberColumn(value => value),
+        selectable: 'multi',
+        injector: TestBed.inject(Injector),
+      }));
+
+      const table = new TablePO(fixture);
+      await table.waitUntilStable();
+
+      model.select([1, 2]);
+      expect(model.selectedItems()).toEqual([1, 2]);
+
+      model.select([]);
+      expect(model.selectedItems()).toEqual([]);
+    });
+
     it('should not select elements with disabled selection', async () => {
       const items: Record<string, string[]> = {
         ['1']: ['1.1', '1.2'],
