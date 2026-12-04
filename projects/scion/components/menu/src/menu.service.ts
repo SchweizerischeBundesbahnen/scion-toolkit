@@ -286,7 +286,7 @@ export interface SciMenuOptions {
   /**
    * Allows associating arbitrary metadata with the operation.
    *
-   * @internal Not public API. Used by frameworks integrating the SCION Menu API. Applications should not use this property.
+   * @docs-private Not public API. Used by frameworks integrating the SCION Menu API. Applications should not use this property.
    */
   metadata?: {[key: string]: unknown};
 }

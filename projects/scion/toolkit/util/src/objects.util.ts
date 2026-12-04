@@ -108,7 +108,7 @@ export const Objects = {
    * Like {@link Object.keys}, but preserving the data type of keys.
    */
   keys: <T, P extends keyof T>(object: T): P[] => {
-    return Object.keys(object as Record<P, unknown>) as Array<P>;
+    return Object.keys(object as Record<  P, unknown>) as Array<P>;
   },
 
   /**

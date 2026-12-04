@@ -382,7 +382,11 @@ export class BeanManager {
       .from(initializersGroupedByRunlevel.keys())
       .sort((a, b) => (a - b)); // sort numerically, not alphabetically
 
+
+    console.log('>>> running initializers');
     for (const runlevel of runlevels) {
+    console.log(`>>> running initializers [${runlevel}/${runlevels}]`);
+
       this._runlevel$.next(runlevel);
       try {
         await Promise.all(initializersGroupedByRunlevel.get(runlevel)!.map(initializerFn => initializerFn()));
@@ -407,8 +411,8 @@ export class BeanManager {
    */
   private getOrConstructBeanInstance<T>(beanInfo: BeanInfo<T>): T {
     // Check if the bean is already constructed.
-    if (beanInfo.instance) {
-      return beanInfo.instance;
+    if (beanInfo.constructInstant !== undefined) {
+      return beanInfo.instance!;
     }
 
     // Construct the bean and decorate it.
