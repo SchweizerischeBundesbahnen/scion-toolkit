@@ -59,6 +59,13 @@
       }
 
       section.settings {
+
+        > hr {
+          all: unset;
+          height: 1px;
+          background-color: var(--sci-color-border);
+        }
+
         > button.reset {
           margin-top: 1.5em;
         }

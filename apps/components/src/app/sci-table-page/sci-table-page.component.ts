@@ -15,7 +15,6 @@ import {SCI_LOCALE, ɵcreateDestroyableInjector} from '@scion/components/common'
 import {contributeMenu, SciMenuFactory, SciToolbarFactory} from '@scion/components/menu';
 import {FieldValidationDirective} from '../common/field-validation.directive';
 import {SciTabbarComponent, SciTabDirective} from '@scion/components.internal/tabbar';
-import {MinMaxDirective} from '../common/min-max.directive';
 import {Router} from '@angular/router';
 import {VehicleService} from './vehicle.service';
 import {Vehicle, VehicleNode} from './vehicle.model';
@@ -38,7 +37,6 @@ import {timer} from 'rxjs';
     FieldValidationDirective,
     SciTabDirective,
     SciTabbarComponent,
-    MinMaxDirective,
     SciFilterFieldComponent,
     DesignTokenFormComponent,
   ],
@@ -346,7 +344,7 @@ export default class SciTablePageComponent {
       showGridlines: false,
       showZebraStriping: false,
       slowDatasource: false,
-      hierarchical: true,
+      hierarchical: false,
       visibleColumns: {
         id: false,
         vehicleId: true,
