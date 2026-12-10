@@ -407,8 +407,8 @@ export class BeanManager {
    */
   private getOrConstructBeanInstance<T>(beanInfo: BeanInfo<T>): T {
     // Check if the bean is already constructed.
-    if (beanInfo.instance) {
-      return beanInfo.instance;
+    if (beanInfo.constructInstant !== undefined) {
+      return beanInfo.instance!;
     }
 
     // Construct the bean and decorate it.

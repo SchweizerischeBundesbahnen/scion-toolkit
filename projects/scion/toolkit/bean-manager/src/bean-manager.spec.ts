@@ -376,6 +376,121 @@ describe('BeanManager', () => {
     expect(Beans.get(SomeSymbol)).toBe(someObject);
   });
 
+  it('should construct bean once if factory returns `null` (falsy)', () => {
+    const symbol = Symbol();
+
+    let constructionCount = 0;
+    Beans.register(symbol, {
+      useFactory: () => {
+        constructionCount++;
+        return null;
+      },
+    });
+
+    // Expect bean not be constructed.
+    expect(constructionCount).toBe(0);
+
+    // Expect bean to be constructed.
+    expect(Beans.get(symbol)).toBe(null);
+    expect(constructionCount).toBe(1);
+
+    // Expect bean not to be constructed again.
+    expect(Beans.get(symbol)).toBe(null);
+    expect(constructionCount).toBe(1);
+  });
+
+  it('should construct bean once if factory returns `undefined` (falsy)', () => {
+    const symbol = Symbol();
+
+    let constructionCount = 0;
+    Beans.register(symbol, {
+      useFactory: () => {
+        constructionCount++;
+        return undefined;
+      },
+    });
+
+    // Expect bean not be constructed.
+    expect(constructionCount).toBe(0);
+
+    // Expect bean to be constructed.
+    expect(Beans.get(symbol)).toBe(undefined);
+    expect(constructionCount).toBe(1);
+
+    // Expect bean not to be constructed again.
+    expect(Beans.get(symbol)).toBe(undefined);
+    expect(constructionCount).toBe(1);
+  });
+
+  it('should construct bean once if factory returns `false` (falsy)', () => {
+    const symbol = Symbol();
+
+    let constructionCount = 0;
+    Beans.register(symbol, {
+      useFactory: () => {
+        constructionCount++;
+        return false;
+      },
+    });
+
+    // Expect bean not be constructed.
+    expect(constructionCount).toBe(0);
+
+    // Expect bean to be constructed.
+    expect(Beans.get(symbol)).toBe(false);
+    expect(constructionCount).toBe(1);
+
+    // Expect bean not to be constructed again.
+    expect(Beans.get(symbol)).toBe(false);
+    expect(constructionCount).toBe(1);
+  });
+
+  it('should construct bean once if factory returns `0` (falsy)', () => {
+    const symbol = Symbol();
+
+    let constructionCount = 0;
+    Beans.register(symbol, {
+      useFactory: () => {
+        constructionCount++;
+        return 0;
+      },
+    });
+
+    // Expect bean not be constructed.
+    expect(constructionCount).toBe(0);
+
+    // Expect bean to be constructed.
+    expect(Beans.get(symbol)).toBe(0);
+    expect(constructionCount).toBe(1);
+
+    // Expect bean not to be constructed again.
+    expect(Beans.get(symbol)).toBe(0);
+    expect(constructionCount).toBe(1);
+  });
+
+  it('should construct bean once if factory returns an empty string (falsy)`', () => {
+    const symbol = Symbol();
+
+    let constructionCount = 0;
+    Beans.register(symbol, {
+      useFactory: () => {
+        constructionCount++;
+        return '';
+      },
+    });
+
+    // Expect bean not be constructed.
+    expect(constructionCount).toBe(0);
+
+    // Expect bean to be constructed.
+    expect(Beans.get(symbol)).toEqual('');
+    expect(constructionCount).toBe(1);
+
+    // Expect bean not to be constructed again.
+    expect(Beans.get(symbol)).toEqual('');
+    expect(constructionCount).toBe(1);
+  });
+
   it('should register a bean only if absent', () => {
     abstract class SomeSymbol {
     }
