@@ -23,7 +23,7 @@ import {SciTableViewportComponent} from './table-viewport.component';
 import {SciTableGridComponent} from './table-grid.component';
 import {SciTableBodyComponent} from './table-body.component';
 import {SciTableHeaderComponent} from './table-header/table-header.component';
-import {ɵisEventFromInput, SciAttributesDirective} from '@scion/components/common';
+import {SciAttributesDirective, ɵisEventFromInput} from '@scion/components/common';
 import {SciIconComponent} from '@scion/components/icon';
 import {contributeMenu, installMenuAccelerators, SciMenuRef, SciMenuService} from '@scion/components/menu';
 import {UUID} from '@scion/toolkit/uuid';
@@ -174,12 +174,16 @@ export class SciTableComponent<T = unknown, ID = T> {
   }
 
   protected async onContextMenuOpen(event: PointerEvent): Promise<void> {
-    if (this.table().contextMenu === undefined || ɵisEventFromInput(event) || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+    if (hasSelectedText(this._host.ownerDocument) || ɵisEventFromInput(event) || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
       return;
     }
 
     event.preventDefault();
     event.stopPropagation();
+
+    if (this.table().contextMenu === undefined) {
+      return;
+    }
 
     const menuRef = this._contextMenuRef = this.openContextMenu(event);
 
@@ -288,4 +292,8 @@ function provideSciTable(): Provider {
     provide: ɵSCI_TABLE,
     useFactory: () => inject(SciTableComponent).table,
   };
+}
+
+function hasSelectedText(ownerDocument: Document): boolean {
+  return (ownerDocument.getSelection()?.toString() ?? '').length > 0;
 }

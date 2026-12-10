@@ -6275,7 +6275,7 @@ describe('Table', () => {
       expect(onSelect).toHaveBeenCalledOnceWith([2]);
     });
 
-    it('should preserve the native context menu when none is configured', async () => {
+    it('should not show table context menu when not configured', async () => {
       const {fixture} = createSciTableComponent(sciTable<number>({
         datasource: signal([1, 2, 3]),
         columns: table => table.addNumberColumn(item => item),
@@ -6289,8 +6289,140 @@ describe('Table', () => {
       table.row({index: 1}).element.dispatchEvent(event);
       await table.waitUntilStable();
 
-      expect(event.defaultPrevented).toBeFalse();
       expect(document.querySelector<HTMLElement>('sci-menu')).toBeNull();
+    });
+
+    it('should not show native context menu (sci-table contextMenu configured)', async () => {
+      // Synthetic contextmenu events don't register an active browser pointer.
+      spyOn(Element.prototype, 'setPointerCapture').and.stub();
+
+      const {fixture} = createSciTableComponent(sciTable<number>({
+        datasource: signal([1, 2, 3]),
+        columns: table => table.addNumberColumn(item => item),
+        contextMenu: menu => menu.addMenuItem({
+          label: 'Delete',
+          cssClass: 'testee',
+          // eslint-disable-next-line @typescript-eslint/no-empty-function
+          onSelect: () => {
+          },
+        }),
+        injector: TestBed.inject(Injector),
+      }));
+
+      const table = new TablePO(fixture);
+      await table.waitUntilStable();
+
+      const event = new PointerEvent('contextmenu', {button: 2, buttons: 0, bubbles: true, cancelable: true});
+      table.row({index: 1}).element.dispatchEvent(event);
+      await table.waitUntilStable();
+
+      expect(event.defaultPrevented).toBeTrue();
+    });
+
+    it('should not show native context menu (sci-table contextMenu not configured)', async () => {
+      const {fixture} = createSciTableComponent(sciTable<number>({
+        datasource: signal([1, 2, 3]),
+        columns: table => table.addNumberColumn(item => item),
+        injector: TestBed.inject(Injector),
+      }));
+
+      const table = new TablePO(fixture);
+      await table.waitUntilStable();
+
+      const event = new PointerEvent('contextmenu', {button: 2, buttons: 0, bubbles: true, cancelable: true});
+      table.row({index: 1}).element.dispatchEvent(event);
+      await table.waitUntilStable();
+
+      expect(event.defaultPrevented).toBeTrue();
+    });
+
+    it('should show native context menu when text is selected (sci-table contextMenu configured)', async () => {
+      // Synthetic contextmenu events don't register an active browser pointer.
+      spyOn(Element.prototype, 'setPointerCapture').and.stub();
+
+      const {fixture} = createSciTableComponent(sciTable<number>({
+        datasource: signal([1, 2, 3]),
+        columns: table => table.addNumberColumn(item => item),
+        contextMenu: menu => menu.addMenuItem({
+          label: 'Delete',
+          cssClass: 'testee',
+          // eslint-disable-next-line @typescript-eslint/no-empty-function
+          onSelect: () => {
+          },
+        }),
+        rowBindings: bindings => bindings.addPartBinding('row:selectable'),
+        injector: TestBed.inject(Injector),
+      }));
+
+      const table = new TablePO(fixture);
+      await table.waitUntilStable();
+
+      // Make content selectable.
+      const styleSheet = new CSSStyleSheet();
+      styleSheet.insertRule(`
+        sci-table::part(row\\:selectable) {
+          user-select: text;
+        }
+      `);
+      document.adoptedStyleSheets.push(styleSheet);
+      TestBed.inject(DestroyRef).onDestroy(() => Arrays.remove(document.adoptedStyleSheets, styleSheet));
+
+      // Select some text.
+      const cell = table.row({index: 1}).cells[0]!.element;
+      const selection = cell.ownerDocument.getSelection()!;
+      const range = cell.ownerDocument.createRange();
+      range.selectNodeContents(cell);
+      selection.removeAllRanges();
+      selection.addRange(range);
+
+      expect(selection.toString().trim()).toBe('2');
+
+      const event = new PointerEvent('contextmenu', {button: 2, buttons: 0, bubbles: true, cancelable: true});
+      table.row({index: 1}).element.dispatchEvent(event);
+      await table.waitUntilStable();
+
+      expect(event.defaultPrevented).toBeFalse();
+    });
+
+    it('should show native context menu when text is selected (sci-table contextMenu not configured)', async () => {
+      // Synthetic contextmenu events don't register an active browser pointer.
+      spyOn(Element.prototype, 'setPointerCapture').and.stub();
+
+      const {fixture} = createSciTableComponent(sciTable<number>({
+        datasource: signal([1, 2, 3]),
+        columns: table => table.addNumberColumn(item => item),
+        rowBindings: bindings => bindings.addPartBinding('row:selectable'),
+        injector: TestBed.inject(Injector),
+      }));
+
+      const table = new TablePO(fixture);
+      await table.waitUntilStable();
+
+      // Make content selectable.
+      const styleSheet = new CSSStyleSheet();
+      styleSheet.insertRule(`
+        sci-table::part(row\\:selectable) {
+          user-select: text;
+        }
+      `);
+      document.adoptedStyleSheets.push(styleSheet);
+      TestBed.inject(DestroyRef).onDestroy(() => Arrays.remove(document.adoptedStyleSheets, styleSheet));
+
+      // Select some text.
+      const cell = table.row({index: 1}).cells[0]!.element;
+      const selection = cell.ownerDocument.getSelection()!;
+      const range = cell.ownerDocument.createRange();
+      range.selectNodeContents(cell);
+      selection.removeAllRanges();
+      selection.addRange(range);
+
+      expect(selection.toString().trim()).toBe('2');
+
+      const event = new PointerEvent('contextmenu', {button: 2, buttons: 0, bubbles: true, cancelable: true});
+      table.row({index: 1}).element.dispatchEvent(event);
+      await table.waitUntilStable();
+
+      expect(event.defaultPrevented).toBeFalse();
     });
 
     it('should preserve the selection when right-clicking a selected row', async () => {
