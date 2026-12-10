@@ -40,7 +40,7 @@
         <span>{{('%scion:components:retry.action' | sciText)()}}</span>
       </button>
     </span>
-  } @else if (!table.rows().length) {
+  } @else if (!table.visibleRowCount()) {
     <span class="message e2e-no-data">{{('%scion:components:no_items.message' | sciText)()}}</span>
   }
 </sci-table-grid>

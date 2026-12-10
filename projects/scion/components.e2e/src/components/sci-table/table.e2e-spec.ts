@@ -6071,20 +6071,22 @@ test.describe('sci-table', () => {
       await tablePage.showHeader(false);
 
       await expect.poll(() => table.bounds().then(bounds => bounds.height)).toEqual(600);
-      await expect.poll(() => table.viewport.boundingBox().then(bounds => bounds!.height)).toEqual(600);
-      await expect.poll(() => table.grid.boundingBox().then(bounds => bounds!.height)).toEqual(600);
-      await expect.poll(() => table.body.boundingBox().then(bounds => bounds!.height)).toEqual(600);
-      await expect.poll(() => table.columns.boundingBox().then(bounds => bounds!.height)).toEqual(600);
+      await expect.poll(() => table.viewport1.height()).toEqual(600);
+      await expect.poll(() => table.viewport1.scrollHeight()).toEqual(0);
+      await expect.poll(() => table.columns.boundingBox().then(bounds => bounds!.height)).toEqual(0);
+      await expect.poll(() => table.message.noData.boundingBox().then(bounds => bounds!.height)).toEqual(600);
 
       await test.step('Show column headers', async () => {
         await tablePage.showHeader(true);
 
         await expect.poll(() => table.header.height()).toBeGreaterThan(0);
         await expect.poll(() => table.bounds().then(bounds => bounds.height)).toEqual(600);
-        await expect.poll(() => table.viewport.boundingBox().then(bounds => bounds!.height)).toEqual(600);
-        await expect.poll(() => table.grid.boundingBox().then(bounds => bounds!.height)).toEqual(600);
-        await expect.poll(() => table.body.boundingBox().then(bounds => bounds!.height)).toEqual(600 - await table.header.height());
-        await expect.poll(() => table.columns.boundingBox().then(bounds => bounds!.height)).toEqual(600);
+
+        await expect.poll(() => table.viewport1.height()).toEqual(600 - await table.header.height());
+        await expect.poll(() => table.viewport1.scrollHeight()).toEqual(0);
+
+        await expect.poll(() => table.columns.boundingBox().then(bounds => bounds!.height)).toEqual(await table.header.height());
+        await expect.poll(() => table.message.noData.boundingBox().then(bounds => bounds!.height)).toEqual(600 - await table.header.height());
       });
 
       await test.step('Show column filters', async () => {
@@ -6092,10 +6094,10 @@ test.describe('sci-table', () => {
 
         await expect.poll(() => table.header.height()).toBeGreaterThan(0);
         await expect.poll(() => table.bounds().then(bounds => bounds.height)).toEqual(600);
-        await expect.poll(() => table.viewport.boundingBox().then(bounds => bounds!.height)).toEqual(600);
-        await expect.poll(() => table.grid.boundingBox().then(bounds => bounds!.height)).toEqual(600);
-        await expect.poll(() => table.body.boundingBox().then(bounds => bounds!.height)).toEqual(600 - await table.header.height());
-        await expect.poll(() => table.columns.boundingBox().then(bounds => bounds!.height)).toEqual(600);
+        await expect.poll(() => table.viewport1.height()).toEqual(600 - await table.header.height());
+        await expect.poll(() => table.viewport1.scrollHeight()).toEqual(0);
+        await expect.poll(() => table.columns.boundingBox().then(bounds => bounds!.height)).toEqual(await table.header.height());
+        await expect.poll(() => table.message.noData.boundingBox().then(bounds => bounds!.height)).toEqual(600 - await table.header.height());
       });
     });
 

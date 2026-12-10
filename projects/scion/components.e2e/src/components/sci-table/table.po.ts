@@ -34,9 +34,15 @@ export class TablePO {
     noData: Locator;
     datasourceError: Locator;
   };
+  public readonly viewport1: {
+    width(): Promise<number>;
+    height(): Promise<number>;
+    scrollWidth(): Promise<number>;
+    scrollHeight(): Promise<number>;
+  };
 
   constructor(public readonly locator: Locator) {
-    this.viewport = this.locator.locator('sci-table-viewport'); // TODO [Marc] Viewport
+    this.viewport = this.locator.locator('sci-table-grid.viewpot.horizontal'); // TODO [Marc] Viewport
     this.grid = this.locator.locator('sci-table-grid'); // TODO [Marc] Check
     this.header = new HeaderPO(this.locator.locator('sci-table-header'));
     this.headers = this.locator.locator('sci-column-header button.e2e-sort');
@@ -52,6 +58,29 @@ export class TablePO {
       noData: this.locator.locator('span.e2e-no-data'),
       datasourceError: this.locator.locator('span.e2e-datasource'),
     };
+    this.viewport1 = {
+      width: () => this.viewportBounds().then(bounds => bounds.width),
+      height: () => this.viewportBounds().then(async bounds => bounds.height - await this.header.height()),
+      scrollWidth: () => this.viewportClientBounds().then(bounds => bounds.width),
+      scrollHeight: () => this.viewportClientBounds().then(bounds => bounds.height),
+    };
+  }
+
+  public async viewportBounds(): Promise<DomRect> {
+    const horizontalViewport = this.locator.locator('sci-table-grid.viewport.horizontal');
+    return fromRect(await horizontalViewport.boundingBox());
+  }
+
+  public async viewportClientBounds(): Promise<DomRect> {
+    const horizontalViewport = fromRect(await this.locator.locator('horizontalViewport').boundingBox());
+    const verticalViewport = fromRect(await this.locator.locator('div.viewport.vertical').boundingBox());
+    const tableBody = fromRect(await this.locator.locator('sci-table-body').boundingBox());
+    return fromRect({
+      x: verticalViewport.x,
+      y: horizontalViewport.y,
+      width: verticalViewport.width,
+      height: tableBody.height,
+    });
   }
 
   /**
