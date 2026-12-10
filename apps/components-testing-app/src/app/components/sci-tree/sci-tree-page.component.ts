@@ -145,7 +145,7 @@ export default class SciTreePageComponent {
       showNodeActions: false,
       showContextMenu: false,
       customRowStyling: false,
-      nodeHeight: 30,
+      nodeHeight: 26,
       treeCount: 1,
       customFilter: false,
     }));

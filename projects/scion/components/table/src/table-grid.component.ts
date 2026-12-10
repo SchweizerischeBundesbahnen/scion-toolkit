@@ -8,7 +8,7 @@
  * SPDX-License-Identifier: EPL-2.0
  */
 
-import {Component, inject} from '@angular/core';
+import {Component, ElementRef, inject} from '@angular/core';
 import {SciTableColumnService} from './table-column/table-column.service';
 import {ɵSCI_TABLE} from './ɵtable.model';
 
@@ -25,10 +25,18 @@ import {ɵSCI_TABLE} from './ɵtable.model';
     '[style.--ɵsci-table-columns]': 'gridTemplateColumns()',
     '[style.--ɵsci-table-virtual-scroll-offset-top]': '`${table().virtualScrollOffset().top}px`',
     '[style.--ɵsci-table-virtual-scroll-offset-bottom]': '`${table().virtualScrollOffset().bottom}px`',
+    '[style.--ɵsci-table-viewport-width]': '`${table().tableViewRef()?.viewportWidth() ?? 0}px`',
+    '[style.--ɵsci-table-viewport-client-width]': '`${table().tableViewRef()?.viewportClientWidth() ?? 0}px`',
+    '[style.--ɵsci-table-header-height]': '`${table().tableViewRef()?.headerHeight() ?? 0}px`',
+    '[style.--ɵsci-table-cell-padding-inline]': '`${table().tableViewRef()?.cellPadding() ?? 0}px`',
+    '[style.--ɵsci-table-row-height]': '`${table().tableViewRef()?.itemHeight() ?? 0}px`',
+    '[style.--ɵsci-table-row-action-menu-open]': `table().tableViewRef()?.rowActionToolbar.menuOpen() ? 'true' : null`,
   },
 })
 export class SciTableGridComponent {
 
   protected readonly table = inject(ɵSCI_TABLE);
   protected readonly gridTemplateColumns = inject(SciTableColumnService).gridTemplateColumns;
+
+  public readonly host = inject(ElementRef).nativeElement as HTMLElement;
 }

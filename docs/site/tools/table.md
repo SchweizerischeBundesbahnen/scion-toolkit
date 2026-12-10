@@ -1023,6 +1023,7 @@ sci-table {
 
 The following CSS variables are supported:
 
+- `--sci-table-inset`
 - `--sci-table-gridline-color`
 - `--sci-table-header-height`
 - `--sci-table-header-cursor`
@@ -1042,7 +1043,9 @@ The following CSS variables are supported:
 - `--sci-table-row-outline-width`
 - `--sci-table-row-outline-style`
 - `--sci-table-row-action-background-color`
-- `--sci-table-row-action-background-color-selected`
+- `--sci-table-row-action-padding`
+- `--sci-table-row-action-border`
+- `--sci-table-row-action-border-radius`
 - `--sci-table-cell-padding-inline`
 
 Refer to [SCION Design Tokens][link-scion-design-tokens] for more information on customizing the default look of SCION components and supporting different themes.

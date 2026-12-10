@@ -34,6 +34,11 @@
       pointer-events: auto;
     }
 
+    // Prevent hovering splitters when opened a row action menu.
+    @container style(--ɵsci-table-row-action-menu-open) {
+      pointer-events: none;
+    }
+
     // Render splitter handles as column header dividers (splitters still span full viewport height).
     @container style(--ɵsci-table-header-column-divider-visible: true) {
       --sci-splitter-cross-axis-start: .5em;
@@ -67,10 +72,8 @@
       }
     }
 
-    // Disable splitters while scrolling, except:
-    // - When resizing (shrinking off-screen columns triggers auto-scroll, which would break the drag).
-    // - When scrolling via mouse wheel while hovering over a splitter.
-    @container (style(--ɵsci-table-scrolling: true)) and (not style(--ɵsci-table-resizing: true)) and (not style(--ɵsci-column-splitter-hover: true)) {
+    // Disable splitters while scrolling, except when scrolling via mouse wheel while hovering over a splitter.
+    @container style(--ɵsci-table-scrolling: true) and (not style(--ɵsci-column-splitter-hover: true)) {
       pointer-events: none;
     }
   }

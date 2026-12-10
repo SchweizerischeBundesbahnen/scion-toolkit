@@ -9,10 +9,10 @@
  */
 
 import {computed, effect, inject, InjectionToken, Injector, isSignal, linkedSignal, NgZone, resource, runInInjectionContext, signal, Signal, untracked, WritableSignal} from '@angular/core';
-import {eSCI_TABLE_DATASOURCE_PROVIDER, provideTableDatasource, SciTableColumnFilter, SciTableSortCriterion, SciTreeTableNode, SciTreeTableDatasource} from './table-datasource';
+import {eSCI_TABLE_DATASOURCE_PROVIDER, provideTableDatasource, SciTableColumnFilter, SciTableSortCriterion, SciTreeTableDatasource, SciTreeTableNode} from './table-datasource';
 import {SciEnumValueLike, SciTable, SciTableCellLike, SciTableColumnLike, SciTableContextMenuFactoryFn, SciTableDescriptor, SciTableRow, SciTableRowActionFactoryFn, skeletonRowId} from './table.model';
 import {ɵSciTableColumnFactory} from './ɵtable-column.factory';
-import {ɵSCI_COMPONENTS_STORAGE, toLazyObservable, ɵcreateDestroyableInjector, ɵSingleActiveInjectorFactory} from '@scion/components/common';
+import {toLazyObservable, ɵcreateDestroyableInjector, ɵSCI_COMPONENTS_STORAGE, ɵSingleActiveInjectorFactory} from '@scion/components/common';
 import {SciTableCache} from './table.cache';
 import {rxResource} from '@angular/core/rxjs-interop';
 import {catchError, combineLatestWith, concat, finalize, fromEvent, of, switchMap, timer} from 'rxjs';
@@ -25,6 +25,7 @@ import {SciTableTree} from './table-tree.model';
 import {MaybeArray} from '@scion/toolkit/types';
 import {SciInMemoryTableDatasource} from './in-memory-table-datasource';
 import {coerceArray} from '@angular/cdk/coercion';
+import {SciToolbarComponent} from '@scion/components/menu';
 
 /**
  * @docs-private Not public API. For internal use only.
@@ -85,6 +86,13 @@ export class ɵSciTable<T = unknown, ID = T> implements SciTable<ID> {
       this.scrolling(); // reset when start scrolling
     },
     computation: () => -1,
+  });
+
+  // TODO [dwie]: Remove once the table tree model is refactored.
+  public readonly hoveredRow = computed((): SciTableRow<T, ID> | undefined => {
+    const hoveredRowIndex = this.hoveredIndex();
+    const hoveredRowId = hoveredRowIndex !== -1 ? this.visibleRows()?.at(hoveredRowIndex)?.id : undefined;
+    return hoveredRowId !== undefined ? this.rowsById().get(hoveredRowId) : undefined;
   });
 
   public readonly criteria = computed(() => ({sort: this.sortCriteria(), filter: this.columnFilters(), tableFilter: this._tableFilter()}));
@@ -284,7 +292,7 @@ export class ɵSciTable<T = unknown, ID = T> implements SciTable<ID> {
   }
 
   /**
-   * Tracks whether currently scrolling the viewport.
+   * Tracks whether currently scrolling the vertical viewport.
    */
   private computeScrolling(): Signal<boolean> {
     const zone = inject(NgZone);
@@ -618,10 +626,10 @@ export interface SciTableViewRef {
   viewport: HTMLElement;
   viewportHeight: Signal<number>;
   viewportWidth: Signal<number>;
-  viewportClientHeight: Signal<number>;
   viewportClientWidth: Signal<number>;
   headerHeight: Signal<number>;
   cellPadding: Signal<number>;
   itemHeight: Signal<number>;
+  rowActionToolbar: SciToolbarComponent;
   scrollToTop: () => void;
 }

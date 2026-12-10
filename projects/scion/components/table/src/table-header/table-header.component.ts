@@ -17,9 +17,6 @@ import {SciColumnFilterComponent} from '../column-filter/column-filter.component
   selector: 'sci-table-header',
   templateUrl: './table-header.component.html',
   styleUrl: './table-header.component.scss',
-  host: {
-    '(wheel)': 'onMouseWheel($event)',
-  },
   imports: [
     SciColumnHeaderComponent,
     SciColumnFilterComponent,
@@ -28,11 +25,4 @@ import {SciColumnFilterComponent} from '../column-filter/column-filter.component
 export class SciTableHeaderComponent {
 
   protected readonly table = inject(ɵSCI_TABLE);
-
-  protected onMouseWheel(event: WheelEvent): void {
-    // Prevent vertical scrolling on header, but not horizontal scrolling.
-    if (!event.shiftKey) {
-      event.preventDefault();
-    }
-  }
 }

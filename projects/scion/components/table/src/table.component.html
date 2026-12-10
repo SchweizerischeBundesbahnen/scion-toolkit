@@ -1,31 +1,16 @@
 @let table = this.table();
 
-<!-- TODO [#384] Replace with sci-viewport -->
-<sci-table-viewport #viewport>
-  <sci-table-grid>
-    <!-- Table header -->
-    @if (table.showHeader() || table.filterable()) {
-      <sci-table-header/>
-    }
+<sci-table-grid class="viewport horizontal" #horizontal_viewport>
+  <!-- Table header -->
+  @if (table.showHeader() || table.filterable()) {
+    <sci-table-header/>
+  }
 
-    <!-- Table body -->
-    <sci-table-body (contextmenu)="onContextMenuOpen($event)" (click)="onBodyClick($event)" sciTableKeyboardNavigator>
-      @if (!table.error()) {
-        <!-- Track index to reuse the table row elements -->
-        @for (row of table.rows(); track $index) {
-          <sci-table-row [row]="row" [sciAttributes]="row.bindings.attributes()" [class]="row.bindings.classes()" (primaryAction)="onRowPrimaryAction($event)"/>
-        } @empty {
-          <span class="message e2e-no-data">{{('%scion:components:no_items.message' | sciText)()}}</span>
-        }
-      } @else {
-        <span class="message e2e-datasource">
-          {{('%scion:components:datasource_error.message' | sciText)()}}
-
-          <button (click)="onRetry()" class="action e2e-datasource-retry">
-            <sci-icon>scion:reload</sci-icon>
-            <span>{{('%scion:components:retry.action' | sciText)()}}</span>
-          </button>
-        </span>
+  <div class="viewport vertical" #vertical_viewport>
+    <sci-table-body (click)="onTableBodyClick($event)" (contextmenu)="onContextMenuOpen($event)" sciTableKeyboardNavigator>
+      <!-- Track index to reuse the table row elements -->
+      @for (row of table.rows(); track $index) {
+        <sci-table-row [row]="row" [sciAttributes]="row.bindings.attributes()" [class]="row.bindings.classes()" (primaryAction)="onRowPrimaryAction($event)"/>
       }
 
       <!-- Render active row outline separately to preserve row border-radius within block selection. -->
@@ -33,22 +18,47 @@
         <div class="active-row-outline e2e-active-row-outline"></div>
       }
     </sci-table-body>
+  </div>
 
-    <!-- Render column splitters. -->
-    <sci-table-columns (contextmenu)="onContextMenuOpen($event)" [rows]="rows()"/>
-  </sci-table-grid>
-</sci-table-viewport>
+  <!-- Render column splitters. -->
+  <sci-table-columns (contextmenu)="onContextMenuOpen($event)" [rows]="rows()"/>
+
+  <!-- Disable keyboard accelerators for row actions, as triggering an action via accelerator on the hovered row is unexpected. -->
+  <sci-toolbar [name]="rowActionToolbarName"
+               [acceleratorTarget]="[]"
+               [attr.data-selected]="table.hoveredRow()?.selected() ? '' : null" // Required because Firefox fails to match/invalidate `sci-table-grid:has(sci-table-row[data-hovered][data-selected])` dynamically.
+               (click)="onRowActionToolbarClick()"
+               (wheel)="onRowActionToolbarWheel($event)"
+               class="row-actions"/>
+
+  @if (table.error()) {
+    <span class="message e2e-datasource">
+      {{('%scion:components:datasource_error.message' | sciText)()}}
+
+      <button (click)="onRetry()" class="action e2e-datasource-retry">
+        <sci-icon>scion:reload</sci-icon>
+        <span>{{('%scion:components:retry.action' | sciText)()}}</span>
+      </button>
+    </span>
+  } @else if (!table.rows().length) {
+    <span class="message e2e-no-data">{{('%scion:components:no_items.message' | sciText)()}}</span>
+  }
+</sci-table-grid>
 
 <!-- Scrollbars -->
-<sci-scrollbar direction="hscroll" [viewport]="viewport.host"/>
-<sci-scrollbar direction="vscroll" [viewport]="viewport.host"/>
+<sci-scrollbar direction="hscroll" [viewport]="horizontal_viewport.host"/>
+<sci-scrollbar direction="vscroll" [viewport]="vertical_viewport"/>
 
+<!-- Loading indicator -->
 @if (table.loading()) {
   <sci-throbber type="spinner" class="loading-indicator e2e-loading-indicator"/>
 }
 
-<!-- Synthetic element to compute the absolute pixel value of the `--sci-table-row-height`, relative to the table's font size if em-based. -->
+<!-- Synthetic element to calculate the absolute pixel value of `--sci-table-inset` -->
+<div class="synthetic table-inset" #table_inset_synthetic_element></div>
+
+<!-- Synthetic element to calculate the absolute pixel value of `--sci-table-row-height` -->
 <div class="synthetic item-size" #item_size_synthetic_element></div>
 
-<!-- Synthetic element to compute the absolute pixel value of the `--sci-table-cell-padding-inline`, relative to the table's font size if em-based. -->
+<!-- Synthetic element to calculate the absolute pixel value of `--sci-table-cell-padding-inline` -->
 <div class="synthetic cell-padding" #cell_padding_synthetic_element></div>

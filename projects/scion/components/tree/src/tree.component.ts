@@ -58,6 +58,7 @@ import {SciTableComponent, SciTableEvent} from '@scion/components/table';
  *
  * The appearance of the tree can be customized using the following CSS variables, either globally in the `:root` or at the tree level.
  *
+ * - `--sci-tree-inset`
  * - `--sci-tree-node-height`
  * - `--sci-tree-node-indent`
  * - `--sci-tree-node-background-color-hover`
@@ -67,7 +68,9 @@ import {SciTableComponent, SciTableEvent} from '@scion/components/table';
  * - `--sci-tree-node-outline-width`
  * - `--sci-tree-node-outline-style`
  * - `--sci-tree-node-action-background-color`
- * - `--sci-tree-node-action-background-color-selected`
+ * - `--sci-tree-node-action-padding`
+ * - `--sci-tree-node-action-border`
+ * - `--sci-tree-node-action-border-radius`
  *
  * @experimental since 22.7.0; API and behavior may change in any version without notice.
  */

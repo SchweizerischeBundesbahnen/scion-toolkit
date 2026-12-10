@@ -2,24 +2,39 @@
 
 :host {
   display: block;
-  overflow: hidden; // viewport should not grow beyond host height
+  overflow: hidden; // prevent growing beyond host height
 
   --ɵsci-table-border-size: 1px;
   --ɵsci-table-border-color: var(--sci-color-border);
 
+  @container style(--sci-table-row-indent: 0) {
+    --sci-table-row-indent: 0px; // must have a unit to not corrupt CSS calculations
+  }
 
-  > sci-table-viewport {
-    display: block; // required to set height
-    position: relative; // stacking context for the active row outline to not overflow the viewport and align with the active row if scrolled
-    height: 100%;
-    overflow: auto;
+  > sci-table-grid.viewport.horizontal {
+    display: grid;
+    grid-template-columns: var(--ɵsci-table-columns, repeat(auto-fit, 100px)); // `repeat(auto-fit, 100px)` prevents flicker (oversized column header dividers) until `--ɵsci-table-columns` is set; using 100px (instead of 0) to avoid Safari crash; 100px matches default column min-width;
+    grid-auto-rows: min-content;
+    grid-template-rows:
+        min-content // table header (collapses to zero if absent, as tracks are explicitly placed)
+        1fr; // vertical viewport;
+    overflow-x: scroll;
+    overflow-y: hidden;
     scrollbar-width: none;
-    isolation: isolate; // Scope z-indices to this component so subsequent DOM elements naturally render on top of the table.
-    box-sizing: border-box; // must not be set on sci-table level for the application to control box sizing if setting a table border.
-    anchor-name: --sci-table-viewport;
+    anchor-name: --sci-table-viewport-horizontal;
+    height: 100%;
 
-    // Hide scrollbar when not hovering the viewport or hovering the table header.
-    &:is(:not(:hover), :has(sci-table-header:hover)) ~ sci-scrollbar {
+    // Enable container scroll-state query for row actions to detect whether the horizontal viewport can be scrolled to the right.
+    container-name: --sci-table-viewport-horizontal;
+    container-type: scroll-state;
+
+    // Hide vertical scrollbar when not hovering the vertical viewport.
+    &:not(:has(div.viewport.vertical:hover)) ~ sci-scrollbar[direction="vscroll"] {
+      opacity: 0;
+    }
+
+    // Hide horizontal scrollbar when not hovering the horizontal viewport.
+    &:not(:hover) ~ sci-scrollbar[direction="hscroll"] {
       opacity: 0;
     }
 
@@ -33,69 +48,65 @@
       --ɵsci-column-header-visible: true;
     }
 
-    // Indicates active scrolling OR holding the scrollbar thumb pressed (i.e., user stopped moving while still pressing the thumb).
+    // Indicates active scrolling or holding the scrollbar thumb pressed (i.e., user stopped moving while still pressing the thumb).
     // Note: This CSS variable is also set via host binding in `SciTableComponent` to support mousewheel scrolling.
-    &:has(~ sci-scrollbar.scrolling) {
+    &:has(~ sci-scrollbar[direction="vscroll"].scrolling) {
       --ɵsci-table-scrolling: true;
     }
 
-    > sci-table-grid {
+    > sci-table-header {
+      // Position the table header in row track 1, as `sci-table-columns` requires explicit placement for all grid items.
+      // An empty `min-content` header track collapses to zero height, so no conditional `grid-template-rows` is needed.
+      grid-row: 1;
+      grid-column: 1/-1;
       display: grid;
-      grid-template-columns: var(--ɵsci-table-columns, repeat(auto-fit, 100px)) 0; // Last column reserved for action toolbar; `repeat(auto-fit, 100px)` prevents flicker (oversized column header dividers) until `--ɵsci-table-columns` is set; using 100px (instead of 0) to avoid Safari crash; 100px matches default column min-width;
-      grid-auto-rows: min-content;
-      grid-template-rows:
-        min-content // table header
-        1fr; // table body
-      width: min-content; // Fill viewport by default, shrinking columns to minimums before overflowing horizontally.
-      min-width: 100%; // Never shrink below viewport width to distribute free space to flex columns.
-      min-height: 100%;
 
-      @container not style(--ɵsci-table-header-visible: true) {
-        grid-template-rows: 1fr; // table body
+      &:empty {
+        display: none; // do not display header if no columns
       }
+    }
 
-      > sci-table-header {
-        z-index: 1; // required to overlap the table body when sticking on top.
-        grid-row: 1; // The sci-table-columns positioning requires all grid items to be positioned.
-        grid-column: 1/-1;
-
-        // Stick header to the top of the viewport.
-        position: sticky;
-        top: 0;
-      }
+    > div.viewport.vertical {
+      // Position the vertical viewport in row track 2, as `sci-table-columns` requires explicit placement for all grid items.
+      // An empty `min-content` header track collapses to zero height, so no conditional `grid-template-rows` is needed.
+      grid-row: 2;
+      overflow-y: scroll;
+      overflow-x: hidden;
+      scrollbar-width: none;
+      display: grid;
+      grid-column: 1/-1;
+      grid-template-columns: subgrid;
+      anchor-name: --sci-table-viewport-vertical;
+      margin: var(--sci-table-inset);
 
       > sci-table-body {
-        anchor-name: --sci-table-body;
-        grid-row: 2; // The sci-table-columns positioning requires all grid items to be positioned.
-        @container not style(--ɵsci-table-header-visible: true) {
-          grid-row: 1;
-        }
         display: grid;
         grid-template-columns: subgrid;
         grid-column: 1/-1;
         grid-auto-rows: var(--sci-table-row-height);
+        position: relative; // positioning context for active row outline
         outline: none; // tabindex required for keyboard navigation
 
-        // TODO [dwi] Add documentation that padding is used for virtuall scrolling -> not margin, not transform
-        // Set padding (not margin) to contribute to the "real" height
+        // Reserve vertical space for rows scrolled out of the viewport to preserve scrollbar height (virtual scrolling).
         padding-top: var(--ɵsci-table-virtual-scroll-offset-top);
         padding-bottom: var(--ɵsci-table-virtual-scroll-offset-bottom);
 
         > sci-table-row {
           grid-column: 1/-1;
 
-          // Position active row outline element over the active row.
-          &[data-active] {
-            anchor-name: --sci-table-active-row;
+          // Prevent hovering or selecting rows on opened row action menu.
+          @container style(--ɵsci-table-row-action-menu-open) {
+            pointer-events: none;
           }
         }
 
         > div.active-row-outline {
           position: absolute;
-          top: anchor(--sci-table-active-row top);
-          right: anchor(--sci-table-active-row right);
-          bottom: anchor(--sci-table-active-row bottom);
-          left: anchor(--sci-table-active-row left);
+          position-anchor: --sci-table-active-row;
+          top: anchor(top);
+          right: anchor(right);
+          bottom: anchor(bottom);
+          left: anchor(left);
           border: var(--sci-table-row-outline-width) var(--sci-table-row-outline-style) var(--sci-table-row-outline-color);
           border-radius: var(--sci-table-row-border-radius);
           pointer-events: none;
@@ -105,53 +116,96 @@
         &:not(:has(sci-table-row[data-active])) > div.active-row-outline {
           display: none;
         }
+      }
+    }
 
-        > span.message {
-          grid-column: 1/-1;
-          grid-row: auto / span 2;
-          justify-self: center;
-          align-self: center;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: 1em;
-          user-select: none;
-          white-space: nowrap;
-          color: var(--sci-color-text-subtle);
+    > sci-toolbar.row-actions {
+      --sci-toolbar-item-background-color-hover: color-mix(in srgb, var(--ɵsci-table-row-action-background-color) 90%, #{light-dark}(var(--sci-static-color-black), var(--sci-static-color-white)));
+      --sci-toolbar-item-background-color-active: color-mix(in srgb, var(--ɵsci-table-row-action-background-color) 85%, #{light-dark}(var(--sci-static-color-black), var(--sci-static-color-white)));
+      --ɵsci-table-row-action-background-color: var(--sci-table-row-action-background-color, var(--sci-table-row-background-color-hover));
 
-          &:has(button.action) {
-            grid-row: auto / span 4;
-          }
+      // TODO [Angular 23] Required because Firefox fails to match/invalidate `sci-table-grid:has(sci-table-row[data-hovered][data-selected])` dynamically.
+      &[data-selected] {
+        --ɵsci-table-row-action-background-color: var(--sci-table-row-action-background-color, var(--sci-table-row-background-color-selected));
+      }
 
-          > button.action {
-            @include common.icon-button-element-states() {
-              display: flex;
-              gap: .5em;
-              border: 1px solid var(--sci-color-border);
-              padding: .35em 1em;
-            }
-          }
+      // Center toolbar vertically on the hovered row and align flush to the right table edge.
+      position: absolute;
+      position-anchor: --sci-table-hovered-row; // Required to track the scroll position of the anchor.
+      top: anchor(--sci-table-hovered-row center);
+      right: max(anchor(--sci-table-viewport-horizontal right), anchor(--sci-table-viewport-vertical right)); // Prevent hiding vertical scrollbar
+      //right: max(anchor(--sci-table-viewport-horizontal right), anchor(--sci-table-viewport-vertical right), anchor(right)); // lag
+      transform: translateY(-50%);
 
-          // Stick message to the viewport if the viewport overflows horizontally. Do not use container scroll-state CSS query as not supported by Firefox.
-          @container style(--ɵsci-table-viewport-client-width > --ɵsci-table-viewport-width) {
-            position: sticky;
-            left: 50%;
-            right: 50%;
-            width: 0; // Required to horizontally center the message.
-          }
-        }
+      border: var(--sci-table-row-action-border);
+      border-radius: var(--sci-table-row-action-border-radius);
+      background-color: var(--ɵsci-table-row-action-background-color); // Apply opaque background based on hovered row state to cover underlying cell content.
+      padding: var(--sci-table-row-action-padding);
 
-        &:has(> span.message) {
-          z-index: 2; // Required to overlap the colum splitters.
+      // If the viewport overflows horizontally and is not scrolled to the end, use padding instead of margin
+      // to cover the cell content (opaque), only if using the default inlay style (no custom background or padding).
+      // Once scrolled to the end, fall back to margin to avoid overlapping the active row outline.
+      margin-right: var(--ɵsci-table-cell-padding-inline);
+
+      // NOTE: Unsupported in Firefox because CSS `scroll-state` container queries are not yet implemented.
+      @container (not style(--sci-table-row-action-background-color)) and (not style(--sci-table-row-action-padding)) {
+        // Check whether the viewport can be scrolled to the right.
+        @container --sci-table-viewport-horizontal scroll-state(scrollable: right) {
+          margin-right: 0;
+          padding-right: var(--ɵsci-table-cell-padding-inline);
         }
       }
 
+      &:empty {
+        display: none;
+      }
+    }
+
+    // Fill entire table grid.
+    > sci-table-columns {
+      grid-area: 1/1/-1/-1;
+    }
+
+    > span.message {
+      // Position the table message in row track 3, as `sci-table-columns` requires explicit placement for all grid items.
+      // An empty `min-content` header track collapses to zero height, so no conditional `grid-template-rows` is needed.
+      grid-row: 3;
+      grid-column: 1/-1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-block: 1.5em;
+      gap: 1em;
+      user-select: none;
+      white-space: nowrap;
+      color: var(--sci-color-text-subtle);
+
+      > button.action {
+        @include common.icon-button-element-states() {
+          display: flex;
+          gap: .5em;
+          border: 1px solid var(--sci-color-border);
+          padding: .35em 1em;
+        }
+      }
+
+      // Stick message to the viewport if the viewport overflows horizontally. Do not use container scroll-state CSS query as not supported by Firefox.
+      position: sticky;
+      left: 50%;
+      right: 50%;
+      width: 0; // Required to horizontally center the message.
+    }
+
+    // Collapse viewport and allocate remaining space for the status message, if any.
+    &:has(> span.message) {
+      grid-template-rows:
+        min-content // table header (collapses to zero if absent, as tracks are explicitly placed)
+        0  // collapsed vertical viewport
+        1fr; // status message (e.g., "No Items Found" or error message)
+
+      // Prevent column splitters from overlapping the message.
       > sci-table-columns {
-        grid-area: 1/1/-1/-1; // Overlay should fill the whole table grid.
-        z-index: 1; // Required to overlap the table header, allowing resizing columns in the table header.
-        position: sticky; // Stick column header dividers to the top of the viewport.
-        top: 0;
-        max-height: var(--ɵsci-table-viewport-height); // Required to stick to the top of the viewport. Uses `max-height` instead of `height` so the table can shrink with its content.
+        grid-row-end: -2;
       }
     }
   }
@@ -161,16 +215,16 @@
 
     // Position vertical scrollbar to the right of the viewport, below the table header.
     &[direction="vscroll"] {
-      top: calc(anchor(--sci-table-body top) + 2px);
-      right: calc(anchor(--sci-table-viewport right) + 2px); // Reserve space for the last column's resize splitter
-      bottom: calc(anchor(--sci-table-viewport bottom) + 2px);
+      top: calc(anchor(--sci-table-viewport-vertical top) + 2px);
+      right: calc(anchor(--sci-table-viewport-horizontal right) + 2px); // Reserve space for the last column's resize splitter
+      bottom: calc(anchor(--sci-table-viewport-vertical bottom) + 2px);
     }
 
     // Position horizontal scrollbar at the bottom of the viewport.
     &[direction="hscroll"] {
-      left: calc(anchor(--sci-table-viewport left) + 2px);
-      bottom: calc(anchor(--sci-table-viewport bottom) + 1px);
-      right: calc(anchor(--sci-table-viewport right) + 2px);
+      left: calc(anchor(--sci-table-viewport-horizontal left) + 2px);
+      bottom: calc(anchor(--sci-table-viewport-horizontal bottom) + 1px);
+      right: calc(anchor(--sci-table-viewport-horizontal right) + 2px);
     }
 
     // Prevent hovering scrollbar while resizing a column.
@@ -182,14 +236,18 @@
   > sci-throbber.loading-indicator {
     --sci-throbber-size: 16px;
     position: absolute;
-    top: calc(anchor(--sci-table-viewport top) + .5em);
-    right: calc(anchor(--sci-table-viewport right) + .5em);
+    top: calc(anchor(--sci-table-viewport-horizontal top) + .5em);
+    right: calc(anchor(--sci-table-viewport-horizontal right) + .5em);
   }
 
   > div.synthetic {
     position: absolute;
     pointer-events: none;
     visibility: hidden;
+
+    &.table-inset {
+      width: var(--sci-table-inset);
+    }
 
     &.item-size {
       height: var(--sci-table-row-height);

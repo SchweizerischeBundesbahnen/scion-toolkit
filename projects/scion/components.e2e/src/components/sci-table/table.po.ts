@@ -36,8 +36,8 @@ export class TablePO {
   };
 
   constructor(public readonly locator: Locator) {
-    this.viewport = this.locator.locator('sci-table-viewport');
-    this.grid = this.locator.locator('sci-table-grid');
+    this.viewport = this.locator.locator('sci-table-viewport'); // TODO [Marc] Viewport
+    this.grid = this.locator.locator('sci-table-grid'); // TODO [Marc] Check
     this.header = new HeaderPO(this.locator.locator('sci-table-header'));
     this.headers = this.locator.locator('sci-column-header button.e2e-sort');
     this.body = this.locator.locator('sci-table-body');

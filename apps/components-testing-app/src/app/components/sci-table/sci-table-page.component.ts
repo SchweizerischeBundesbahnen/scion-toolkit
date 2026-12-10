@@ -16,7 +16,7 @@ import {SCI_LOCALE, ɵcreateDestroyableInjector} from '@scion/components/common'
 import {FieldValidationDirective} from '../field-validation.directive';
 import {Product, ProductService, simulateError$} from './sci-table-page.data';
 import {HttpClient} from '@angular/common/http';
-import {mergeWith, noop} from 'rxjs';
+import {mergeWith} from 'rxjs';
 import {CustomColumnComponent} from './custom-column.component';
 import {SciViewportComponent} from '@scion/components/viewport';
 import {CustomInputColumnComponent} from './custom-input-column.component';
@@ -136,21 +136,56 @@ export default class SciTablePageComponent {
         }
       },
       rowActions: options.showRowActions ? (toolbar, product) => toolbar
-        .addToolbarButton({icon: 'scion:edit', onSelect: noop})
-        .addToolbarButton({icon: 'scion:delete', onSelect: noop})
-        .addToolbarButton({icon: 'scion:pin', onSelect: noop})
-        .addToolbarButton({icon: 'scion:search', onSelect: noop})
+        .addToolbarButton({icon: 'scion:edit', onSelect: () => console.log(`[SciTablePageComponent] Row action 'Edit': ${product.id}`)})
+        .addToolbarButton({icon: 'scion:delete', accelerator: {key: 'Delete'}, onSelect: () => console.log(`[SciTablePageComponent] Row action 'Delete': ${product.id}`)})
+        .addToolbarButton({icon: 'scion:pin', onSelect: () => console.log(`[SciTablePageComponent] Row action 'Pin': ${product.id}`)})
+        .addToolbarButton({icon: 'scion:search', onSelect: () => console.log(`[SciTablePageComponent] Row action 'Search': ${product.id}`)})
         .addToolbarMenu({icon: 'scion:more_vertical', visualMenuIndicator: false, cssClass: 'e2e-more'}, menu => menu
           .addMenuItem({
-            label: 'Edit',
-            onSelect: () => console.log('edit', product.id),
+            label: 'Cut', icon: 'content_cut', accelerator: {ctrl: true, key: 'X'},
+            onSelect: () => console.log(`[SciTablePageComponent] Row action 'Cut': ${product.id}`),
+          })
+          .addMenuItem({
+            label: 'Copy', icon: 'content_copy', accelerator: {ctrl: true, key: 'C'},
+            onSelect: () => console.log(`[SciTablePageComponent] Row action 'Copy': ${product.id}`),
+          })
+          .addMenuItem({
+            label: 'Paste', icon: 'content_paste', accelerator: {ctrl: true, key: 'V'},
+            onSelect: () => console.log(`[SciTablePageComponent] Row action 'Paste': ${product.id}`),
           }),
         ) : undefined,
-      contextMenu: options.showContextMenu ? (menu, selection) => menu.addMenuItem({
-        label: 'Log Selection',
-        accelerator: {key: 'Delete'},
-        onSelect: () => console.log(`[SciTablePageComponent] Context menu action: ${selection.join(' ')}`),
-      }) : undefined,
+      contextMenu: options.showContextMenu ? (menu, selection) => menu
+          .addGroup(group => group
+            .addMenuItem({
+              label: 'Undo', icon: 'undo', accelerator: {ctrl: true, key: 'Z'},
+              onSelect: () => console.log(`[SciTablePageComponent] Context menu action 'Undo': ${selection.join(' ')}`),
+            })
+            .addMenuItem({
+              label: 'Redo', icon: 'redo', accelerator: {ctrl: true, key: 'Y'},
+              onSelect: () => console.log(`[SciTablePageComponent] Context menu action 'Redo': ${selection.join(' ')}`),
+            }),
+          )
+          .addGroup(group => group
+            .addMenuItem({
+              label: 'Cut', icon: 'content_cut', accelerator: {ctrl: true, key: 'X'},
+              onSelect: () => console.log(`[SciTablePageComponent] Context menu action 'Cut': ${selection.join(' ')}`),
+            })
+            .addMenuItem({
+              label: 'Copy', icon: 'content_copy', accelerator: {ctrl: true, key: 'C'},
+              onSelect: () => console.log(`[SciTablePageComponent] Context menu action 'Copy': ${selection.join(' ')}`),
+            })
+            .addMenuItem({
+              label: 'Paste', icon: 'content_paste', accelerator: {ctrl: true, key: 'V'},
+              onSelect: () => console.log(`[SciTablePageComponent] Context menu action 'Paste': ${selection.join(' ')}`),
+            }),
+          )
+          .addGroup(group => group
+            .addMenuItem({
+              label: 'Delete', icon: 'scion:bin', accelerator: {key: 'Delete'},
+              onSelect: () => console.log(`[SciTablePageComponent] Context menu action 'Delete': ${selection.join(' ')}`),
+            }),
+          )
+        : undefined,
       trackBy: product => product.id,
       bufferSize: options.bufferSize,
       pageSize: options.pageSize,
@@ -421,14 +456,14 @@ export default class SciTablePageComponent {
       showHeader: true,
       wrapHeader: false,
       showGridlines: false,
-      showRowActions: false,
+      showRowActions: true,
       showContextMenu: false,
       showRowIcon: false,
       showTableFilter: true,
       customRowStyling: false,
       hierarchical: false,
-      headerHeight: 30,
-      rowHeight: 30,
+      headerHeight: 28,
+      rowHeight: 28,
       tableCount: 1,
     }));
   }

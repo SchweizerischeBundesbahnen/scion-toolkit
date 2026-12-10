@@ -377,6 +377,7 @@ export default class SciTablePageComponent {
   private createDesignTokenForm(): FieldTree<DesignTokenForm> {
     const host = inject(ElementRef).nativeElement as HTMLElement;
     const form = createDesignTokenForm([
+      '--sci-table-inset',
       '--sci-table-gridline-color',
       '--sci-table-header-height',
       '--sci-table-header-cursor',
@@ -395,8 +396,10 @@ export default class SciTablePageComponent {
       '--sci-table-row-outline-color',
       '--sci-table-row-outline-width',
       '--sci-table-row-outline-style',
-      '--sci-table-row-action-background-color',
-      '--sci-table-row-action-background-color-selected',
+      `--sci-table-row-action-background-color`,
+      `--sci-table-row-action-padding`,
+      `--sci-table-row-action-border`,
+      `--sci-table-row-action-border-radius`,
       '--sci-table-cell-padding-inline',
     ], this._tableElement, {designTokenRootElement: host});
 

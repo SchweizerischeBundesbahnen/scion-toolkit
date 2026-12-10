@@ -98,10 +98,11 @@ $sci-menubar: (
 );
 
 $sci-table: (
+  --sci-table-inset: 2px,
   --sci-table-gridline-color: transparent,
-  --sci-table-header-height: 2em,
+  --sci-table-header-height: var(--sci-table-row-height),
   --sci-table-header-cursor: var(--sci-button-cursor),
-  --sci-table-header-background-color: var(--sci-color-background-primary),
+  --sci-table-header-background-color: transparent,
   --sci-table-header-background-color-hover: var(--sci-table-row-background-color-hover),
   --sci-table-header-font-family: inherit,
   --sci-table-header-font-size: 1em,
@@ -115,13 +116,16 @@ $sci-table: (
   --sci-table-row-border-radius: var(--sci-corner-small),
   --sci-table-row-outline-color: var(--sci-color-accent),
   --sci-table-row-outline-width: 1px,
-  --sci-table-row-outline-style: dotted,
-  --sci-table-row-action-background-color: var(--sci-color-background-primary),
-  --sci-table-row-action-background-color-selected: var(--sci-color-background-primary),
+  --sci-table-row-outline-style: solid,
+  --sci-table-row-action-background-color: initial,
+  --sci-table-row-action-padding: initial,
+  --sci-table-row-action-border: none,
+  --sci-table-row-action-border-radius: var(--sci-table-row-border-radius),
   --sci-table-cell-padding-inline: .5em,
 );
 
 $sci-tree: (
+  --sci-tree-inset: var(--sci-table-inset),
   --sci-tree-node-height: var(--sci-table-row-height),
   --sci-tree-node-indent: var(--sci-table-row-indent),
   --sci-tree-node-background-color-hover: var(--sci-table-row-background-color-hover),
@@ -131,7 +135,9 @@ $sci-tree: (
   --sci-tree-node-outline-width: var(--sci-table-row-outline-width),
   --sci-tree-node-outline-style: var(--sci-table-row-outline-style),
   --sci-tree-node-action-background-color: var(--sci-table-row-action-background-color),
-  --sci-tree-node-action-background-color-selected: var(--sci-table-row-action-background-color-selected),
+  --sci-tree-node-action-padding: var(--sci-table-row-action-padding),
+  --sci-tree-node-action-border: var(--sci-table-row-action-border),
+  --sci-tree-node-action-border-radius: var(--sci-table-row-action-border-radius),
 );
 
 $sci-button: (

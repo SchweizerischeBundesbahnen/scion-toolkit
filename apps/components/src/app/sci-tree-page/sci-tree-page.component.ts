@@ -189,6 +189,7 @@ export default class SciTreePageComponent {
   private createDesignTokenForm(): FieldTree<DesignTokenForm> {
     const host = inject(ElementRef).nativeElement as HTMLElement;
     return createDesignTokenForm([
+      '--sci-tree-inset',
       '--sci-tree-node-height',
       '--sci-tree-node-indent',
       '--sci-tree-node-background-color-hover',
@@ -197,8 +198,10 @@ export default class SciTreePageComponent {
       '--sci-tree-node-outline-color',
       '--sci-tree-node-outline-width',
       '--sci-tree-node-outline-style',
-      '--sci-tree-node-action-background-color',
-      '--sci-tree-node-action-background-color-selected',
+      `--sci-tree-node-action-background-color`,
+      `--sci-tree-node-action-padding`,
+      `--sci-tree-node-action-border`,
+      `--sci-tree-node-action-border-radius`,
     ], this._treeElement, {designTokenRootElement: host});
   }
 

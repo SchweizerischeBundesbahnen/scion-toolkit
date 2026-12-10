@@ -468,6 +468,7 @@ sci-tree {
 
 The following CSS variables are supported:
 
+- `--sci-tree-inset`
 - `--sci-tree-node-height`
 - `--sci-tree-node-indent`
 - `--sci-tree-node-background-color-hover`
@@ -477,7 +478,9 @@ The following CSS variables are supported:
 - `--sci-tree-node-outline-width`
 - `--sci-tree-node-outline-style`
 - `--sci-tree-node-action-background-color`
-- `--sci-tree-node-action-background-color-selected`
+- `--sci-tree-node-action-padding`
+- `--sci-tree-node-action-border`
+- `--sci-tree-node-action-border-radius`
 
 Refer to [SCION Design Tokens][link-scion-design-tokens] for more information on customizing the default look of SCION components and supporting different themes.
 

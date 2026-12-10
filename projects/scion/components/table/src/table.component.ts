@@ -8,8 +8,8 @@
  * SPDX-License-Identifier: EPL-2.0
  */
 
-import {Component, computed, DestroyRef, effect, ElementRef, inject, input, output, Provider, untracked, viewChild, viewChildren, ViewEncapsulation} from '@angular/core';
-import {SciTable, SciTableEvent} from './table.model';
+import {Component, computed, DestroyRef, effect, ElementRef, inject, input, output, Provider, Signal, untracked, viewChild, viewChildren, ViewEncapsulation} from '@angular/core';
+import {SciTable, SciTableEvent, skeletonRowId} from './table.model';
 import {ɵSCI_TABLE, ɵSciTable} from './ɵtable.model';
 import {SciScrollbarComponent} from '@scion/components/viewport';
 import {dimension} from '@scion/components/dimension';
@@ -19,13 +19,12 @@ import {SciTableKeyboardNavigatorDirective} from './table-keyboard-navigator.dir
 import {SciTableColumnsComponent} from './table-columns/table-columns.component';
 import {SciTextPipe} from '@scion/components/text';
 import {SciThrobberComponent} from '@scion/components/throbber';
-import {SciTableViewportComponent} from './table-viewport.component';
 import {SciTableGridComponent} from './table-grid.component';
 import {SciTableBodyComponent} from './table-body.component';
 import {SciTableHeaderComponent} from './table-header/table-header.component';
-import {ɵisEventFromInput, SciAttributesDirective} from '@scion/components/common';
+import {SciAttributesDirective, ɵisEventFromInput} from '@scion/components/common';
 import {SciIconComponent} from '@scion/components/icon';
-import {contributeMenu, installMenuAccelerators, SciMenuRef, SciMenuService} from '@scion/components/menu';
+import {contributeMenu, installMenuAccelerators, SciMenuRef, SciMenuService, SciToolbarComponent} from '@scion/components/menu';
 import {UUID} from '@scion/toolkit/uuid';
 
 /**
@@ -73,6 +72,7 @@ import {UUID} from '@scion/toolkit/uuid';
  *
  * The appearance of the table can be customized using the following CSS variables, either globally in the `:root` or at the table level.
  *
+ * - `--sci-table-inset`
  * - `--sci-table-gridline-color`
  * - `--sci-table-header-height`
  * - `--sci-table-header-cursor`
@@ -92,7 +92,9 @@ import {UUID} from '@scion/toolkit/uuid';
  * - `--sci-table-row-outline-width`
  * - `--sci-table-row-outline-style`
  * - `--sci-table-row-action-background-color`
- * - `--sci-table-row-action-background-color-selected`
+ * - `--sci-table-row-action-padding`
+ * - `--sci-table-row-action-border`
+ * - `--sci-table-row-action-border-radius`
  * - `--sci-table-cell-padding-inline`
  *
  * @experimental since 22.3.0; API and behavior may change in any version without notice.
@@ -108,7 +110,6 @@ import {UUID} from '@scion/toolkit/uuid';
     '[style.--ɵsci-table-resizing]': 'table().resizing() ? `true` : null',
   },
   imports: [
-    SciTableViewportComponent,
     SciTableHeaderComponent,
     SciTableGridComponent,
     SciTableBodyComponent,
@@ -120,6 +121,7 @@ import {UUID} from '@scion/toolkit/uuid';
     SciTextPipe,
     SciThrobberComponent,
     SciIconComponent,
+    SciToolbarComponent,
   ],
   providers: [
     provideSciTable(),
@@ -149,19 +151,23 @@ export class SciTableComponent<T = unknown, ID = T> {
   private readonly _menuService = inject(SciMenuService);
   private readonly _host = inject(ElementRef).nativeElement as HTMLElement;
 
-  private readonly _viewport = viewChild.required(SciTableViewportComponent, {read: ElementRef});
-  private readonly _viewportClient = viewChild.required(SciTableGridComponent, {read: ElementRef});
+  private readonly _verticalViewport = viewChild.required('vertical_viewport', {read: ElementRef}) as Signal<ElementRef<HTMLElement>>;
+  private readonly _horizontalViewport = viewChild.required('horizontal_viewport', {read: ElementRef}) as Signal<ElementRef<HTMLElement>>;
   private readonly _tableHeader = viewChild(SciTableHeaderComponent, {read: ElementRef});
   private readonly _tableBody = viewChild.required(SciTableBodyComponent, {read: ElementRef});
+  private readonly _tableInsetSyntheticElement = viewChild.required<ElementRef<HTMLElement>>('table_inset_synthetic_element');
   private readonly _itemSizeSyntheticElement = viewChild.required<ElementRef<HTMLElement>>('item_size_synthetic_element');
   private readonly _cellPaddingSyntheticElement = viewChild.required<ElementRef<HTMLElement>>('cell_padding_synthetic_element');
+  private readonly _rowActionToolbar = viewChild.required(SciToolbarComponent);
 
   protected readonly rows = viewChildren(SciTableRowComponent);
+  protected readonly rowActionToolbarName = `toolbar:${UUID.randomUUID()}` as const;
 
   constructor() {
     this.connectToModel();
     this.scrollActiveRowIntoViewport();
     this.installContextMenu();
+    this.installRowActions();
   }
 
   protected onRowPrimaryAction(event: SciTableEvent<ID>): void {
@@ -190,35 +196,53 @@ export class SciTableComponent<T = unknown, ID = T> {
     });
   }
 
-  protected onBodyClick(event: PointerEvent): void {
+  protected onTableBodyClick(event: PointerEvent): void {
     if (event.target === this._tableBody().nativeElement) {
       this.table().updateSelectedItems(() => new Set());
     }
   }
 
+  protected onRowActionToolbarClick(): void {
+    this.table().setActiveItem(this.table().hoveredRow()!.id as ID);
+  }
+
+  protected onRowActionToolbarWheel(event: WheelEvent): void {
+    // Enable scrolling when hovering toolbar.
+    const delta = event.deltaY;
+    event.preventDefault();
+
+    if (event.shiftKey) {
+      this._horizontalViewport().nativeElement.scrollBy({left: delta, behavior: 'smooth'});
+    }
+    else {
+      this._verticalViewport().nativeElement.scrollBy({top: delta, behavior: 'smooth'});
+    }
+  }
+
   private connectToModel(): void {
-    const viewportDimension = dimension(this._viewport);
-    const viewportClientDimension = dimension(this._viewportClient);
+    const verticalViewportDimension = dimension(this._verticalViewport);
+    const horizontalViewportDimension = dimension(this._horizontalViewport);
     const tableHeaderDimension = dimension(this._tableHeader);
-    const tableBodyDimension = dimension(this._tableBody);
     const cellPadding = dimension(this._cellPaddingSyntheticElement);
     const itemSizeDimension = dimension(this._itemSizeSyntheticElement);
+    const tableInsetSyntheticElement = dimension(this._tableInsetSyntheticElement);
 
     effect(onCleanup => {
       const name = this.name();
       const table = this.table();
-      const viewport = this._viewport().nativeElement as HTMLElement;
+      const viewport = this._verticalViewport().nativeElement;
+      const rowActionToolbar = this._rowActionToolbar();
 
       untracked(() => {
         table.connect(name, {
           viewport: viewport,
-          viewportHeight: computed(() => viewportDimension().clientHeight - (tableHeaderDimension()?.offsetHeight ?? 0)),
-          viewportWidth: computed(() => viewportDimension().clientWidth),
-          viewportClientHeight: computed(() => viewportClientDimension().offsetHeight),
-          viewportClientWidth: computed(() => tableBodyDimension().offsetWidth), // Use `table-body` instead of `table-grid` because `table-grid` has `min-width: 100%`, thus never shrinking below viewport width.
-          cellPadding: computed(() => cellPadding().clientWidth),
+          viewportHeight: computed(() => verticalViewportDimension().clientHeight),
+          viewportWidth: computed(() => horizontalViewportDimension().clientWidth),
+          viewportClientWidth: computed(() => verticalViewportDimension().offsetWidth + 2 * tableInsetSyntheticElement().offsetWidth),
           headerHeight: computed(() => tableHeaderDimension()?.offsetHeight ?? 0),
+          cellPadding: computed(() => cellPadding().offsetWidth),
           itemHeight: computed(() => itemSizeDimension().offsetHeight),
+          rowActionToolbar,
           scrollToTop: () => viewport.scrollTo({top: 0}),
         });
         onCleanup(() => table.disconnect());
@@ -234,7 +258,7 @@ export class SciTableComponent<T = unknown, ID = T> {
       }
 
       untracked(() => {
-        const viewport = this._viewport().nativeElement as HTMLElement;
+        const viewport = this._verticalViewport().nativeElement;
         const viewportHeight = this.table().tableViewRef()?.viewportHeight() ?? 0;
         const itemHeight = this.table().tableViewRef()?.itemHeight() ?? 0;
         const activeIndex = this.table().rowIndexById().get(activeItem) ?? -1;
@@ -280,6 +304,22 @@ export class SciTableComponent<T = unknown, ID = T> {
     }
 
     return this._menuService.open(this._contextMenuName, {anchor: event});
+  }
+
+  private installRowActions(): void {
+    contributeMenu(this.rowActionToolbarName, toolbar => {
+      const rowActionsFactoryFn = this.table().rowActions;
+      if (!rowActionsFactoryFn) {
+        return;
+      }
+
+      const hoveredRow = this.table().hoveredRow();
+      if (!hoveredRow || hoveredRow.id === skeletonRowId) {
+        return;
+      }
+
+      rowActionsFactoryFn(toolbar, hoveredRow.item, hoveredRow.index);
+    });
   }
 }
 

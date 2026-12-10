@@ -30,7 +30,8 @@ export class TablePO {
   }
 
   public get viewport(): HTMLElement {
-    return this.element.querySelector('sci-table-viewport')!;
+    // TODO [Marc] vertical or horizontal viewport, or both?
+    return this.element.querySelector('div.viewport.vertical')!;
   }
 
   public get rows(): RowPO[] {

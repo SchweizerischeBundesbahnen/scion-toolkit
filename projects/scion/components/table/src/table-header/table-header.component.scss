@@ -19,8 +19,4 @@
   @container style(--ɵsci-table-resizing: true) {
     pointer-events: none;
   }
-
-  &:empty {
-    display: none; // do not display header if no columns
-  }
 }
