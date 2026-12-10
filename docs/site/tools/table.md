@@ -780,7 +780,7 @@ userTable.select(['123', '456']);
 
 #### Context Menu
 
-A context menu provides actions for interacting with the selected rows and opens when the user invokes the context menu on the table.
+A context menu provides actions for interacting with the selected rows.
 
 The context menu is configured via the `contextMenu` property on the table descriptor that is passed to the `table()` function.
 
@@ -901,6 +901,17 @@ HTML attribute bindings are useful for end-to-end testing. For example, they can
 
 ```ts
 document.querySelector('sci-table[name="table:testee"] sci-table-row[data-userid="123"]');
+```
+
+#### No-Data Message
+The table displays a message when there is no data to show (for example, if the dataset is empty or no items match current filters).
+
+The application can customize this message by registering a text provider using `provideTextProvider()` and returning the text for the key `scion:components:no_items.message`. See [Localization][link-scion-localization] for details.
+
+Alternatively, a custom message can be configured per table via slotted content.
+
+```html
+<sci-table name="table:users" [table]="userTable">Custom No-Data Message</sci-table>
 ```
 
 ### Table Events

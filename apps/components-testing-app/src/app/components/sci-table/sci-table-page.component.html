@@ -1,6 +1,6 @@
 <main>
   @for (table of tables(); track $index) {
-    <sci-table [name]="`table:${$index}`" [table]="table"/>
+    <sci-table [name]="`table:${$index}`" [table]="table">Keine Daten!</sci-table>
 
     @if (settingsForm.showTableFilter().value()) {
       <sci-filter-field (filter)="onTableFilter(table, $event)" placeholder="Type to filter"/>
