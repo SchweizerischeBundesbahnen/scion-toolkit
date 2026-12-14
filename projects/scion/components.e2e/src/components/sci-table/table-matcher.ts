@@ -24,8 +24,8 @@ export function expectTable(table: TablePO): TableMatcher {
       };
     },
     async toHaveContent(expected: (string | TableTreeNode)[][]): Promise<void> {
-      const actualColumnCount = await table.grid.locator('sci-table-column').count();
-      const actualRowCount = await table.grid.locator('sci-table-row').count();
+      const actualColumnCount = await table.viewport.locator.locator('sci-table-column').count();
+      const actualRowCount = await table.viewport.locator.locator('sci-table-row').count();
 
       for (let y = 0; y < actualRowCount && y < expected.length; y++) {
         for (let x = 0; x < actualColumnCount && x < expected[y]!.length; x++) {

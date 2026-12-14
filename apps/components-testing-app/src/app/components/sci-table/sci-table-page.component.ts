@@ -55,6 +55,7 @@ import {SciFilterFieldComponent} from '@scion/components.internal/filter-field';
     '[style.--table-page-height]': 'layoutForm.pageHeight().value() !== null ? `${layoutForm.pageHeight().value()}px` : null',
     '[style.--sci-table-header-height]': 'settingsForm.headerHeight().value() !== null ? `${settingsForm.headerHeight().value()}px` : null',
     '[style.--sci-table-row-height]': 'settingsForm.rowHeight().value() !== null ? `${settingsForm.rowHeight().value()}px` : null',
+    '[style.--sci-table-inset]': 'settingsForm.tableInset().value() !== null ? `${settingsForm.tableInset().value()}px` : null',
     '[style.--sci-table-gridline-color]': 'settingsForm.showGridlines().value() ? "var(--sci-color-border)" : null',
   },
 })
@@ -136,7 +137,7 @@ export default class SciTablePageComponent {
         }
       },
       rowActions: options.showRowActions ? (toolbar, product) => toolbar
-        .addToolbarButton({icon: 'scion:edit', onSelect: () => console.log(`[SciTablePageComponent] Row action 'Edit': ${product.id}`)})
+        .addToolbarButton({icon: 'scion:edit', onSelect: () => console.log(`[SciTablePageComponent] Row action 'Edit': ${product.id}`), attributes: {id: `${product.id}`}})
         .addToolbarButton({icon: 'scion:delete', accelerator: {key: 'Delete'}, onSelect: () => console.log(`[SciTablePageComponent] Row action 'Delete': ${product.id}`)})
         .addToolbarButton({icon: 'scion:pin', onSelect: () => console.log(`[SciTablePageComponent] Row action 'Pin': ${product.id}`)})
         .addToolbarButton({icon: 'scion:search', onSelect: () => console.log(`[SciTablePageComponent] Row action 'Search': ${product.id}`)})
@@ -464,6 +465,7 @@ export default class SciTablePageComponent {
       hierarchical: false,
       headerHeight: 28,
       rowHeight: 28,
+      tableInset: 0,
       tableCount: 1,
     }));
   }
@@ -598,6 +600,7 @@ interface SettingsForm {
   hierarchical: boolean;
   headerHeight: number | null;
   rowHeight: number | null;
+  tableInset: number | null;
   tableCount: number;
 }
 

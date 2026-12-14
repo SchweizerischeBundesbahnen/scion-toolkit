@@ -335,6 +335,11 @@
         </label>
 
         <label>
+          Table Inset
+          <input [formField]="settingsForm.tableInset" type="number" class="e2e-table-inset"/>
+        </label>
+
+        <label>
           Locale
           <select [(ngModel)]="locale" class="e2e-locale" [ngModelOptions]="{standalone: true}">
             <option value="de-CH">German (Switzerland)</option>

@@ -215,6 +215,7 @@ export class ɵSciTable<T = unknown, ID = T> implements SciTable<ID> {
         active: signal(false).asReadonly(),
         selected: signal(false).asReadonly(),
         hovered: signal(false).asReadonly(),
+        scrolledIntoView: signal(false).asReadonly(),
       };
     }
   }
@@ -235,7 +236,7 @@ export class ɵSciTable<T = unknown, ID = T> implements SciTable<ID> {
 
       const start = Math.floor(scrollTop / itemHeight);
       const viewportRowCount = Math.ceil(viewportHeight / itemHeight);
-      const end = Math.min(start + viewportRowCount);
+      const end = start + viewportRowCount;
 
       // fill viewport if no data loaded yet
       const totalCount = this._tableTree.loading() ? viewportRowCount : this.visibleRowCount();
@@ -496,6 +497,21 @@ export class ɵSciTable<T = unknown, ID = T> implements SciTable<ID> {
         parentId: node.parentId,
         hasChildren: computed(() => (this._tableTree.childrenIdsByParent().get(id)?.length ?? 0) > 0),
         bindings: coerceTableRowBindings(this._rowBindings, item, index),
+        scrolledIntoView: computed(() => {
+          const viewportHeight = this.tableViewRef()!.viewportHeight();
+          const itemHeight = this.tableViewRef()!.itemHeight();
+          const scrollTop = this.scrollTop();
+          const tolerance = itemHeight * .30;
+
+          const start = scrollTop;
+          const viewportRowCount = viewportHeight / itemHeight;
+          const end = start + (viewportRowCount * itemHeight);
+
+          const rowTop = index * itemHeight;
+          const rowBottom = rowTop + itemHeight;
+
+          return rowTop >= start - tolerance && rowBottom <= end + tolerance;
+        }),
         cells: columns.map(column => ({
           value: 'value' in column ? column.value(item) : undefined,
           component: column.type === 'component' ? column.component(item) : undefined,

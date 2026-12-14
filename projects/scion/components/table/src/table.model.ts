@@ -441,6 +441,7 @@ export interface SciTableRow<T, ID> {
   hovered: Signal<boolean>;
   expanded: Signal<boolean>;
   hasChildren: Signal<boolean>;
+  scrolledIntoView: Signal<boolean>;
 }
 
 export interface SciStringCell {

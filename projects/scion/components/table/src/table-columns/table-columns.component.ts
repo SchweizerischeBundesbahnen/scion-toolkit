@@ -67,13 +67,21 @@ export class SciTableColumnsComponent<T> {
     this._hovered.set(true);
   }
 
-  protected onMouseLeave(): void {
+  protected onMouseLeave(event: MouseEvent): void {
+    const next = event.relatedTarget;
     this._hovered.set(false);
 
     // Do not clear the hovered row while dragging the resize handle, or quick movements will accidentally clear it.
     // If the mouse leaves the splitter during drag (above or below), the hovered row is unset when resizing ends.
-    if (!this.table().resizing()) {
-      this.table().hoveredIndex.set(-1);
+    if (this.table().resizing()) {
+      return;
     }
+
+    // Do not unset hovered row when hovering row actions.
+    if (next instanceof Element && next.closest('sci-toolbar.row-actions')) {
+      return;
+    }
+
+    this.table().hoveredIndex.set(-1);
   }
 }

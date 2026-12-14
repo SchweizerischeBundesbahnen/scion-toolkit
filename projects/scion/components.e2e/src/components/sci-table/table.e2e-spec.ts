@@ -1617,10 +1617,10 @@ test.describe('sci-table', () => {
       await tablePage.addColumn({name: 'column:name', type: 'string'});
 
       await table.scrollTo({y: 1000});
-      await expect.poll(() => table.scrollTop()).toBeGreaterThan(0);
+      await expect.poll(() => table.viewport.scrollTop()).toBeGreaterThan(0);
 
       await table.column({name: 'column:name'}).filter('999');
-      await expect.poll(() => table.scrollTop()).toBe(0);
+      await expect.poll(() => table.viewport.scrollTop()).toBe(0);
     });
 
     test('should retain selection on filtering', async ({page}) => {
@@ -1941,7 +1941,7 @@ test.describe('sci-table', () => {
       await expect.poll(() => table.column({name: 'column:1'}).width()).toBe(200);
       await expect.poll(() => table.column({name: 'column:2'}).width()).toBe(800);
       await expect.poll(() => table.column({name: 'column:3'}).width()).toBe(100);
-      await expect.poll(() => table.scrollLeft()).toBe(0);
+      await expect.poll(() => table.viewport.scrollLeft()).toBe(0);
       await expectTable(table).toHaveHorizontalOverflow();
 
       // Scroll right to grab the splitter.
@@ -1953,7 +1953,7 @@ test.describe('sci-table', () => {
       await expect.poll(() => table.column({name: 'column:1'}).width()).toBe(200);
       await expect.poll(() => table.column({name: 'column:2'}).width()).toBe(700);
       await expect.poll(() => table.column({name: 'column:3'}).width()).toBe(100);
-      await expect.poll(() => table.scrollLeft()).toBeGreaterThan(0);
+      await expect.poll(() => table.viewport.scrollLeft()).toBeGreaterThan(0);
       await expectTable(table).toHaveHorizontalOverflow();
 
       // Shrink column two. Columns to the left and right should stay the same.
@@ -1961,7 +1961,7 @@ test.describe('sci-table', () => {
       await expect.poll(() => table.column({name: 'column:1'}).width()).toBe(200);
       await expect.poll(() => table.column({name: 'column:2'}).width()).toBe(600);
       await expect.poll(() => table.column({name: 'column:3'}).width()).toBe(100);
-      await expect.poll(() => table.scrollLeft()).toBeGreaterThan(0);
+      await expect.poll(() => table.viewport.scrollLeft()).toBeGreaterThan(0);
       await expectTable(table).toHaveHorizontalOverflow();
 
       // Shrink column two. Columns to the left and right should stay the same.
@@ -1969,7 +1969,7 @@ test.describe('sci-table', () => {
       await expect.poll(() => table.column({name: 'column:1'}).width()).toBe(200);
       await expect.poll(() => table.column({name: 'column:2'}).width()).toBe(500);
       await expect.poll(() => table.column({name: 'column:3'}).width()).toBe(100);
-      await expect.poll(() => table.scrollLeft()).toBeGreaterThan(0);
+      await expect.poll(() => table.viewport.scrollLeft()).toBeGreaterThan(0);
       await expectTable(table).toHaveHorizontalOverflow();
 
       // Shrink column two. Columns to the left and right should stay the same.
@@ -1977,7 +1977,7 @@ test.describe('sci-table', () => {
       await expect.poll(() => table.column({name: 'column:1'}).width()).toBe(200);
       await expect.poll(() => table.column({name: 'column:2'}).width()).toBe(400);
       await expect.poll(() => table.column({name: 'column:3'}).width()).toBe(100);
-      await expect.poll(() => table.scrollLeft()).toBeGreaterThan(0);
+      await expect.poll(() => table.viewport.scrollLeft()).toBeGreaterThan(0);
       await expectTable(table).toHaveHorizontalOverflow();
 
       // Shrink column two. Columns to the left and right should stay the same.
@@ -1985,7 +1985,7 @@ test.describe('sci-table', () => {
       await expect.poll(() => table.column({name: 'column:1'}).width()).toBe(200);
       await expect.poll(() => table.column({name: 'column:2'}).width()).toBe(300);
       await expect.poll(() => table.column({name: 'column:3'}).width()).toBe(100);
-      await expect.poll(() => table.scrollLeft()).toBe(0);
+      await expect.poll(() => table.viewport.scrollLeft()).toBe(0);
       await expectTable(table).not.toHaveHorizontalOverflow();
 
       // Shrink column two. Columns to the left should stay the same, to the right should grow.
@@ -1993,7 +1993,7 @@ test.describe('sci-table', () => {
       await expect.poll(() => table.column({name: 'column:1'}).width()).toBe(200);
       await expect.poll(() => table.column({name: 'column:2'}).width()).toBe(200);
       await expect.poll(() => table.column({name: 'column:3'}).width()).toBe(200);
-      await expect.poll(() => table.scrollLeft()).toBe(0);
+      await expect.poll(() => table.viewport.scrollLeft()).toBe(0);
       await expectTable(table).not.toHaveHorizontalOverflow();
 
       // Shrink column two. Columns to the left should stay the same, to the right should grow.
@@ -2001,18 +2001,18 @@ test.describe('sci-table', () => {
       await expect.poll(() => table.column({name: 'column:1'}).width()).toBe(200);
       await expect.poll(() => table.column({name: 'column:2'}).width()).toBe(150);
       await expect.poll(() => table.column({name: 'column:3'}).width()).toBe(250);
-      await expect.poll(() => table.scrollLeft()).toBe(0);
+      await expect.poll(() => table.viewport.scrollLeft()).toBe(0);
       await expectTable(table).not.toHaveHorizontalOverflow();
 
       await dragHandle.release();
       await expect.poll(() => table.column({name: 'column:1'}).width()).toBe(200);
       await expect.poll(() => table.column({name: 'column:2'}).width()).toBe(150);
       await expect.poll(() => table.column({name: 'column:3'}).width()).toBe(250);
-      await expect.poll(() => table.scrollLeft()).toBe(0);
+      await expect.poll(() => table.viewport.scrollLeft()).toBe(0);
       await expectTable(table).not.toHaveHorizontalOverflow();
     });
 
-    test('should shrink table when all flexible columns shrink', async ({page}) => {
+    test('should shrink table viewport when all flexible columns shrink', async ({page}) => {
       const tablePage = new TablePagePO(page);
       const table = new TablePO(tablePage.table);
       await tablePage.navigate();
@@ -2030,7 +2030,7 @@ test.describe('sci-table', () => {
       await expect.poll(() => table.column({name: 'column:2'}).width()).toBe(150);
       await expect.poll(() => table.column({name: 'column:3'}).width()).toBe(250);
 
-      await expect.poll(() => table.body.boundingBox().then(bounds => bounds?.width)).toBeLessThan(600);
+      await expect.poll(() => table.viewport.scrollWidth()).toBeLessThan(600);
     });
 
     test('should lock flexible columns on overflow', async ({page}) => {
@@ -2380,7 +2380,7 @@ test.describe('sci-table', () => {
       await expect.poll(() => table.column({name: 'column:1'}).splitter.getDisplayMode()).toEqual('column-header-divider');
 
       // Expect viewport to be scrolled.
-      await expect.poll(() => table.scrollTop()).toBeGreaterThan(0);
+      await expect.poll(() => table.viewport.scrollTop()).toBeGreaterThan(0);
 
       // Expect splitter not to be visible.
       await expect.poll(() => table.column({name: 'column:1'}).splitter.getDisplayMode()).toEqual('column-header-divider');
@@ -2399,11 +2399,11 @@ test.describe('sci-table', () => {
       await table.row({nth: 0}).hover();
 
       // Expect row actions to display.
-      await expect(table.row({nth: 0}).rowActions).toBeVisible();
+      await expect(table.rowActions.locator).toBeVisible();
 
       // Hover splitter of column 1.
       const columnSplitterBounds = await table.column({name: 'column:1'}).splitter.bounds();
-      const actionBounds = await table.row({nth: 0}).rowActionsBounds();
+      const actionBounds = await table.rowActions.bounds();
       await page.mouse.move(columnSplitterBounds.hcenter, actionBounds.vcenter);
 
       // Wait some time until idle.
@@ -2725,11 +2725,11 @@ test.describe('sci-table', () => {
 
       // Scroll down so the viewport is no longer at the top.
       await table.scrollTo({y: 1000});
-      await expect.poll(() => table.scrollTop()).toBeGreaterThan(0);
+      await expect.poll(() => table.viewport.scrollTop()).toBeGreaterThan(0);
 
       // Applying a sort should reset the viewport scroll position to the top.
       await table.column({name: 'column:name'}).sort();
-      await expect.poll(() => table.scrollTop()).toBe(0);
+      await expect.poll(() => table.viewport.scrollTop()).toBe(0);
     });
 
     test('should retain selection after sorting', async ({page}) => {
@@ -2786,7 +2786,7 @@ test.describe('sci-table', () => {
         await page.keyboard.press('ArrowDown');
       }
 
-      await expect.poll(() => table.scrollTop()).toBeGreaterThan(0);
+      await expect.poll(() => table.viewport.scrollTop()).toBeGreaterThan(0);
       await expectRow(table.row({index: renderedRowCount - 1})).toBeActive();
       await expect(table.row({index: renderedRowCount - 1}).locator).toBeInViewport({ratio: 1});
     });
@@ -2884,39 +2884,39 @@ test.describe('sci-table', () => {
 
       await table.row({nth: 0}).click();
       await expect(tablePage.selection).toHaveText('0');
-      await expect.poll(() => table.scrollTop()).toBe(0);
+      await expect.poll(() => table.viewport.scrollTop()).toBe(0);
 
       await page.keyboard.press('ArrowDown');
       await expect(tablePage.selection).toHaveText('1');
-      await expect.poll(() => table.scrollTop()).toBe(0);
+      await expect.poll(() => table.viewport.scrollTop()).toBe(0);
 
       await page.keyboard.press('ArrowDown');
       await expect(tablePage.selection).toHaveText('2');
-      await expect.poll(() => table.scrollTop()).toBeGreaterThan(0);
+      await expect.poll(() => table.viewport.scrollTop()).toBeGreaterThan(0);
 
       await page.keyboard.press('ArrowDown');
       await expect(tablePage.selection).toHaveText('3');
-      await expect.poll(() => table.scrollTop()).toBeGreaterThan(0);
+      await expect.poll(() => table.viewport.scrollTop()).toBeGreaterThan(0);
 
       await page.keyboard.press('ArrowDown');
       await expect(tablePage.selection).toHaveText('4');
-      await expect.poll(() => table.scrollTop()).toBeGreaterThan(0);
+      await expect.poll(() => table.viewport.scrollTop()).toBeGreaterThan(0);
 
       await page.keyboard.press('ArrowUp');
       await expect(tablePage.selection).toHaveText('3');
-      await expect.poll(() => table.scrollTop()).toBeGreaterThan(0);
+      await expect.poll(() => table.viewport.scrollTop()).toBeGreaterThan(0);
 
       await page.keyboard.press('ArrowUp');
       await expect(tablePage.selection).toHaveText('2');
-      await expect.poll(() => table.scrollTop()).toBeGreaterThan(0);
+      await expect.poll(() => table.viewport.scrollTop()).toBeGreaterThan(0);
 
       await page.keyboard.press('ArrowUp');
       await expect(tablePage.selection).toHaveText('1');
-      await expect.poll(() => table.scrollTop()).toBeGreaterThan(0);
+      await expect.poll(() => table.viewport.scrollTop()).toBeGreaterThan(0);
 
       await page.keyboard.press('ArrowUp');
       await expect(tablePage.selection).toHaveText('0');
-      await expect.poll(() => table.scrollTop()).toBe(0);
+      await expect.poll(() => table.viewport.scrollTop()).toBe(0);
     });
 
     test('should not prevent native keystrokes (Home, End, Ctrl+A, ...) in inputs of custom column', async ({page}) => {
@@ -3127,7 +3127,7 @@ test.describe('sci-table', () => {
           await expect(tablePage.selection).toHaveText('1');
 
           // Expect viewport not to be scrolled, i.e., default was prevented.
-          await expect.poll(() => table.scrollTop()).toBe(0);
+          await expect.poll(() => table.viewport.scrollTop()).toBe(0);
         });
 
         test('should toggle selection on ControlOrMeta+Space', async ({page}) => {
@@ -3162,7 +3162,7 @@ test.describe('sci-table', () => {
           await expect(tablePage.activeItemId).toHaveText('1');
 
           // Expect viewport not to be scrolled, i.e., default was prevented.
-          await expect.poll(() => table.scrollTop()).toBe(0);
+          await expect.poll(() => table.viewport.scrollTop()).toBe(0);
         });
       });
 
@@ -5369,7 +5369,7 @@ test.describe('sci-table', () => {
       await tablePage.addColumn({name: 'column:name', type: 'string'});
 
       await table.row({nth: 3}).hover();
-      await expect(table.row({nth: 3}).rowActions).toBeVisible();
+      await expect(table.rowActions.locator).toBeVisible();
     });
 
     test('should stick row actions to the right', async ({page}) => {
@@ -5385,7 +5385,6 @@ test.describe('sci-table', () => {
 
       const rowBounds = await table.row({nth: 3}).bounds();
       const tableBounds = await table.bounds();
-      const cellPadding = await table.row({nth: 3}).cell(0).paddingInline();
 
       // Expect horizontal overflow.
       await expect(table.horizontalScrollbar.locator).toBeVisible();
@@ -5395,33 +5394,39 @@ test.describe('sci-table', () => {
 
       // Scroll to end.
       await table.scrollTo({x: 'end'});
-      await expect(table.row({nth: 3}).rowActions).toBeInViewport({ratio: 1});
-      expect(fromRect(await table.row({nth: 3}).rowActions.boundingBox()).right).toBe(tableBounds.right - cellPadding);
-      expect(fromRect(await table.row({nth: 3}).rowActions.boundingBox()).vcenter).toBe(rowBounds.vcenter);
+      await expect(table.rowActions.locator).toBeInViewport({ratio: 1});
+      await expect.poll(() => table.rowActions.bounds().then(bounds => bounds.right)).toBe(tableBounds.right);
+      await expect.poll(() => table.rowActions.bounds().then(bounds => bounds.vcenter)).toBe(rowBounds.vcenter);
 
       // Scroll to start.
       await table.scrollTo({x: 'start'});
-      await expect(table.row({nth: 3}).rowActions).toBeInViewport({ratio: 1});
-      expect(fromRect(await table.row({nth: 3}).rowActions.boundingBox()).right).toBe(tableBounds.right - cellPadding);
-      expect(fromRect(await table.row({nth: 3}).rowActions.boundingBox()).vcenter).toBe(rowBounds.vcenter);
+      await expect(table.rowActions.locator).toBeInViewport({ratio: 1});
+      await expect.poll(() => table.rowActions.bounds().then(bounds => bounds.right)).toBe(tableBounds.right);
+      await expect.poll(() => table.rowActions.bounds().then(bounds => bounds.vcenter)).toBe(rowBounds.vcenter);
     });
 
-    test('should hide row actions while resizing', async ({page}) => {
+    test('should show row actions while resizing', async ({page}) => {
       const tablePage = new TablePagePO(page);
       const table = new TablePO(tablePage.table);
       await tablePage.navigate();
 
-      await tablePage.addColumn({name: 'column:name', type: 'string', width: '100px'});
+      await tablePage.addColumn({name: 'column:1', type: 'string', width: '100px'});
+      await tablePage.addColumn({name: 'column:2', type: 'string', width: '200px'});
       await tablePage.showRowActions(true);
 
       const rowBounds = await table.row({nth: 3}).bounds();
 
-      const dragHandle = await table.column({name: 'column:name'}).splitter.startDrag();
+      // Hover cell to show row actions.
+      await table.row({nth: 3}).cell({name: 'column:1'}).hover();
+      await expect(table.rowActions.locator).toBeVisible();
+
+      // Start dragging splitter.
+      const dragHandle = await table.column({name: 'column:1'}).splitter.startDrag();
       await dragHandle.dragTo({x: rowBounds.hcenter, y: rowBounds.vcenter});
-      await expect(table.row({nth: 3}).rowActions).not.toBeAttached();
+      await expect(table.rowActions.locator).toBeVisible();
 
       await dragHandle.release();
-      await expect(table.row({nth: 3}).rowActions).toBeVisible();
+      await expect(table.rowActions.locator).toBeVisible();
     });
 
     test('should hide row actions while scrolling', async ({page}) => {
@@ -5429,18 +5434,18 @@ test.describe('sci-table', () => {
       const table = new TablePO(tablePage.table);
       await tablePage.navigate();
 
-      await tablePage.addColumn({name: 'column:name', type: 'string', width: '100px'});
+      await tablePage.addColumn({name: 'column:name', type: 'string'});
       await tablePage.showRowActions(true);
 
       await table.row({nth: 10}).hover();
-      await expect(table.row({nth: 10}).rowActions).toBeVisible();
+      await expect(table.rowActions.locator).toBeVisible();
 
       await page.mouse.wheel(0, 250);
-      await expect.poll(() => table.scrollTop()).toBe(250);
-      await expect(table.row({nth: 10}).rowActions).toBeHidden();
+      await expect.poll(() => table.viewport.scrollTop()).toBe(250);
+      await expect(table.rowActions.locator).toBeHidden();
 
       await table.row({nth: 10}).hover();
-      await expect(table.row({nth: 10}).rowActions).toBeVisible();
+      await expect(table.rowActions.locator).toBeVisible();
     });
 
     test('should not hide row actions when moving pointer over splitter outside row actions', async ({page}) => {
@@ -5456,12 +5461,12 @@ test.describe('sci-table', () => {
 
       // Hover row.
       await page.mouse.move(rowBounds.left, rowBounds.vcenter);
-      await expect(table.row({nth: 10}).rowActions).toBeVisible();
+      await expect(table.rowActions.locator).toBeVisible();
 
       // Hover splitter
       await table.column({name: 'column:1'}).splitter.hover({y: rowBounds.vcenter});
       await page.waitForTimeout(250);
-      await expect(table.row({nth: 10}).rowActions).toBeVisible();
+      await expect(table.rowActions.locator).toBeVisible();
     });
 
     test('should not hide row actions when moving pointer over splitter crossing row actions', async ({page}) => {
@@ -5476,19 +5481,19 @@ test.describe('sci-table', () => {
       const rowBounds = await table.row({nth: 10}).bounds();
 
       await page.mouse.move(rowBounds.left, rowBounds.vcenter);
-      await expect(table.row({nth: 10}).rowActions).toBeVisible();
+      await expect(table.rowActions.locator).toBeVisible();
 
       // Hover row actions.
-      await table.row({nth: 10}).rowActions.hover();
-      await expect(table.row({nth: 10}).rowActions).toBeVisible();
+      await table.rowActions.locator.hover();
+      await expect(table.rowActions.locator).toBeVisible();
 
       // Hover splitter crossing row actions.
       await table.column({name: 'column:1'}).splitter.hover({y: rowBounds.vcenter});
-      await expect(table.row({nth: 10}).rowActions).toBeVisible();
+      await expect(table.rowActions.locator).toBeVisible();
 
       // Move out of splitter bounds on top.
       await table.column({name: 'column:1'}).splitter.hover({y: 0});
-      await expect(table.row({nth: 10}).rowActions).not.toBeVisible();
+      await expect(table.rowActions.locator).not.toBeVisible();
     });
 
     test('should hide row actions when leaving splitter or row actions for header', async ({page}) => {
@@ -5505,53 +5510,53 @@ test.describe('sci-table', () => {
 
       // Hover row.
       await row.hover();
-      await expect(row.rowActions).toBeVisible();
+      await expect(table.rowActions.locator).toBeVisible();
 
       // Hover splitter crossing row actions.
       await table.column({name: 'column:1'}).splitter.hover({y: rowBounds.vcenter});
-      await expect(row.rowActions).toBeVisible();
+      await expect(table.rowActions.locator).toBeVisible();
 
       // Hover header.
       await table.headers.first().hover();
-      await expect(row.rowActions).toBeHidden();
+      await expect(table.rowActions.locator).toBeHidden();
 
       // Hover row.
-      await table.row({nth: 10}).hover();
-      await expect(row.rowActions).toBeVisible();
+      await row.hover();
+      await expect(table.rowActions.locator).toBeVisible();
 
       // Hover row action.
-      await row.rowActions.hover();
-      await expect(row.rowActions).toBeVisible();
+      await table.rowActions.locator.hover();
+      await expect(table.rowActions.locator).toBeVisible();
 
       // Hover header.
       await table.headers.first().hover();
-      await expect(row.rowActions).toBeHidden();
+      await expect(table.rowActions.locator).toBeHidden();
     });
 
-    test('should keep menu open when hovering other row', async ({page}) => {
+    test('should not show other row actions or row hover effect when menu is open', async ({page}) => {
       const tablePage = new TablePagePO(page);
       const table = new TablePO(tablePage.table);
       await tablePage.navigate();
 
-      await tablePage.addColumn({name: 'column:name', type: 'string', width: '100px'});
+      await tablePage.addColumn({name: 'column:name', type: 'string'});
       await tablePage.showRowActions(true);
 
-      const row = table.row({nth: 10});
-      await row.hover();
-      await row.rowActions.locator('button.e2e-menu-item.e2e-more').click();
-      await expect(row.locator.locator('sci-menu')).toBeVisible();
+      // Hover row and open menu.
+      await table.row({nth: 10}).hover();
+      await expect(table.rowActions.locator.locator('button.e2e-menu-item[id="11"]')).toBeVisible();
+      await table.rowActions.locator.locator('button.e2e-menu-item.e2e-more').click();
+      await expect(table.locator.locator('sci-menu')).toBeVisible();
 
+      // Should not show row actions or row hover effect.
       await table.row({nth: 1}).hover();
-      await expect(table.row({nth: 1}).rowActions).toBeVisible();
-      await expect(row.locator.locator('sci-menu')).toBeVisible();
+      await expect(table.rowActions.locator.locator('button.e2e-menu-item[id="2"]')).not.toBeVisible();
+      await expect(table.rowActions.locator.locator('button.e2e-menu-item[id="11"]')).toBeVisible();
+      await expect(table.row({nth: 1}).locator).not.toHaveAttribute('data-hovered');
+      await expect(table.locator.locator('sci-menu')).toBeVisible();
 
-      await table.row({nth: 2}).hover();
-      await expect(table.row({nth: 1}).rowActions).not.toBeVisible();
-      await expect(table.row({nth: 2}).rowActions).toBeVisible();
-      await expect(row.locator.locator('sci-menu')).toBeVisible();
-
-      await table.row({nth: 2}).click();
-      await expect(row.locator.locator('sci-menu')).not.toBeVisible();
+      // Should close menu when clicking on row.
+      await table.row({nth: 1}).click();
+      await expect(table.locator.locator('sci-menu')).not.toBeVisible();
     });
   });
 
@@ -5578,7 +5583,7 @@ test.describe('sci-table', () => {
       await expect(menu).toBeVisible();
       await page.mouse.wheel(0, 100);
 
-      await expect.poll(() => table.scrollTop()).toBeGreaterThan(0);
+      await expect.poll(() => table.viewport.scrollTop()).toBeGreaterThan(0);
       await expect(menu).not.toBeAttached();
     });
 
@@ -5620,7 +5625,7 @@ test.describe('sci-table', () => {
       await page.keyboard.press('Delete');
 
       // Should only call action once.
-      await expect.poll(() => consoleLogs.get({message: '[SciTablePageComponent]'})).toEqual(['[SciTablePageComponent] Context menu action: 10']);
+      await expect.poll(() => consoleLogs.get({message: '[SciTablePageComponent]'})).toEqual([`[SciTablePageComponent] Context menu action 'Delete': 10`]);
     });
   });
 
@@ -5681,7 +5686,7 @@ test.describe('sci-table', () => {
       await page.mouse.move(columnSplitterBounds.hcenter + 10, scrollbarBounds.vcenter);
 
       // Expect viewport to be scrolled
-      await expect.poll(() => table.scrollLeft()).toBeGreaterThan(0);
+      await expect.poll(() => table.viewport.scrollLeft()).toBeGreaterThan(0);
 
       // Expect column not to be resized.
       await expect.poll(() => column.width()).toEqual(columnWidth);
@@ -5731,7 +5736,7 @@ test.describe('sci-table', () => {
       await expect.poll(() => column.width()).toBeGreaterThan(columnWidth);
 
       // Expect viewport not to be scrolled
-      await expect.poll(() => table.scrollLeft()).toEqual(0);
+      await expect.poll(() => table.viewport.scrollLeft()).toEqual(0);
     });
 
     /**
@@ -5859,14 +5864,14 @@ test.describe('sci-table', () => {
       await expectTable(table).toHaveHorizontalOverflow();
 
       await table.row({nth: 10}).hover();
-      await expect(table.row({nth: 10}).rowActions).toBeVisible();
+      await expect(table.rowActions.locator).toBeVisible();
 
-      const actionBounds = await table.row({nth: 10}).rowActionsBounds();
-      await table.row({nth: 10}).rowActions.hover();
+      const actionBounds = await table.rowActions.bounds();
+      await table.rowActions.locator.hover();
       await page.mouse.move(actionBounds.hcenter, actionBounds.vcenter);
       await page.mouse.wheel(0, 250);
-      await expect.poll(() => table.scrollTop()).toBe(250);
-      await expect.poll(() => table.scrollLeft()).toBe(0);
+      await expect.poll(() => table.viewport.scrollTop()).toBe(250);
+      await expect.poll(() => table.viewport.scrollLeft()).toBe(0);
     });
 
     test('should scroll viewport when wheeling on splitter', async ({page}) => {
@@ -5888,9 +5893,9 @@ test.describe('sci-table', () => {
       await expect.poll(() => table.column({name: 'column:1'}).splitter.getDisplayMode()).toEqual('column-splitter');
       await page.mouse.wheel(0, 250);
 
-      await expect.poll(() => table.scrollTop()).toBe(250);
+      await expect.poll(() => table.viewport.scrollTop()).toBe(250);
       await expect.poll(() => table.column({name: 'column:1'}).splitter.getDisplayMode()).toEqual('column-splitter');
-      await expect.poll(() => table.scrollLeft()).toBe(0);
+      await expect.poll(() => table.viewport.scrollLeft()).toBe(0);
     });
 
     test('should scroll viewport vertically when wheeling on table body', async ({page}) => {
@@ -5910,8 +5915,8 @@ test.describe('sci-table', () => {
 
       await page.mouse.move(tableBounds.hcenter, tableBounds.vcenter);
       await page.mouse.wheel(0, 250);
-      await expect.poll(() => table.scrollTop()).toBe(250);
-      await expect.poll(() => table.scrollLeft()).toBe(0);
+      await expect.poll(() => table.viewport.scrollTop()).toBe(250);
+      await expect.poll(() => table.viewport.scrollLeft()).toBe(0);
     });
 
     test('should scroll viewport horizontally when wheeling on table body with the shift-key pressed', async ({page}) => {
@@ -5933,8 +5938,8 @@ test.describe('sci-table', () => {
       await page.keyboard.down('Shift');
       await page.mouse.wheel(0, 250);
       await page.keyboard.up('Shift');
-      await expect.poll(() => table.scrollTop()).toBe(0);
-      await expect.poll(() => table.scrollLeft()).toBe(250);
+      await expect.poll(() => table.viewport.scrollTop()).toBe(0);
+      await expect.poll(() => table.viewport.scrollLeft()).toBe(250);
     });
 
     test('should not scroll viewport vertically when wheeling on table header', async ({page}) => {
@@ -5960,8 +5965,8 @@ test.describe('sci-table', () => {
       // Wait some time until wheeling ends.
       await page.waitForTimeout(1000);
 
-      await expect.poll(() => table.scrollTop()).toBe(0);
-      await expect.poll(() => table.scrollLeft()).toBe(0);
+      await expect.poll(() => table.viewport.scrollTop()).toBe(0);
+      await expect.poll(() => table.viewport.scrollLeft()).toBe(0);
     });
 
     test('should scroll viewport horizontally when wheeling on table header with the shift-key pressed', async ({page}) => {
@@ -5989,8 +5994,8 @@ test.describe('sci-table', () => {
       // Wait some time until wheeling ends.
       await page.waitForTimeout(1000);
 
-      await expect.poll(() => table.scrollTop()).toBe(0);
-      await expect.poll(() => table.scrollLeft()).toBe(250);
+      await expect.poll(() => table.viewport.scrollTop()).toBe(0);
+      await expect.poll(() => table.viewport.scrollLeft()).toBe(250);
     });
   });
 
@@ -6015,20 +6020,18 @@ test.describe('sci-table', () => {
       await tablePage.setRowCount(1);
       await tablePage.setWidth(500);
 
-      await expect.poll(() => table.bounds().then(bounds => bounds.width)).toEqual(500);
-      await expect.poll(() => table.viewport.boundingBox().then(bounds => bounds!.width)).toEqual(500);
-      await expect.poll(() => table.grid.boundingBox().then(bounds => bounds!.width)).toEqual(500);
-      await expect.poll(() => table.body.boundingBox().then(bounds => bounds!.width)).toEqual(500);
-      await expect.poll(() => table.rows.first().boundingBox().then(bounds => bounds!.width)).toEqual(500);
+      await expect.poll(() => table.width()).toEqual(500);
+      await expect.poll(() => table.viewport.width()).toEqual(500);
+      await expect.poll(() => table.viewport.scrollWidth()).toEqual(500);
+      await expect.poll(() => table.columns.width()).toEqual(500);
 
       // Change width.
       await tablePage.setWidth(800);
 
-      await expect.poll(() => table.bounds().then(bounds => bounds.width)).toEqual(800);
-      await expect.poll(() => table.viewport.boundingBox().then(bounds => bounds!.width)).toEqual(800);
-      await expect.poll(() => table.grid.boundingBox().then(bounds => bounds!.width)).toEqual(800);
-      await expect.poll(() => table.body.boundingBox().then(bounds => bounds!.width)).toEqual(800);
-      await expect.poll(() => table.rows.first().boundingBox().then(bounds => bounds!.width)).toEqual(800);
+      await expect.poll(() => table.width()).toEqual(800);
+      await expect.poll(() => table.viewport.width()).toEqual(800);
+      await expect.poll(() => table.viewport.scrollWidth()).toEqual(800);
+      await expect.poll(() => table.columns.width()).toEqual(800);
     });
 
     test('should fill full width if one or more columns', async ({page}) => {
@@ -6041,21 +6044,20 @@ test.describe('sci-table', () => {
 
       await tablePage.addColumn({name: 'column:name', type: 'string'});
 
-      await expect.poll(() => table.bounds().then(bounds => bounds.width)).toEqual(500);
-      await expect.poll(() => table.viewport.boundingBox().then(bounds => bounds!.width)).toEqual(500);
-      await expect.poll(() => table.grid.boundingBox().then(bounds => bounds!.width)).toEqual(500);
-      await expect.poll(() => table.body.boundingBox().then(bounds => bounds!.width)).toEqual(500);
-      await expect.poll(() => table.rows.first().boundingBox().then(bounds => bounds!.width)).toEqual(500);
+      await expect.poll(() => table.width()).toEqual(500);
+      await expect.poll(() => table.viewport.width()).toEqual(500);
+      await expect.poll(() => table.viewport.scrollWidth()).toEqual(500);
+      await expect.poll(() => table.columns.width()).toEqual(500);
       await expect.poll(() => table.column({name: 'column:name'}).width()).toEqual(500);
 
       // Change width.
       await tablePage.setWidth(800);
 
-      await expect.poll(() => table.bounds().then(bounds => bounds.width)).toEqual(800);
-      await expect.poll(() => table.viewport.boundingBox().then(bounds => bounds!.width)).toEqual(800);
-      await expect.poll(() => table.grid.boundingBox().then(bounds => bounds!.width)).toEqual(800);
-      await expect.poll(() => table.body.boundingBox().then(bounds => bounds!.width)).toEqual(800);
-      await expect.poll(() => table.rows.first().boundingBox().then(bounds => bounds!.width)).toEqual(800);
+      await expect.poll(() => table.width()).toEqual(800);
+      await expect.poll(() => table.viewport.width()).toEqual(800);
+      await expect.poll(() => table.viewport.scrollWidth()).toEqual(800);
+      await expect.poll(() => table.columns.width()).toEqual(800);
+      await expect.poll(() => table.column({name: 'column:name'}).width()).toEqual(800);
     });
 
     test('should fill full height if no rows', async ({page}) => {
@@ -6070,34 +6072,34 @@ test.describe('sci-table', () => {
 
       await tablePage.showHeader(false);
 
-      await expect.poll(() => table.bounds().then(bounds => bounds.height)).toEqual(600);
-      await expect.poll(() => table.viewport1.height()).toEqual(600);
-      await expect.poll(() => table.viewport1.scrollHeight()).toEqual(0);
-      await expect.poll(() => table.columns.boundingBox().then(bounds => bounds!.height)).toEqual(0);
-      await expect.poll(() => table.message.noData.boundingBox().then(bounds => bounds!.height)).toEqual(600);
+      await expect.poll(() => table.height()).toEqual(600);
+      await expect.poll(() => table.viewport.height()).toEqual(0);
+      await expect.poll(() => table.viewport.scrollHeight()).toEqual(0);
+      await expect.poll(() => table.columns.height()).toEqual(0);
+      await expect.poll(() => table.message.height()).toEqual(600);
 
       await test.step('Show column headers', async () => {
         await tablePage.showHeader(true);
 
         await expect.poll(() => table.header.height()).toBeGreaterThan(0);
-        await expect.poll(() => table.bounds().then(bounds => bounds.height)).toEqual(600);
+        await expect.poll(() => table.height()).toEqual(600);
 
-        await expect.poll(() => table.viewport1.height()).toEqual(600 - await table.header.height());
-        await expect.poll(() => table.viewport1.scrollHeight()).toEqual(0);
+        await expect.poll(() => table.viewport.height()).toEqual(0);
+        await expect.poll(() => table.viewport.scrollHeight()).toEqual(0);
 
-        await expect.poll(() => table.columns.boundingBox().then(bounds => bounds!.height)).toEqual(await table.header.height());
-        await expect.poll(() => table.message.noData.boundingBox().then(bounds => bounds!.height)).toEqual(600 - await table.header.height());
+        await expect.poll(() => table.columns.height()).toEqual(await table.header.height());
+        await expect.poll(() => table.message.height()).toEqual(600 - await table.header.height());
       });
 
       await test.step('Show column filters', async () => {
         await tablePage.setFilterable(true);
 
         await expect.poll(() => table.header.height()).toBeGreaterThan(0);
-        await expect.poll(() => table.bounds().then(bounds => bounds.height)).toEqual(600);
-        await expect.poll(() => table.viewport1.height()).toEqual(600 - await table.header.height());
-        await expect.poll(() => table.viewport1.scrollHeight()).toEqual(0);
-        await expect.poll(() => table.columns.boundingBox().then(bounds => bounds!.height)).toEqual(await table.header.height());
-        await expect.poll(() => table.message.noData.boundingBox().then(bounds => bounds!.height)).toEqual(600 - await table.header.height());
+        await expect.poll(() => table.height()).toEqual(600);
+        await expect.poll(() => table.viewport.height()).toEqual(0);
+        await expect.poll(() => table.viewport.scrollHeight()).toEqual(0);
+        await expect.poll(() => table.columns.height()).toEqual(await table.header.height());
+        await expect.poll(() => table.message.height()).toEqual(600 - await table.header.height());
       });
     });
 
@@ -6113,32 +6115,28 @@ test.describe('sci-table', () => {
 
       await tablePage.showHeader(false);
 
-      await expect.poll(() => table.bounds().then(bounds => bounds.height)).toEqual(600);
-      await expect.poll(() => table.viewport.boundingBox().then(bounds => bounds!.height)).toEqual(600);
-      await expect.poll(() => table.grid.boundingBox().then(bounds => bounds!.height)).toEqual(600);
-      await expect.poll(() => table.body.boundingBox().then(bounds => bounds!.height)).toEqual(600);
-      await expect.poll(() => table.columns.boundingBox().then(bounds => bounds!.height)).toEqual(600);
+      await expect.poll(() => table.height()).toEqual(600);
+      await expect.poll(() => table.viewport.height()).toEqual(600);
+      await expect.poll(() => table.viewport.scrollHeight()).toEqual(600);
+      await expect.poll(() => table.columns.height()).toEqual(600);
 
       await test.step('Show column headers', async () => {
         await tablePage.showHeader(true);
-
         await expect.poll(() => table.header.height()).toBeGreaterThan(0);
-        await expect.poll(() => table.bounds().then(bounds => bounds.height)).toEqual(600);
-        await expect.poll(() => table.viewport.boundingBox().then(bounds => bounds!.height)).toEqual(600);
-        await expect.poll(() => table.grid.boundingBox().then(bounds => bounds!.height)).toEqual(600);
-        await expect.poll(() => table.body.boundingBox().then(bounds => bounds!.height)).toEqual(600 - await table.header.height());
-        await expect.poll(() => table.columns.boundingBox().then(bounds => bounds!.height)).toEqual(600);
+
+        await expect.poll(() => table.height()).toEqual(600);
+        await expect.poll(() => table.viewport.height()).toEqual(600 - await table.header.height());
+        await expect.poll(() => table.viewport.scrollHeight()).toEqual(600 - await table.header.height());
+        await expect.poll(() => table.columns.height()).toEqual(600);
       });
 
       await test.step('Show column filters', async () => {
         await tablePage.setFilterable(true);
 
-        await expect.poll(() => table.header.height()).toBeGreaterThan(0);
-        await expect.poll(() => table.bounds().then(bounds => bounds.height)).toEqual(600);
-        await expect.poll(() => table.viewport.boundingBox().then(bounds => bounds!.height)).toEqual(600);
-        await expect.poll(() => table.grid.boundingBox().then(bounds => bounds!.height)).toEqual(600);
-        await expect.poll(() => table.body.boundingBox().then(bounds => bounds!.height)).toEqual(600 - await table.header.height());
-        await expect.poll(() => table.columns.boundingBox().then(bounds => bounds!.height)).toEqual(600);
+        await expect.poll(() => table.height()).toEqual(600);
+        await expect.poll(() => table.viewport.height()).toEqual(600 - await table.header.height());
+        await expect.poll(() => table.viewport.scrollHeight()).toEqual(600 - await table.header.height());
+        await expect.poll(() => table.columns.height()).toEqual(600);
       });
     });
 
@@ -6152,21 +6150,22 @@ test.describe('sci-table', () => {
       await tablePage.setRowCount(100_000);
       await tablePage.setRowHeight(20);
       await tablePage.setHeight(500);
+      await tablePage.showHeader(false);
       await waitUntilStable(() => table.rows.count());
 
       // Scroll to the end.
       await table.scrollTo({y: 'end'});
 
       // Wait until scrolled to the end.
-      const scrollHeight = await table.scrollHeight();
-      await expect.poll(() => table.scrollTop()).toBe(scrollHeight - 500);
+      const scrollHeight = await table.viewport.scrollHeight();
+      await expect.poll(() => table.viewport.scrollTop()).toBe(scrollHeight - 500);
 
       // Change row count to 5.
       await tablePage.setRowCount(5);
 
       // Expect viewport client to shrink instantly.
-      await expect.poll(() => table.body.boundingBox().then(bounds => bounds!.height), {timeout: 250}).toBe(500 - await table.header.height());
-      await expect.poll(() => table.scrollTop(), {timeout: 250}).toBe(0);
+      await expect.poll(() => table.viewport.scrollHeight(), {timeout: 250}).toEqual(500);
+      await expect.poll(() => table.viewport.scrollTop(), {timeout: 250}).toBe(0);
       await expect(table.rows).toHaveCount(5, {timeout: 250});
     });
 
@@ -6180,6 +6179,7 @@ test.describe('sci-table', () => {
 
       await tablePage.setWidth(200);
       await tablePage.setHeight(200);
+      await tablePage.showHeader(false);
 
       // Generate 100 products with short names, plus one with a long name at the end.
       await provideHttpDatasource(page, generateData(100, i => ({
@@ -6194,8 +6194,8 @@ test.describe('sci-table', () => {
       await table.scrollTo({y: 'end'});
 
       // Wait until scrolled to the end.
-      const scrollHeight = await table.scrollHeight();
-      await expect.poll(() => table.scrollTop()).toBe(scrollHeight - 200);
+      const scrollHeight = await table.viewport.scrollHeight();
+      await expect.poll(() => table.viewport.scrollTop()).toBe(scrollHeight - 200);
 
       // Expect column widths not to have changed after scrolling.
       await expect.poll(() => table.column({name: 'column:1'}).width()).toBe(100);
@@ -6250,36 +6250,36 @@ test.describe('sci-table', () => {
         await tablePage.setTableCount(0);
         await tablePage.setTableCount(1);
 
-        await expect.poll(() => table.bounds().then(bounds => bounds.height)).toEqual(2 * 30); // "No Items Found" message
+        await expect.poll(() => table.height()).toEqual(2 * 30); // "No Items Found" message
 
         // Grow to 1 row.
         await tablePage.setRowCount(1);
-        await expect.poll(() => table.bounds().then(bounds => bounds.height)).toEqual(30);
+        await expect.poll(() => table.height()).toEqual(30);
         await expectTable(table).not.toHaveVerticalOverflow();
 
         // Grow to 10 rows.
         await tablePage.setRowCount(10);
-        await expect.poll(() => table.bounds().then(bounds => bounds.height)).toEqual(300);
+        await expect.poll(() => table.height()).toEqual(300);
         await expectTable(table).not.toHaveVerticalOverflow();
 
         // Grow to 100 rows.
         await tablePage.setRowCount(100);
-        await expect.poll(() => table.bounds().then(bounds => bounds.height)).toEqual(3000);
+        await expect.poll(() => table.height()).toEqual(3000);
         await expectTable(table).not.toHaveVerticalOverflow();
 
         // Shrink to 10 rows.
         await tablePage.setRowCount(10);
-        await expect.poll(() => table.bounds().then(bounds => bounds.height)).toEqual(300);
+        await expect.poll(() => table.height()).toEqual(300);
         await expectTable(table).not.toHaveVerticalOverflow();
 
         // Shrink to 1 row.
         await tablePage.setRowCount(1);
-        await expect.poll(() => table.bounds().then(bounds => bounds.height)).toEqual(30);
+        await expect.poll(() => table.height()).toEqual(30);
         await expectTable(table).not.toHaveVerticalOverflow();
 
         // Shrink to 0 rows.
         await tablePage.setRowCount(0);
-        await expect.poll(() => table.bounds().then(bounds => bounds.height)).toEqual(2 * 30); // "No Items Found" message
+        await expect.poll(() => table.height()).toEqual(2 * 30); // "No Items Found" message
       });
 
       await test.step('Table with breakpoint at 600px', async () => {
@@ -6290,37 +6290,37 @@ test.describe('sci-table', () => {
         await tablePage.setTableCount(0);
         await tablePage.setTableCount(1);
 
-        await expect.poll(() => table.bounds().then(bounds => bounds.height)).toEqual(2 * 30); // "No Items Found" message
+        await expect.poll(() => table.height()).toEqual(2 * 30); // "No Items Found" message
         await expectTable(table).not.toHaveVerticalOverflow();
 
         // Grow to 1 row.
         await tablePage.setRowCount(1);
-        await expect.poll(() => table.bounds().then(bounds => bounds.height)).toEqual(30);
+        await expect.poll(() => table.height()).toEqual(30);
         await expectTable(table).not.toHaveVerticalOverflow();
 
         // Grow to 10 rows.
         await tablePage.setRowCount(10);
-        await expect.poll(() => table.bounds().then(bounds => bounds.height)).toEqual(300);
+        await expect.poll(() => table.height()).toEqual(300);
         await expectTable(table).not.toHaveVerticalOverflow();
 
         // Grow to 100 rows.
         await tablePage.setRowCount(100);
-        await expect.poll(() => table.bounds().then(bounds => bounds.height)).toEqual(600);
+        await expect.poll(() => table.height()).toEqual(600);
         await expectTable(table).toHaveVerticalOverflow();
 
         // Shrink to 10 rows.
         await tablePage.setRowCount(10);
-        await expect.poll(() => table.bounds().then(bounds => bounds.height)).toEqual(300);
+        await expect.poll(() => table.height()).toEqual(300);
         await expectTable(table).not.toHaveVerticalOverflow();
 
         // Shrink to 1 row.
         await tablePage.setRowCount(1);
-        await expect.poll(() => table.bounds().then(bounds => bounds.height)).toEqual(30);
+        await expect.poll(() => table.height()).toEqual(30);
         await expectTable(table).not.toHaveVerticalOverflow();
 
         // Shrink to 0 rows.
         await tablePage.setRowCount(0);
-        await expect.poll(() => table.bounds().then(bounds => bounds.height)).toEqual(2 * 30); // "No Items Found" message
+        await expect.poll(() => table.height()).toEqual(2 * 30); // "No Items Found" message
         await expectTable(table).not.toHaveVerticalOverflow();
       });
 
@@ -6333,17 +6333,17 @@ test.describe('sci-table', () => {
         await tablePage.setTableCount(0);
         await tablePage.setTableCount(1);
 
-        await expect.poll(() => table.bounds().then(bounds => bounds.height)).toEqual(2 * 30); // "No Items Found" message
+        await expect.poll(() => table.height()).toEqual(2 * 30); // "No Items Found" message
         await expectTable(table).not.toHaveVerticalOverflow();
 
         // Grow to 1 row.
         await tablePage.setRowCount(1);
-        await expect.poll(() => table.bounds().then(bounds => bounds.height)).toEqual(30);
+        await expect.poll(() => table.height()).toEqual(30);
         await expectTable(table).not.toHaveVerticalOverflow();
 
         // Grow to 10 rows.
         await tablePage.setRowCount(10);
-        await expect.poll(() => table.bounds().then(bounds => bounds.height)).toEqual(300);
+        await expect.poll(() => table.height()).toEqual(300);
         await expectTable(table).not.toHaveVerticalOverflow();
 
         // Grow to 100 rows.
@@ -6353,17 +6353,17 @@ test.describe('sci-table', () => {
 
         // Shrink to 10 rows.
         await tablePage.setRowCount(10);
-        await expect.poll(() => table.bounds().then(bounds => bounds.height)).toEqual(300);
+        await expect.poll(() => table.height()).toEqual(300);
         await expectTable(table).not.toHaveVerticalOverflow();
 
         // Shrink to 1 row.
         await tablePage.setRowCount(1);
-        await expect.poll(() => table.bounds().then(bounds => bounds.height)).toEqual(30);
+        await expect.poll(() => table.height()).toEqual(30);
         await expectTable(table).not.toHaveVerticalOverflow();
 
         // Shrink to 0 rows.
         await tablePage.setRowCount(0);
-        await expect.poll(() => table.bounds().then(bounds => bounds.height)).toEqual(2 * 30); // "No Items Found" message
+        await expect.poll(() => table.height()).toEqual(2 * 30); // "No Items Found" message
         await expectTable(table).not.toHaveVerticalOverflow();
       });
     });
@@ -6389,7 +6389,7 @@ test.describe('sci-table', () => {
       await tablePage.addColumn({name: 'column:name', type: 'string'});
 
       await tablePage.setHeight(500);
-      await expect.poll(() => table.bounds().then(bounds => bounds.height)).toEqual(500);
+      await expect.poll(() => table.height()).toEqual(500);
       await expectTable(table).toHaveVerticalOverflow();
     });
 
@@ -6401,7 +6401,7 @@ test.describe('sci-table', () => {
       await tablePage.addColumn({name: 'column:name', type: 'string'});
 
       await tablePage.setMaxHeight(500);
-      await expect.poll(() => table.bounds().then(bounds => bounds.height)).toEqual(500);
+      await expect.poll(() => table.height()).toEqual(500);
       await expectTable(table).toHaveVerticalOverflow();
     });
   });
@@ -6548,7 +6548,7 @@ test.describe('sci-table', () => {
       await tablePage.setGrowToBreakpoint(true);
 
       // Expect table to grow with "No Items Found" message.
-      await expect.poll(() => table.bounds().then(bounds => bounds.height)).toEqual(2 * 30); // "No Items Found" message
+      await expect.poll(() => table.height()).toEqual(2 * 30); // "No Items Found" message
     });
   });
 
@@ -6647,7 +6647,7 @@ test.describe('sci-table', () => {
       await tablePage.setGrowToBreakpoint(true);
 
       // Expect table to grow with "Unable to load data" message.
-      await expect.poll(() => table.bounds().then(bounds => bounds.height)).toEqual(4 * 30); // "Unable to load data" message
+      await expect.poll(() => table.height()).toEqual(4 * 30); // "Unable to load data" message
     });
   });
 

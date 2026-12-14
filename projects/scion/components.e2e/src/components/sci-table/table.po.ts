@@ -18,13 +18,10 @@ import {isBetween} from '@scion/toolkit/util';
 
 export class TablePO {
 
-  public readonly viewport: Locator;
-  public readonly grid: Locator;
   public readonly header: HeaderPO;
   public readonly headers: Locator;
   public readonly body: Locator;
   public readonly rows: Locator;
-  public readonly columns: Locator;
   public readonly filters: Locator;
   public readonly sortButtons: Locator;
   public readonly verticalScrollbar: ScrollbarPO;
@@ -33,54 +30,65 @@ export class TablePO {
   public readonly message: {
     noData: Locator;
     datasourceError: Locator;
+    height(): Promise<number>;
   };
-  public readonly viewport1: {
+  public readonly viewport: {
+    locator: Locator;
     width(): Promise<number>;
     height(): Promise<number>;
     scrollWidth(): Promise<number>;
     scrollHeight(): Promise<number>;
+    scrollTop(): Promise<number>;
+    scrollLeft(): Promise<number>;
   };
+  public readonly columns: {
+    locator: Locator;
+    height(): Promise<number>;
+    width(): Promise<number>;
+  }
+  public readonly rowActions: {
+    locator: Locator;
+    bounds(): Promise<DomRect>;
+  }
 
   constructor(public readonly locator: Locator) {
-    this.viewport = this.locator.locator('sci-table-grid.viewpot.horizontal'); // TODO [Marc] Viewport
-    this.grid = this.locator.locator('sci-table-grid'); // TODO [Marc] Check
     this.header = new HeaderPO(this.locator.locator('sci-table-header'));
     this.headers = this.locator.locator('sci-column-header button.e2e-sort');
     this.body = this.locator.locator('sci-table-body');
     this.rows = this.locator.locator('sci-table-row');
-    this.columns = this.locator.locator('sci-table-columns');
+    this.rows = this.locator.locator('sci-table-row');
     this.filters = this.locator.locator('sci-column-filter');
     this.sortButtons = this.locator.locator('button.e2e-sort');
     this.verticalScrollbar = new ScrollbarPO(this.locator.locator('sci-scrollbar[direction="vscroll"]'));
     this.horizontalScrollbar = new ScrollbarPO(this.locator.locator('sci-scrollbar[direction="hscroll"]'));
     this.activeRowOutline = this.locator.locator('div.e2e-active-row-outline');
+    this.rowActions = {
+      locator: this.locator.locator('sci-toolbar.row-actions'),
+      bounds: async () => {
+        const marginRight = await this.rowActions.locator.evaluate(rowActions => Number.parseFloat(getComputedStyle(rowActions).marginRight));
+        const rect = fromRect(await this.rowActions.locator.boundingBox());
+        return {...rect, right: rect.right + marginRight};
+      },
+    };
     this.message = {
       noData: this.locator.locator('span.e2e-no-data'),
       datasourceError: this.locator.locator('span.e2e-datasource'),
+      height: () => this.locator.locator('span.message').boundingBox().then(bounds => bounds!.height),
     };
-    this.viewport1 = {
-      width: () => this.viewportBounds().then(bounds => bounds.width),
-      height: () => this.viewportBounds().then(async bounds => bounds.height - await this.header.height()),
-      scrollWidth: () => this.viewportClientBounds().then(bounds => bounds.width),
-      scrollHeight: () => this.viewportClientBounds().then(bounds => bounds.height),
+    this.viewport = {
+      locator: this.locator.locator('sci-table-grid.viewport.horizontal'),
+      width: () => this.locator.locator('sci-table-grid.viewport.horizontal').boundingBox().then(bounds => bounds!.width),
+      height: () => this.locator.locator('div.viewport.vertical').boundingBox().then(bounds => bounds!.height),
+      scrollWidth: () => this.locator.locator('div.viewport.vertical').boundingBox().then(bounds => bounds!.width),
+      scrollHeight: () => this.locator.locator('sci-table-body').boundingBox().then(bounds => bounds!.height),
+      scrollTop: () => waitUntilStable(async () => this.locator.locator('div.viewport.vertical').evaluate(viewport => viewport.scrollTop)),
+      scrollLeft: () => waitUntilStable(async () => this.viewport.locator.evaluate(viewport => viewport.scrollLeft)),
     };
-  }
-
-  public async viewportBounds(): Promise<DomRect> {
-    const horizontalViewport = this.locator.locator('sci-table-grid.viewport.horizontal');
-    return fromRect(await horizontalViewport.boundingBox());
-  }
-
-  public async viewportClientBounds(): Promise<DomRect> {
-    const horizontalViewport = fromRect(await this.locator.locator('horizontalViewport').boundingBox());
-    const verticalViewport = fromRect(await this.locator.locator('div.viewport.vertical').boundingBox());
-    const tableBody = fromRect(await this.locator.locator('sci-table-body').boundingBox());
-    return fromRect({
-      x: verticalViewport.x,
-      y: horizontalViewport.y,
-      width: verticalViewport.width,
-      height: tableBody.height,
-    });
+    this.columns = {
+      locator: this.locator.locator('sci-table-columns'),
+      height: () => this.locator.locator('sci-table-columns').boundingBox().then(bounds => bounds!.height),
+      width: () => this.locator.locator('sci-table-columns').boundingBox().then(bounds => bounds!.width),
+    };
   }
 
   /**
@@ -100,6 +108,16 @@ export class TablePO {
 
   public column(locateBy: RequireOne<{name: `column:${string}`; index: number}>): ColumnPO {
     return new ColumnPO(this, locateBy);
+  }
+
+  public async width(options?: {box?: 'content' | 'border'}): Promise<number> {
+    const bounds = await this.bounds(options);
+    return bounds.width;
+  }
+
+  public async height(options?: {box?: 'content' | 'border'}): Promise<number> {
+    const bounds = await this.bounds(options);
+    return bounds.height;
   }
 
   /**
@@ -127,34 +145,20 @@ export class TablePO {
   }
 
   public async scrollTo(scrollTo: {x?: number | 'start' | 'end'; y?: number | 'start' | 'end'}): Promise<void> {
-    await this.viewport.evaluate((viewport, scroll) => {
-      viewport.scrollTo({
-        left: scroll.x === 'start' ? 0 : scroll.x === 'end' ? viewport.scrollWidth : scroll.x,
-        top: scroll.y === 'start' ? 0 : scroll.y === 'end' ? viewport.scrollHeight : scroll.y,
-      });
-    }, scrollTo);
-    if (scrollTo.x) {
-      await this.scrollLeft();
-    }
     if (scrollTo.y) {
-      await this.scrollTop();
+      await this.locator.locator('div.viewport.vertical').evaluate((viewport, scroll) => {
+        viewport.scrollTo({top: scroll.y === 'start' ? 0 : scroll.y === 'end' ? viewport.scrollHeight : scroll.y});
+      }, scrollTo);
+      await this.viewport.scrollTop();
     }
-  }
-
-  public async scrollTop(): Promise<number> {
-    return waitUntilStable(async () => this.viewport.evaluate(viewport => viewport.scrollTop));
-  }
-
-  public async scrollLeft(): Promise<number> {
-    return waitUntilStable(async () => this.viewport.evaluate(viewport => viewport.scrollLeft));
-  }
-
-  public async scrollHeight(): Promise<number> {
-    return waitUntilStable(async () => this.viewport.evaluate(viewport => viewport.scrollHeight));
-  }
-
-  public async scrollWidth(): Promise<number> {
-    return waitUntilStable(async () => this.viewport.evaluate(viewport => viewport.scrollWidth));
+    if (scrollTo.x) {
+      await this.viewport.locator.evaluate((viewport, scroll) => {
+        viewport.scrollTo({
+          left: scroll.x === 'start' ? 0 : scroll.x === 'end' ? viewport.scrollWidth : scroll.x,
+        });
+      }, scrollTo);
+      await this.viewport.scrollLeft();
+    }
   }
 
   public async retry(): Promise<void> {
@@ -199,7 +203,7 @@ export class ColumnSplitterPO {
     const x = splitterBounds.left;
     const y = await (async () => {
       if (!options || 'location' in options) {
-        return Math.floor(fromRect(await (options?.location === 'table-header' ? this._table.header.locator : this._table.viewport).boundingBox()).vcenter);
+        return Math.floor(fromRect(await (options?.location === 'table-header' ? this._table.header : this._table.viewport).locator.boundingBox()).vcenter);
       }
       return options.y;
     })();
@@ -241,7 +245,7 @@ export class ColumnSplitterPO {
 
     // Ensure splitter spans the full table viewport height.
     const splitterBounds = await this.bounds();
-    const tableViewportBounds = fromRect(await this._table.viewport.boundingBox());
+    const tableViewportBounds = fromRect(await this._table.viewport.locator.boundingBox());
     if (!isBetween(splitterBounds.height, {from: tableViewportBounds.height - 1, to: tableViewportBounds.height + 1})) {
       throw Error(`[PageObjectError] Splitter expected to span full table viewport height. [expected=${tableViewportBounds.height}, actual=${splitterBounds.height}]`);
     }

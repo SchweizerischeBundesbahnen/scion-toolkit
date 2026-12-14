@@ -24,11 +24,14 @@
   <sci-table-columns (contextmenu)="onContextMenuOpen($event)" [rows]="rows()"/>
 
   <!-- Disable keyboard accelerators for row actions, as triggering an action via accelerator on the hovered row is unexpected. -->
+  <!-- [attr.data-selected] Required because Firefox fails to match/invalidate `sci-table-grid:has(sci-table-row[data-hovered][data-selected])` dynamically. -->
   <sci-toolbar [name]="rowActionToolbarName"
                [acceleratorTarget]="[]"
-               [attr.data-selected]="table.hoveredRow()?.selected() ? '' : null" // Required because Firefox fails to match/invalidate `sci-table-grid:has(sci-table-row[data-hovered][data-selected])` dynamically.
+               [attr.data-selected]="table.hoveredRow()?.selected() ? '' : null"
+               [attr.data-visible]="rowActionsVisible() ? '' : null"
                (click)="onRowActionToolbarClick()"
                (wheel)="onRowActionToolbarWheel($event)"
+               (mouseleave)="onToolbarMouseLeave($event)"
                class="row-actions"/>
 
   @if (table.error()) {

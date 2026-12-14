@@ -159,9 +159,11 @@ export class SciTableComponent<T = unknown, ID = T> {
   private readonly _itemSizeSyntheticElement = viewChild.required<ElementRef<HTMLElement>>('item_size_synthetic_element');
   private readonly _cellPaddingSyntheticElement = viewChild.required<ElementRef<HTMLElement>>('cell_padding_synthetic_element');
   private readonly _rowActionToolbar = viewChild.required(SciToolbarComponent);
+  private readonly _rowActionToolbarElement = viewChild.required(SciToolbarComponent, {read: ElementRef});
 
   protected readonly rows = viewChildren(SciTableRowComponent);
   protected readonly rowActionToolbarName = `toolbar:${UUID.randomUUID()}` as const;
+  protected readonly rowActionsVisible = this.computeRowActionsVisible();
 
   constructor() {
     this.connectToModel();
@@ -217,6 +219,27 @@ export class SciTableComponent<T = unknown, ID = T> {
     else {
       this._verticalViewport().nativeElement.scrollBy({top: delta, behavior: 'smooth'});
     }
+  }
+
+  protected onToolbarMouseLeave(event: MouseEvent): void {
+    const next = event.relatedTarget;
+
+    // Do not unset hovered row when hovering a row.
+    if (next instanceof Element && next.closest('sci-table-row')) {
+      return;
+    }
+
+    // Do not unset hovered row when hovering a column resize splitter.
+    if (next instanceof Element && next.closest('sci-splitter')) {
+      return;
+    }
+
+    // Do not unset hovered row toolbar menu is open.
+    if (this.table().tableViewRef()?.rowActionToolbar.menuOpen()) {
+      return;
+    }
+
+    this.table().hoveredIndex.set(-1);
   }
 
   private connectToModel(): void {
@@ -319,6 +342,20 @@ export class SciTableComponent<T = unknown, ID = T> {
       }
 
       rowActionsFactoryFn(toolbar, hoveredRow.item, hoveredRow.index);
+    });
+  }
+
+  private computeRowActionsVisible(): Signal<boolean> {
+    const toolbarSize = dimension(this._rowActionToolbarElement);
+    const cellPadding = dimension(this._cellPaddingSyntheticElement);
+
+    return computed(() => {
+      const toolbarWidth = toolbarSize().offsetWidth;
+      const viewportClientWidth = this.table().tableViewRef()?.viewportClientWidth?.() ?? 0;
+      const scrolledIntoView = this.table().hoveredRow()?.scrolledIntoView() ?? false;
+      // The toolbar initially has a width of 0 until its dimensions have been calculated.
+      // Keep it hidden until then to prevent flickering when initially displayed.
+      return toolbarWidth !== 0 && toolbarWidth + 2 * cellPadding().offsetWidth <= viewportClientWidth && scrolledIntoView;
     });
   }
 }

@@ -129,6 +129,10 @@
         --ɵsci-table-row-action-background-color: var(--sci-table-row-action-background-color, var(--sci-table-row-background-color-selected));
       }
 
+      &:not([data-visible]) {
+        visibility: hidden; // Preserve space for width measurement.
+      }
+
       // Center toolbar vertically on the hovered row and align flush to the right table edge.
       position: absolute;
       position-anchor: --sci-table-hovered-row; // Required to track the scroll position of the anchor.
@@ -154,6 +158,12 @@
           margin-right: 0;
           padding-right: var(--ɵsci-table-cell-padding-inline);
         }
+      }
+
+      // Prevent hovering row actions while resizing a column.
+      @container style(--ɵsci-table-resizing: true) {
+        //display: none;
+        pointer-events: none;
       }
 
       &:empty {

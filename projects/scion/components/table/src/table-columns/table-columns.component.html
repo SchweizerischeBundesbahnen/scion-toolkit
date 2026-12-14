@@ -10,7 +10,7 @@
                 (end)="onResizeEnd()"
                 (reset)="onPack(column)"
                 (mouseenter)="onMouseEnter()"
-                (mouseleave)="onMouseLeave()"/>
+                (mouseleave)="onMouseLeave($event)"/>
 }
 
 <!-- Render an invisible synthetic column per column to read current widths and set minimum widths. -->
