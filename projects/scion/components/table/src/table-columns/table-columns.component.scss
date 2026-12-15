@@ -25,7 +25,7 @@
     --sci-splitter-cross-axis-size: 0;
     --sci-splitter-background-color: var(--ɵsci-table-border-color);
 
-    // Place splitters at the end of cell content and enable interaction with splitters.
+    // Place splitters at the end of cell content.
     justify-self: end;
 
     // Splitter is still rendered for non-resizable columns, but non-interactive, as a visual divider between column headers.
