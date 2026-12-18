@@ -55,6 +55,6 @@ describe('Viewport', () => {
     await flushChanges(fixture);
 
     // Expect scroll event to be received outside Angular.
-    expect(testee.scrolledInsideAngular).toBeFalse();
+    expect(testee.scrolledInsideAngular).toBe(false);
   });
 });

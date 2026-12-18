@@ -538,16 +538,16 @@ describe('Text Provider', () => {
 
     const injector = createEnvironmentInjector([], TestBed.inject(EnvironmentInjector));
     text('%key', {injector})();
-    expect(destroyed).toBeFalse();
+    expect(destroyed).toBe(false);
 
     // Destroy injection context.
     injector.destroy();
-    expect(destroyed).toBeTrue();
+    expect(destroyed).toBe(true);
   });
 
   it('should not propagate error', () => {
     // Spy console.
-    spyOn(console, 'error').and.callThrough();
+    vi.spyOn(console, 'error');
 
     TestBed.configureTestingModule({
       providers: [
@@ -563,12 +563,12 @@ describe('Text Provider', () => {
     // Expect key to be returned.
     expect(translated()).toEqual('%key');
     // Expected error to be logged.
-    expect(console.error).toHaveBeenCalledWith(jasmine.stringContaining('[TextProviderError] Failed to get text for \'%%key\'. Caused by:'), error);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('[TextProviderError] Failed to get text for \'%%key\'. Caused by:'), error);
   });
 
   it('should not propagate error (text as signal)', () => {
     // Spy console.
-    spyOn(console, 'error').and.callThrough();
+    vi.spyOn(console, 'error');
 
     TestBed.configureTestingModule({
       providers: [
@@ -586,13 +586,13 @@ describe('Text Provider', () => {
     // Expect key to be returned.
     expect(translated()).toEqual('%key');
     // Expected error to be logged.
-    expect(console.error).toHaveBeenCalledWith(jasmine.stringContaining('[TextProviderError] Failed to get text for \'%%key\'. Caused by:'), error);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('[TextProviderError] Failed to get text for \'%%key\'. Caused by:'), error);
   });
 
   it('should cache texts per injection context', () => {
     let destroyRef: DestroyRef | undefined;
 
-    const textProviderFn = jasmine.createSpy<SciTextProviderFn>().and.callFake(() => {
+    const textProviderFn = vi.fn<SciTextProviderFn>(() => {
       destroyRef = inject(Injector).get(DestroyRef);
       return 'Text';
     });
@@ -608,53 +608,53 @@ describe('Text Provider', () => {
     const text1 = text('%key1', {injector: injector1});
     expect(text1()).toEqual('Text');
     expect(textProviderFn).toHaveBeenCalledWith('key1', {});
-    textProviderFn.calls.reset();
+    textProviderFn.mockClear();
 
     // Get text again in injector 1.
     const text2 = text('%key1', {injector: injector1});
     expect(text2()).toEqual('Text');
     expect(textProviderFn).not.toHaveBeenCalled();
-    textProviderFn.calls.reset();
+    textProviderFn.mockClear();
 
     // Get text in injector 2.
     const injector2 = Injector.create({parent: TestBed.inject(Injector), providers: []});
     const text3 = text('%key1', {injector: injector2});
     expect(text3()).toEqual('Text');
     expect(textProviderFn).not.toHaveBeenCalled();
-    textProviderFn.calls.reset();
+    textProviderFn.mockClear();
 
     // Destroy injector 1.
     injector1.destroy();
-    expect(destroyRef!.destroyed).toBeFalse();
+    expect(destroyRef!.destroyed).toBe(false);
 
     // Get text in injector 3.
     const injector3 = Injector.create({parent: TestBed.inject(Injector), providers: []});
     const text4 = text('%key1', {injector: injector3});
     expect(text4()).toEqual('Text');
     expect(textProviderFn).not.toHaveBeenCalled();
-    textProviderFn.calls.reset();
+    textProviderFn.mockClear();
 
     // Destroy injector 3.
     injector3.destroy();
-    expect(destroyRef!.destroyed).toBeFalse();
+    expect(destroyRef!.destroyed).toBe(false);
 
     // Destroy injector 2.
     // Expect text injector to be destroyed.
     injector2.destroy();
-    expect(destroyRef!.destroyed).toBeTrue();
+    expect(destroyRef!.destroyed).toBe(true);
 
     // Get text in injector 4.
     const injector4 = Injector.create({parent: TestBed.inject(Injector), providers: []});
     const text5 = text('%key1', {injector: injector4});
     expect(text5()).toEqual('Text');
     expect(textProviderFn).toHaveBeenCalledWith('key1', {});
-    textProviderFn.calls.reset();
+    textProviderFn.mockClear();
   });
 
   it('should cache texts by key and params', () => {
     const destroyRefs = new Array<DestroyRef>();
 
-    const textProviderFn = jasmine.createSpy<SciTextProviderFn>().and.callFake((key, params) => {
+    const textProviderFn = vi.fn<SciTextProviderFn>((key, params) => {
       destroyRefs.push(inject(Injector).get(DestroyRef));
       return `${key} {${Objects.toMatrixNotation(params)}}`;
     });
@@ -671,43 +671,43 @@ describe('Text Provider', () => {
     expect(text('%key1', {injector: injector})()).toEqual('key1 {}');
     expect(textProviderFn).toHaveBeenCalledWith('key1', {});
     expect(destroyRefs.map(destroyRef => destroyRef.destroyed)).toEqual([false]);
-    textProviderFn.calls.reset();
+    textProviderFn.mockClear();
 
     // Get text for %key1.
     expect(text('%key1', {injector: injector})()).toEqual('key1 {}');
     expect(textProviderFn).not.toHaveBeenCalled();
     expect(destroyRefs.map(destroyRef => destroyRef.destroyed)).toEqual([false]);
-    textProviderFn.calls.reset();
+    textProviderFn.mockClear();
 
     // Get text for %key2.
     expect(text('%key2', {injector: injector})()).toEqual('key2 {}');
     expect(textProviderFn).toHaveBeenCalledWith('key2', {});
     expect(destroyRefs.map(destroyRef => destroyRef.destroyed)).toEqual([false, false]);
-    textProviderFn.calls.reset();
+    textProviderFn.mockClear();
 
     // Get text for %key2.
     expect(text('%key2', {injector: injector})()).toEqual('key2 {}');
     expect(textProviderFn).not.toHaveBeenCalled();
     expect(destroyRefs.map(destroyRef => destroyRef.destroyed)).toEqual([false, false]);
-    textProviderFn.calls.reset();
+    textProviderFn.mockClear();
 
     // Get text for %key2;a=b.
     expect(text('%key2;a=b', {injector: injector})()).toEqual('key2 {a=b}');
     expect(textProviderFn).toHaveBeenCalledWith('key2', {a: 'b'});
     expect(destroyRefs.map(destroyRef => destroyRef.destroyed)).toEqual([false, false, false]);
-    textProviderFn.calls.reset();
+    textProviderFn.mockClear();
 
     // Get text for %key2;a=b.
     expect(text('%key2;a=b', {injector: injector})()).toEqual('key2 {a=b}');
     expect(textProviderFn).not.toHaveBeenCalled();
     expect(destroyRefs.map(destroyRef => destroyRef.destroyed)).toEqual([false, false, false]);
-    textProviderFn.calls.reset();
+    textProviderFn.mockClear();
 
     // Get text for %key2;a=c.
     expect(text('%key2;a=c', {injector: injector})()).toEqual('key2 {a=c}');
     expect(textProviderFn).toHaveBeenCalledWith('key2', {a: 'c'});
     expect(destroyRefs.map(destroyRef => destroyRef.destroyed)).toEqual([false, false, false, false]);
-    textProviderFn.calls.reset();
+    textProviderFn.mockClear();
 
     // Destroy injector.
     injector.destroy();

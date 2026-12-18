@@ -62,73 +62,73 @@ describe('Objects.toMatrixNotation', () => {
 describe('Objects.isEqual', () => {
 
   it('should compare strings', () => {
-    expect(Objects.isEqual('a', 'a')).toBeTrue();
-    expect(Objects.isEqual('a', 'b')).toBeFalse();
-    expect(Objects.isEqual('a', 'A')).toBeFalse();
-    expect(Objects.isEqual('a', 123)).toBeFalse();
+    expect(Objects.isEqual('a', 'a')).toBe(true);
+    expect(Objects.isEqual('a', 'b')).toBe(false);
+    expect(Objects.isEqual('a', 'A')).toBe(false);
+    expect(Objects.isEqual('a', 123)).toBe(false);
   });
 
   it('should compare booleans', () => {
-    expect(Objects.isEqual(true, true)).toBeTrue();
-    expect(Objects.isEqual(true, false)).toBeFalse();
-    expect(Objects.isEqual(true, 'true')).toBeFalse();
+    expect(Objects.isEqual(true, true)).toBe(true);
+    expect(Objects.isEqual(true, false)).toBe(false);
+    expect(Objects.isEqual(true, 'true')).toBe(false);
   });
 
   it('should compare numbers', () => {
-    expect(Objects.isEqual(1, 1)).toBeTrue();
-    expect(Objects.isEqual(1, 2)).toBeFalse();
-    expect(Objects.isEqual(1, '1')).toBeFalse();
+    expect(Objects.isEqual(1, 1)).toBe(true);
+    expect(Objects.isEqual(1, 2)).toBe(false);
+    expect(Objects.isEqual(1, '1')).toBe(false);
   });
 
   it('should compare null and undefined', () => {
-    expect(Objects.isEqual(null, null)).toBeTrue();
-    expect(Objects.isEqual(undefined, undefined)).toBeTrue();
-    expect(Objects.isEqual(null, undefined)).toBeFalse();
+    expect(Objects.isEqual(null, null)).toBe(true);
+    expect(Objects.isEqual(undefined, undefined)).toBe(true);
+    expect(Objects.isEqual(null, undefined)).toBe(false);
   });
 
   it('should compare object literal', () => {
-    expect(Objects.isEqual({}, {})).toBeTrue();
-    expect(Objects.isEqual({a: 'A', b: 'B'}, {a: 'A', b: 'B'})).toBeTrue();
-    expect(Objects.isEqual({a: 'A', b: 'B'}, {b: 'B', a: 'A'})).toBeTrue();
-    expect(Objects.isEqual({a: 'A', b: 'B', c: 'C'}, {b: 'B', a: 'A'})).toBeFalse();
-    expect(Objects.isEqual({a: 'A', b: 'BB'}, {b: 'B', a: 'A'})).toBeFalse();
-    expect(Objects.isEqual({a: {a1: 'A1', a2: 'A2'}, b: {b1: 'B1', b2: 'B2'}}, {a: {a1: 'A1', a2: 'A2'}, b: {b1: 'B1', b2: 'B2'}})).toBeTrue();
-    expect(Objects.isEqual({a: {a1: 'A1', a2: 'A2'}, b: {b1: 'B1', b2: 'B2'}}, {b: {b2: 'B2', b1: 'B1'}, a: {a2: 'A2', a1: 'A1'}})).toBeTrue();
+    expect(Objects.isEqual({}, {})).toBe(true);
+    expect(Objects.isEqual({a: 'A', b: 'B'}, {a: 'A', b: 'B'})).toBe(true);
+    expect(Objects.isEqual({a: 'A', b: 'B'}, {b: 'B', a: 'A'})).toBe(true);
+    expect(Objects.isEqual({a: 'A', b: 'B', c: 'C'}, {b: 'B', a: 'A'})).toBe(false);
+    expect(Objects.isEqual({a: 'A', b: 'BB'}, {b: 'B', a: 'A'})).toBe(false);
+    expect(Objects.isEqual({a: {a1: 'A1', a2: 'A2'}, b: {b1: 'B1', b2: 'B2'}}, {a: {a1: 'A1', a2: 'A2'}, b: {b1: 'B1', b2: 'B2'}})).toBe(true);
+    expect(Objects.isEqual({a: {a1: 'A1', a2: 'A2'}, b: {b1: 'B1', b2: 'B2'}}, {b: {b2: 'B2', b1: 'B1'}, a: {a2: 'A2', a1: 'A1'}})).toBe(true);
   });
 
   it('should compare Array', () => {
-    expect(Objects.isEqual([], [])).toBeTrue();
-    expect(Objects.isEqual(['a1', 2, {a: 'A', b: 'B'}], ['a1', 2, {a: 'A', b: 'B'}])).toBeTrue();
-    expect(Objects.isEqual(['a1', 2, {a: 'A', b: 'B'}], [{a: 'A', b: 'B'}, 2, 'a1'])).toBeFalse();
-    expect(Objects.isEqual(['a1', 2, {a: 'A', b: 'B'}], [{a: 'A', b: 'B'}, 2, 'a1'], {ignoreArrayOrder: true})).toBeTrue();
-    expect(Objects.isEqual(['a1', 2, {a: 'A', b: 'B'}], [{a: 'A', b: 'B'}, 2])).toBeFalse();
-    expect(Objects.isEqual(['a1', 2, {a: 'A', b: 'B'}], ['a1', 2, {a: 'A'}])).toBeFalse();
-    expect(Objects.isEqual(['a1', 2, {a: 'A', b: 'B'}], ['a2', 2, {a: 'A', b: 'B'}])).toBeFalse();
-    expect(Objects.isEqual(['a1', 2, {a: 'A', b: 'B'}], ['a1', 2, {a: 'AA', b: 'B'}])).toBeFalse();
-    expect(Objects.isEqual(['a1', 2, ['A', 'B']], ['a1', 2, ['A', 'B']])).toBeTrue();
-    expect(Objects.isEqual(['a1', 2, ['A', 'B']], ['a1', 2, ['B', 'A']])).toBeFalse();
-    expect(Objects.isEqual(['a1', 2, ['A', 'B']], ['a1', 2, ['B', 'A']], {ignoreArrayOrder: true})).toBeTrue();
+    expect(Objects.isEqual([], [])).toBe(true);
+    expect(Objects.isEqual(['a1', 2, {a: 'A', b: 'B'}], ['a1', 2, {a: 'A', b: 'B'}])).toBe(true);
+    expect(Objects.isEqual(['a1', 2, {a: 'A', b: 'B'}], [{a: 'A', b: 'B'}, 2, 'a1'])).toBe(false);
+    expect(Objects.isEqual(['a1', 2, {a: 'A', b: 'B'}], [{a: 'A', b: 'B'}, 2, 'a1'], {ignoreArrayOrder: true})).toBe(true);
+    expect(Objects.isEqual(['a1', 2, {a: 'A', b: 'B'}], [{a: 'A', b: 'B'}, 2])).toBe(false);
+    expect(Objects.isEqual(['a1', 2, {a: 'A', b: 'B'}], ['a1', 2, {a: 'A'}])).toBe(false);
+    expect(Objects.isEqual(['a1', 2, {a: 'A', b: 'B'}], ['a2', 2, {a: 'A', b: 'B'}])).toBe(false);
+    expect(Objects.isEqual(['a1', 2, {a: 'A', b: 'B'}], ['a1', 2, {a: 'AA', b: 'B'}])).toBe(false);
+    expect(Objects.isEqual(['a1', 2, ['A', 'B']], ['a1', 2, ['A', 'B']])).toBe(true);
+    expect(Objects.isEqual(['a1', 2, ['A', 'B']], ['a1', 2, ['B', 'A']])).toBe(false);
+    expect(Objects.isEqual(['a1', 2, ['A', 'B']], ['a1', 2, ['B', 'A']], {ignoreArrayOrder: true})).toBe(true);
   });
 
   it('should compare Map', () => {
-    expect(Objects.isEqual(new Map(), new Map())).toBeTrue();
-    expect(Objects.isEqual(new Map().set('a', 'A').set('b', 'B'), new Map().set('a', 'A').set('b', 'B'))).toBeTrue();
-    expect(Objects.isEqual(new Map().set('a', 'A').set('b', 'B'), new Map().set('b', 'B').set('a', 'A'))).toBeTrue();
-    expect(Objects.isEqual(new Map().set('a', 'A').set('b', 'B').set('c', 'C'), new Map().set('b', 'B').set('a', 'A'))).toBeFalse();
-    expect(Objects.isEqual(new Map().set('a', 'A').set('b', 'BB'), new Map().set('b', 'B').set('a', 'A'))).toBeFalse();
-    expect(Objects.isEqual(new Map().set('a', new Map().set('a1', 'A1').set('a2', 'A2')).set('b', new Map().set('b1', 'B1').set('b2', 'B2')), new Map().set('a', new Map().set('a1', 'A1').set('a2', 'A2')).set('b', new Map().set('b1', 'B1').set('b2', 'B2')))).toBeTrue();
-    expect(Objects.isEqual(new Map().set('a', new Map().set('a1', 'A1').set('a2', 'A2')).set('b', new Map().set('b1', 'B1').set('b2', 'B2')), new Map().set('b', new Map().set('b2', 'B2').set('b1', 'B1')).set('a', new Map().set('a2', 'A2').set('a1', 'A1')))).toBeTrue();
+    expect(Objects.isEqual(new Map(), new Map())).toBe(true);
+    expect(Objects.isEqual(new Map().set('a', 'A').set('b', 'B'), new Map().set('a', 'A').set('b', 'B'))).toBe(true);
+    expect(Objects.isEqual(new Map().set('a', 'A').set('b', 'B'), new Map().set('b', 'B').set('a', 'A'))).toBe(true);
+    expect(Objects.isEqual(new Map().set('a', 'A').set('b', 'B').set('c', 'C'), new Map().set('b', 'B').set('a', 'A'))).toBe(false);
+    expect(Objects.isEqual(new Map().set('a', 'A').set('b', 'BB'), new Map().set('b', 'B').set('a', 'A'))).toBe(false);
+    expect(Objects.isEqual(new Map().set('a', new Map().set('a1', 'A1').set('a2', 'A2')).set('b', new Map().set('b1', 'B1').set('b2', 'B2')), new Map().set('a', new Map().set('a1', 'A1').set('a2', 'A2')).set('b', new Map().set('b1', 'B1').set('b2', 'B2')))).toBe(true);
+    expect(Objects.isEqual(new Map().set('a', new Map().set('a1', 'A1').set('a2', 'A2')).set('b', new Map().set('b1', 'B1').set('b2', 'B2')), new Map().set('b', new Map().set('b2', 'B2').set('b1', 'B1')).set('a', new Map().set('a2', 'A2').set('a1', 'A1')))).toBe(true);
   });
 
   it('should compare Set', () => {
-    expect(Objects.isEqual(new Set(), new Set())).toBeTrue();
-    expect(Objects.isEqual(new Set().add('a1').add(2).add({a: 'A', b: new Set().add('B')}), new Set().add('a1').add(2).add({a: 'A', b: new Set().add('B')}))).toBeTrue();
-    expect(Objects.isEqual(new Set().add('a1').add(2).add({a: 'A', b: new Set().add('B')}), new Set().add({a: 'A', b: new Set().add('B')}).add(2).add('a1'))).toBeTrue();
-    expect(Objects.isEqual(new Set().add('a1').add(2).add({a: 'A', b: new Set().add('B')}), new Set().add({a: 'A', b: new Set().add('B')}).add(2))).toBeFalse();
-    expect(Objects.isEqual(new Set().add('a1').add(2).add({a: 'A', b: new Set().add('B')}), new Set().add('a1').add(2).add({a: 'A'}))).toBeFalse();
-    expect(Objects.isEqual(new Set().add('a1').add(2).add({a: 'A', b: new Set().add('B')}), new Set().add('a2').add(2).add({a: 'A', b: new Set().add('B')}))).toBeFalse();
-    expect(Objects.isEqual(new Set().add('a1').add(2).add({a: 'A', b: new Set().add('B')}), new Set().add('a1').add(2).add({a: 'A', b: new Set().add('BB')}))).toBeFalse();
-    expect(Objects.isEqual(new Set().add('a1').add(2).add(new Set('A').add('B')), new Set().add('a1').add(2).add(new Set('A').add('B')))).toBeTrue();
-    expect(Objects.isEqual(new Set().add('a1').add(2).add(new Set().add('A').add('B')), new Set().add('a1').add(2).add(new Set().add('B').add('A')))).toBeTrue();
+    expect(Objects.isEqual(new Set(), new Set())).toBe(true);
+    expect(Objects.isEqual(new Set().add('a1').add(2).add({a: 'A', b: new Set().add('B')}), new Set().add('a1').add(2).add({a: 'A', b: new Set().add('B')}))).toBe(true);
+    expect(Objects.isEqual(new Set().add('a1').add(2).add({a: 'A', b: new Set().add('B')}), new Set().add({a: 'A', b: new Set().add('B')}).add(2).add('a1'))).toBe(true);
+    expect(Objects.isEqual(new Set().add('a1').add(2).add({a: 'A', b: new Set().add('B')}), new Set().add({a: 'A', b: new Set().add('B')}).add(2))).toBe(false);
+    expect(Objects.isEqual(new Set().add('a1').add(2).add({a: 'A', b: new Set().add('B')}), new Set().add('a1').add(2).add({a: 'A'}))).toBe(false);
+    expect(Objects.isEqual(new Set().add('a1').add(2).add({a: 'A', b: new Set().add('B')}), new Set().add('a2').add(2).add({a: 'A', b: new Set().add('B')}))).toBe(false);
+    expect(Objects.isEqual(new Set().add('a1').add(2).add({a: 'A', b: new Set().add('B')}), new Set().add('a1').add(2).add({a: 'A', b: new Set().add('BB')}))).toBe(false);
+    expect(Objects.isEqual(new Set().add('a1').add(2).add(new Set('A').add('B')), new Set().add('a1').add(2).add(new Set('A').add('B')))).toBe(true);
+    expect(Objects.isEqual(new Set().add('a1').add(2).add(new Set().add('A').add('B')), new Set().add('a1').add(2).add(new Set().add('B').add('A')))).toBe(true);
   });
 });

@@ -37,6 +37,6 @@ describe('Math.clamp', () => {
   });
 
   it('should error if min is larger than max', () => {
-    expect(() => clamp(1, {min: 3, max: 2})).toThrowError(/ClampError/);
+    expect(() => clamp(1, {min: 3, max: 2})).toThrow(/ClampError/);
   });
 });

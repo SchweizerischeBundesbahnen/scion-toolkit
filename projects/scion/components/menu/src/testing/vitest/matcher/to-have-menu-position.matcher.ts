@@ -8,40 +8,39 @@
  * SPDX-License-Identifier: EPL-2.0
  */
 
-import CustomMatcherResult = jasmine.CustomMatcherResult;
-import CustomAsyncMatcher = jasmine.CustomAsyncMatcher;
+import type {MatcherResult} from 'vitest';
 import {MenuPO} from '../../../menu/menu.po';
 import {retryOnError} from '@scion/toolkit/testing';
 
+declare module 'vitest' {
+  interface Assertion {
+    toHaveMenuPosition(expected: ExpectedMenuPosition): Promise<void>;
+  }
+}
+
 /**
- * Provides the implementation of {@link CustomAsyncMatcherFactories#toHaveMenuPosition}.
+ * Provides the implementation of {@link Assertion.toHaveMenuPosition}.
  */
-export const toHaveMenuPositionCustomMatcher: jasmine.CustomAsyncMatcherFactories = {
-  toHaveMenuPosition: (): CustomAsyncMatcher => {
-    return {
-      async compare(actual: MenuPO, expected: ExpectedMenuPosition, failOutput: string | undefined): Promise<CustomMatcherResult> {
-        try {
-          await retryOnError(() => {
-            assertMenuPosition(expected, actual);
-          });
+export async function toHaveMenuPosition(actual: MenuPO, expected: ExpectedMenuPosition): Promise<Awaited<MatcherResult>> {
+  try {
+    await retryOnError(() => {
+      assertMenuPosition(expected, actual);
+    });
 
-          return pass();
-        }
-        catch (error) {
-          return fail(error instanceof Error ? error.message : `${error}`);
-        }
+    return pass();
+  }
+  catch (error) {
+    return fail(error instanceof Error ? error.message : `${error}`);
+  }
 
-        function pass(): CustomMatcherResult {
-          return {pass: true};
-        }
+  function pass(): Awaited<MatcherResult> {
+    return {pass: true, message: () => 'Expected menu position not to match.'};
+  }
 
-        function fail(message: string): CustomMatcherResult {
-          return {pass: false, message: message.concat(failOutput ? ` (${failOutput})` : '')};
-        }
-      },
-    };
-  },
-};
+  function fail(message: string): Awaited<MatcherResult> {
+    return {pass: false, message: () => message};
+  }
+}
 
 function assertMenuPosition(expected: ExpectedMenuPosition, actual: MenuPO): void {
   const menuRect = actual.nativeElement.getBoundingClientRect();

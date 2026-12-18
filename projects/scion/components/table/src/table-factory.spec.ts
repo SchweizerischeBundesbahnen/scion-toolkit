@@ -101,11 +101,11 @@ describe('Table Factory', () => {
     }));
 
     await fixture.whenStable();
-    expect(model.columns()).toHaveSize(1);
+    expect(model.columns()).toHaveLength(1);
 
     flag.set(true);
     await fixture.whenStable();
-    expect(model.columns()).toHaveSize(2);
+    expect(model.columns()).toHaveLength(2);
   });
 
   it('should call column factory function in injection context', async () => {
@@ -137,23 +137,23 @@ describe('Table Factory', () => {
     }));
 
     await fixture.whenStable();
-    expect(destroyRefs).toHaveSize(1);
-    expect(destroyRefs[0]!.destroyed).toBeFalse();
+    expect(destroyRefs).toHaveLength(1);
+    expect(destroyRefs[0]!.destroyed).toBe(false);
 
     // Invalidate reactive context.
     flag.set(true);
     await fixture.whenStable();
-    expect(destroyRefs).toHaveSize(2);
-    expect(destroyRefs[0]!.destroyed).toBeTrue();
-    expect(destroyRefs[1]!.destroyed).toBeFalse();
+    expect(destroyRefs).toHaveLength(2);
+    expect(destroyRefs[0]!.destroyed).toBe(true);
+    expect(destroyRefs[1]!.destroyed).toBe(false);
 
     // Invalidate reactive context.
     flag.set(false);
     await fixture.whenStable();
-    expect(destroyRefs).toHaveSize(3);
-    expect(destroyRefs[0]!.destroyed).toBeTrue();
-    expect(destroyRefs[1]!.destroyed).toBeTrue();
-    expect(destroyRefs[2]!.destroyed).toBeFalse();
+    expect(destroyRefs).toHaveLength(3);
+    expect(destroyRefs[0]!.destroyed).toBe(true);
+    expect(destroyRefs[1]!.destroyed).toBe(true);
+    expect(destroyRefs[2]!.destroyed).toBe(false);
   });
 
   it('should infer data types for in-memory datasource (no type error)', () => {
@@ -239,144 +239,164 @@ describe('Table Factory', () => {
   describe('Validation', () => {
 
     it('should throw error if not called in injection context', () => {
-      expect(() => table(signal([]), table => table)).toThrowError(/NG0203:/i);
+      expect(() => table(signal([]), table => table)).toThrow(/NG0203:/i);
     });
 
-    it('should error if called in reactive context', done => {
-      effect(() => {
-        expect(() => table({
-          datasource: signal([]),
-          columns: table => table,
+    it('should error if called in reactive context', async () => {
+      await new Promise<void>(resolve => {
+        effect(() => {
+          expect(() => table({
+            datasource: signal([]),
+            columns: table => table,
+            injector: TestBed.inject(Injector),
+          })).toThrow(/NG0602:/i);
+          resolve();
+        }, {injector: TestBed.inject(Injector)});
+      });
+    });
+
+    it('should disallow sort comparator if using custom datasource', async () => {
+      await new Promise<void>(resolve => {
+        createSciTableComponent(table({
+          datasource: ɵprovideTableDatasource({getIds: () => [], getItems: () => []}),
+          columns: table => {
+            expect(() => table.addStringColumn({
+              value: () => 'test',
+              sortable: {comparator: () => 0},
+            })).toThrow('[ColumnDefinitionError] Configuring a sort comparator is not supported for tables using a datasource. Sorting must be done by the datasource.');
+            resolve();
+          },
           injector: TestBed.inject(Injector),
-        })).toThrowError(/NG0602:/i);
-        done();
-      }, {injector: TestBed.inject(Injector)});
+        }));
+      });
     });
 
-    it('should disallow sort comparator if using custom datasource', done => {
-      createSciTableComponent(table({
-        datasource: ɵprovideTableDatasource({getIds: () => [], getItems: () => []}),
-        columns: table => {
-          expect(() => table.addStringColumn({
-            value: () => 'test',
-            sortable: {comparator: () => 0},
-          })).toThrowError('[ColumnDefinitionError] Configuring a sort comparator is not supported for tables using a datasource. Sorting must be done by the datasource.');
-          done();
-        },
-        injector: TestBed.inject(Injector),
-      }));
+    it('should disallow filter matcher if using custom datasource', async () => {
+      await new Promise<void>(resolve => {
+        createSciTableComponent(table({
+          datasource: ɵprovideTableDatasource({getIds: () => [], getItems: () => []}),
+          columns: table => {
+            expect(() => table.addStringColumn({
+              value: () => 'test',
+              filterable: {matcher: () => true},
+            })).toThrow('[ColumnDefinitionError] Configuring a filter matcher is not supported for tables using a datasource. Filtering must be done by the datasource.');
+            resolve();
+          },
+          injector: TestBed.inject(Injector),
+        }));
+      });
     });
 
-    it('should disallow filter matcher if using custom datasource', done => {
-      createSciTableComponent(table({
-        datasource: ɵprovideTableDatasource({getIds: () => [], getItems: () => []}),
-        columns: table => {
-          expect(() => table.addStringColumn({
-            value: () => 'test',
-            filterable: {matcher: () => true},
-          })).toThrowError('[ColumnDefinitionError] Configuring a filter matcher is not supported for tables using a datasource. Filtering must be done by the datasource.');
-          done();
-        },
-        injector: TestBed.inject(Injector),
-      }));
+    it('should require filter matcher for component column', async () => {
+      await new Promise<void>(resolve => {
+        createSciTableComponent(table({
+          datasource: signal([]),
+          columns: table => {
+            expect(() => table.addComponentColumn({
+              component: () => ({}) as SciComponentDescriptor,
+              filterable: true,
+            })).toThrow('[ColumnDefinitionError] Component column requires a filter matcher in order to be filterable.');
+            resolve();
+          },
+          injector: TestBed.inject(Injector),
+        }));
+      });
     });
 
-    it('should require filter matcher for component column', done => {
-      createSciTableComponent(table({
-        datasource: signal([]),
-        columns: table => {
-          expect(() => table.addComponentColumn({
-            component: () => ({}) as SciComponentDescriptor,
-            filterable: true,
-          })).toThrowError('[ColumnDefinitionError] Component column requires a filter matcher in order to be filterable.');
-          done();
-        },
-        injector: TestBed.inject(Injector),
-      }));
+    it('should require sort comparator for component column', async () => {
+      await new Promise<void>(resolve => {
+        createSciTableComponent(table({
+          datasource: signal([]),
+          columns: table => {
+            expect(() => table.addComponentColumn({
+              component: () => ({}) as SciComponentDescriptor,
+              sortable: true,
+            })).toThrow('[ColumnDefinitionError] Component column requires a sort comparator in order to be sortable.');
+            resolve();
+          },
+          injector: TestBed.inject(Injector),
+        }));
+      });
     });
 
-    it('should require sort comparator for component column', done => {
-      createSciTableComponent(table({
-        datasource: signal([]),
-        columns: table => {
-          expect(() => table.addComponentColumn({
-            component: () => ({}) as SciComponentDescriptor,
-            sortable: true,
-          })).toThrowError('[ColumnDefinitionError] Component column requires a sort comparator in order to be sortable.');
-          done();
-        },
-        injector: TestBed.inject(Injector),
-      }));
+    it('should require filter matcher for template column', async () => {
+      await new Promise<void>(resolve => {
+        createSciTableComponent(table({
+          datasource: signal([]),
+          columns: table => {
+            expect(() => table.addTemplateColumn({
+              template: () => ({}) as SciTemplateDescriptor,
+              filterable: true,
+            })).toThrow('[ColumnDefinitionError] Template column requires a filter matcher in order to be filterable.');
+            resolve();
+          },
+          injector: TestBed.inject(Injector),
+        }));
+      });
     });
 
-    it('should require filter matcher for template column', done => {
-      createSciTableComponent(table({
-        datasource: signal([]),
-        columns: table => {
-          expect(() => table.addTemplateColumn({
-            template: () => ({}) as SciTemplateDescriptor,
-            filterable: true,
-          })).toThrowError('[ColumnDefinitionError] Template column requires a filter matcher in order to be filterable.');
-          done();
-        },
-        injector: TestBed.inject(Injector),
-      }));
+    it('should require sort comparator for template column', async () => {
+      await new Promise<void>(resolve => {
+        createSciTableComponent(table({
+          datasource: signal([]),
+          columns: table => {
+            expect(() => table.addTemplateColumn({
+              template: () => ({}) as SciTemplateDescriptor,
+              sortable: true,
+            })).toThrow('[ColumnDefinitionError] Template column requires a sort comparator in order to be sortable.');
+            resolve();
+          },
+          injector: TestBed.inject(Injector),
+        }));
+      });
     });
 
-    it('should require sort comparator for template column', done => {
-      createSciTableComponent(table({
-        datasource: signal([]),
-        columns: table => {
-          expect(() => table.addTemplateColumn({
-            template: () => ({}) as SciTemplateDescriptor,
-            sortable: true,
-          })).toThrowError('[ColumnDefinitionError] Template column requires a sort comparator in order to be sortable.');
-          done();
-        },
-        injector: TestBed.inject(Injector),
-      }));
+    it('should require unique column name', async () => {
+      await new Promise<void>(resolve => {
+        createSciTableComponent(table({
+          datasource: signal([]),
+          columns: table => {
+            expect(() => table
+              .addStringColumn({name: 'column:test', value: () => ''})
+              .addStringColumn({name: 'column:test', value: () => ''}),
+            ).toThrow('[ColumnDefinitionError] Column names must be unique. "column:test" is defined more than once.');
+            resolve();
+          },
+          injector: TestBed.inject(Injector),
+        }));
+      });
     });
 
-    it('should require unique column name', done => {
-      createSciTableComponent(table({
-        datasource: signal([]),
-        columns: table => {
-          expect(() => table
-            .addStringColumn({name: 'column:test', value: () => ''})
-            .addStringColumn({name: 'column:test', value: () => ''}),
-          ).toThrowError('[ColumnDefinitionError] Column names must be unique. "column:test" is defined more than once.');
-          done();
-        },
-        injector: TestBed.inject(Injector),
-      }));
+    it('should require unique generated column name', async () => {
+      await new Promise<void>(resolve => {
+        createSciTableComponent(table({
+          datasource: signal([]),
+          columns: table => {
+            expect(() => table
+              .addStringColumn('Test', () => '')
+              .addStringColumn({name: 'column:0', value: () => ''}),
+            ).toThrow('[ColumnDefinitionError] Column names must be unique. "column:0" is defined more than once.');
+            resolve();
+          },
+          injector: TestBed.inject(Injector),
+        }));
+      });
     });
 
-    it('should require unique generated column name', done => {
-      createSciTableComponent(table({
-        datasource: signal([]),
-        columns: table => {
-          expect(() => table
-            .addStringColumn('Test', () => '')
-            .addStringColumn({name: 'column:0', value: () => ''}),
-          ).toThrowError('[ColumnDefinitionError] Column names must be unique. "column:0" is defined more than once.');
-          done();
-        },
-        injector: TestBed.inject(Injector),
-      }));
-    });
-
-    it('should not require a column name', done => {
-      createSciTableComponent(table({
-        datasource: signal([]),
-        columns: table => {
-          expect(() => table
-            .addStringColumn({value: () => ''})
-            .addStringColumn('Test', () => ''),
-          ).not.toThrow();
-          done();
-        },
-        injector: TestBed.inject(Injector),
-      }));
+    it('should not require a column name', async () => {
+      await new Promise<void>(resolve => {
+        createSciTableComponent(table({
+          datasource: signal([]),
+          columns: table => {
+            expect(() => table
+              .addStringColumn({value: () => ''})
+              .addStringColumn('Test', () => ''),
+            ).not.toThrow();
+            resolve();
+          },
+          injector: TestBed.inject(Injector),
+        }));
+      });
     });
   });
 });

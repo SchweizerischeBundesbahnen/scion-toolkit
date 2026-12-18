@@ -21,21 +21,21 @@ describe('Observables', () => {
       const captor = new ObserveCaptor();
       Observables.coerce(value).subscribe(captor);
       expect(captor.getValues()).toEqual([value]);
-      expect(captor.hasCompleted()).toBeTrue();
+      expect(captor.hasCompleted()).toBe(true);
     });
 
     it('should create a new Observable from `undefined`', () => {
       const captor = new ObserveCaptor();
       Observables.coerce(undefined).subscribe(captor);
       expect(captor.getValues()).toEqual([undefined]);
-      expect(captor.hasCompleted()).toBeTrue();
+      expect(captor.hasCompleted()).toBe(true);
     });
 
     it('should create a new Observable from `null`', () => {
       const captor = new ObserveCaptor();
       Observables.coerce(null).subscribe(captor);
       expect(captor.getValues()).toEqual([null]);
-      expect(captor.hasCompleted()).toBeTrue();
+      expect(captor.hasCompleted()).toBe(true);
     });
 
     it('should return the Observable if given an Observable', () => {
@@ -48,7 +48,7 @@ describe('Observables', () => {
       Observables.coerce(Promise.resolve('abc')).subscribe(captor);
       await captor.waitUntilCompletedOrErrored();
       expect(captor.getValues()).toEqual(['abc']);
-      expect(captor.hasCompleted()).toBeTrue();
+      expect(captor.hasCompleted()).toBe(true);
     });
   });
 });

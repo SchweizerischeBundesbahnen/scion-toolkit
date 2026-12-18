@@ -27,58 +27,58 @@ describe('Viewport', () => {
     const component = fixture.componentInstance;
 
     await flushChanges(fixture);
-    expect(isScrollbarVisible(fixture, 'vertical')).withContext('(1) vertical)').toBeFalse();
-    expect(isScrollbarVisible(fixture, 'horizontal')).withContext('(1) horizonal)').toBeFalse();
+    expect(isScrollbarVisible(fixture, 'vertical'), '(1) vertical)').toBe(false);
+    expect(isScrollbarVisible(fixture, 'horizontal'), '(1) horizonal)').toBe(false);
 
     component.onAdd();
     await flushChanges(fixture);
-    expect(isScrollbarVisible(fixture, 'vertical')).withContext('(2) vertical)').toBeFalse();
-    expect(isScrollbarVisible(fixture, 'horizontal')).withContext('(2) horizonal)').toBeFalse();
+    expect(isScrollbarVisible(fixture, 'vertical'), '(2) vertical)').toBe(false);
+    expect(isScrollbarVisible(fixture, 'horizontal'), '(2) horizonal)').toBe(false);
 
     component.onAdd();
     await flushChanges(fixture);
-    expect(isScrollbarVisible(fixture, 'vertical')).withContext('(3) vertical)').toBeFalse();
-    expect(isScrollbarVisible(fixture, 'horizontal')).withContext('(3) horizonal)').toBeFalse();
+    expect(isScrollbarVisible(fixture, 'vertical'), '(3) vertical)').toBe(false);
+    expect(isScrollbarVisible(fixture, 'horizontal'), '(3) horizonal)').toBe(false);
 
     component.onAdd();
     await flushChanges(fixture);
-    expect(isScrollbarVisible(fixture, 'vertical')).withContext('(4) vertical)').toBeFalse();
-    expect(isScrollbarVisible(fixture, 'horizontal')).withContext('(4) horizonal)').toBeFalse();
+    expect(isScrollbarVisible(fixture, 'vertical'), '(4) vertical)').toBe(false);
+    expect(isScrollbarVisible(fixture, 'horizontal'), '(4) horizonal)').toBe(false);
 
     component.onAdd();
     await flushChanges(fixture);
-    expect(isScrollbarVisible(fixture, 'vertical')).withContext('(5) vertical)').toBeTrue();
-    expect(isScrollbarVisible(fixture, 'horizontal')).withContext('(5) horizonal)').toBeFalse();
+    expect(isScrollbarVisible(fixture, 'vertical'), '(5) vertical)').toBe(true);
+    expect(isScrollbarVisible(fixture, 'horizontal'), '(5) horizonal)').toBe(false);
 
     component.onAdd();
     await flushChanges(fixture);
-    expect(isScrollbarVisible(fixture, 'vertical')).withContext('(6) vertical)').toBeTrue();
-    expect(isScrollbarVisible(fixture, 'horizontal')).withContext('(6) horizonal)').toBeFalse();
+    expect(isScrollbarVisible(fixture, 'vertical'), '(6) vertical)').toBe(true);
+    expect(isScrollbarVisible(fixture, 'horizontal'), '(6) horizonal)').toBe(false);
 
     component.onRemove();
     await flushChanges(fixture);
-    expect(isScrollbarVisible(fixture, 'vertical')).withContext('(7) vertical)').toBeTrue();
-    expect(isScrollbarVisible(fixture, 'horizontal')).withContext('(7) horizonal)').toBeFalse();
+    expect(isScrollbarVisible(fixture, 'vertical'), '(7) vertical)').toBe(true);
+    expect(isScrollbarVisible(fixture, 'horizontal'), '(7) horizonal)').toBe(false);
 
     component.onRemove();
     await flushChanges(fixture);
-    expect(isScrollbarVisible(fixture, 'vertical')).withContext('(8) vertical)').toBeFalse();
-    expect(isScrollbarVisible(fixture, 'horizontal')).withContext('(8) horizonal)').toBeFalse();
+    expect(isScrollbarVisible(fixture, 'vertical'), '(8) vertical)').toBe(false);
+    expect(isScrollbarVisible(fixture, 'horizontal'), '(8) horizonal)').toBe(false);
 
     component.onRemove();
     await flushChanges(fixture);
-    expect(isScrollbarVisible(fixture, 'vertical')).withContext('(9) vertical)').toBeFalse();
-    expect(isScrollbarVisible(fixture, 'horizontal')).withContext('(9) horizonal)').toBeFalse();
+    expect(isScrollbarVisible(fixture, 'vertical'), '(9) vertical)').toBe(false);
+    expect(isScrollbarVisible(fixture, 'horizontal'), '(9) horizonal)').toBe(false);
 
     component.onRemove();
     await flushChanges(fixture);
-    expect(isScrollbarVisible(fixture, 'vertical')).withContext('(10) vertical)').toBeFalse();
-    expect(isScrollbarVisible(fixture, 'horizontal')).withContext('(10) horizonal)').toBeFalse();
+    expect(isScrollbarVisible(fixture, 'vertical'), '(10) vertical)').toBe(false);
+    expect(isScrollbarVisible(fixture, 'horizontal'), '(10) horizonal)').toBe(false);
 
     component.onRemove();
     await flushChanges(fixture);
-    expect(isScrollbarVisible(fixture, 'vertical')).withContext('(11) vertical)').toBeFalse();
-    expect(isScrollbarVisible(fixture, 'horizontal')).withContext('(11) horizonal)').toBeFalse();
+    expect(isScrollbarVisible(fixture, 'vertical'), '(11) vertical)').toBe(false);
+    expect(isScrollbarVisible(fixture, 'horizontal'), '(11) horizonal)').toBe(false);
   });
 
   it('should show a horizontal scrollbar on horizontal overflow', async () => {
@@ -88,58 +88,58 @@ describe('Viewport', () => {
     const component = fixture.componentInstance;
 
     await flushChanges(fixture);
-    expect(isScrollbarVisible(fixture, 'horizontal')).withContext('(1) horizonal)').toBeFalse();
-    expect(isScrollbarVisible(fixture, 'vertical')).withContext('(1) vertical)').toBeFalse();
+    expect(isScrollbarVisible(fixture, 'horizontal'), '(1) horizonal)').toBe(false);
+    expect(isScrollbarVisible(fixture, 'vertical'), '(1) vertical)').toBe(false);
 
     component.onAdd();
     await flushChanges(fixture);
-    expect(isScrollbarVisible(fixture, 'horizontal')).withContext('(2) horizonal)').toBeFalse();
-    expect(isScrollbarVisible(fixture, 'vertical')).withContext('(2) vertical)').toBeFalse();
+    expect(isScrollbarVisible(fixture, 'horizontal'), '(2) horizonal)').toBe(false);
+    expect(isScrollbarVisible(fixture, 'vertical'), '(2) vertical)').toBe(false);
 
     component.onAdd();
     await flushChanges(fixture);
-    expect(isScrollbarVisible(fixture, 'horizontal')).withContext('(3) horizonal)').toBeFalse();
-    expect(isScrollbarVisible(fixture, 'vertical')).withContext('(3) vertical)').toBeFalse();
+    expect(isScrollbarVisible(fixture, 'horizontal'), '(3) horizonal)').toBe(false);
+    expect(isScrollbarVisible(fixture, 'vertical'), '(3) vertical)').toBe(false);
 
     component.onAdd();
     await flushChanges(fixture);
-    expect(isScrollbarVisible(fixture, 'horizontal')).withContext('(4) horizonal)').toBeFalse();
-    expect(isScrollbarVisible(fixture, 'vertical')).withContext('(4) vertical)').toBeFalse();
+    expect(isScrollbarVisible(fixture, 'horizontal'), '(4) horizonal)').toBe(false);
+    expect(isScrollbarVisible(fixture, 'vertical'), '(4) vertical)').toBe(false);
 
     component.onAdd();
     await flushChanges(fixture);
-    expect(isScrollbarVisible(fixture, 'horizontal')).withContext('(5) horizonal)').toBeTrue();
-    expect(isScrollbarVisible(fixture, 'vertical')).withContext('(5) vertical)').toBeFalse();
+    expect(isScrollbarVisible(fixture, 'horizontal'), '(5) horizonal)').toBe(true);
+    expect(isScrollbarVisible(fixture, 'vertical'), '(5) vertical)').toBe(false);
 
     component.onAdd();
     await flushChanges(fixture);
-    expect(isScrollbarVisible(fixture, 'horizontal')).withContext('(6) horizonal)').toBeTrue();
-    expect(isScrollbarVisible(fixture, 'vertical')).withContext('(6) vertical)').toBeFalse();
+    expect(isScrollbarVisible(fixture, 'horizontal'), '(6) horizonal)').toBe(true);
+    expect(isScrollbarVisible(fixture, 'vertical'), '(6) vertical)').toBe(false);
 
     component.onRemove();
     await flushChanges(fixture);
-    expect(isScrollbarVisible(fixture, 'horizontal')).withContext('(7) horizonal)').toBeTrue();
-    expect(isScrollbarVisible(fixture, 'vertical')).withContext('(7) vertical)').toBeFalse();
+    expect(isScrollbarVisible(fixture, 'horizontal'), '(7) horizonal)').toBe(true);
+    expect(isScrollbarVisible(fixture, 'vertical'), '(7) vertical)').toBe(false);
 
     component.onRemove();
     await flushChanges(fixture);
-    expect(isScrollbarVisible(fixture, 'horizontal')).withContext('(8) horizonal)').toBeFalse();
-    expect(isScrollbarVisible(fixture, 'vertical')).withContext('(8) vertical)').toBeFalse();
+    expect(isScrollbarVisible(fixture, 'horizontal'), '(8) horizonal)').toBe(false);
+    expect(isScrollbarVisible(fixture, 'vertical'), '(8) vertical)').toBe(false);
 
     component.onRemove();
     await flushChanges(fixture);
-    expect(isScrollbarVisible(fixture, 'horizontal')).withContext('(9) horizonal)').toBeFalse();
-    expect(isScrollbarVisible(fixture, 'vertical')).withContext('(9) vertical)').toBeFalse();
+    expect(isScrollbarVisible(fixture, 'horizontal'), '(9) horizonal)').toBe(false);
+    expect(isScrollbarVisible(fixture, 'vertical'), '(9) vertical)').toBe(false);
 
     component.onRemove();
     await flushChanges(fixture);
-    expect(isScrollbarVisible(fixture, 'horizontal')).withContext('(10) horizonal)').toBeFalse();
-    expect(isScrollbarVisible(fixture, 'vertical')).withContext('(10) vertical)').toBeFalse();
+    expect(isScrollbarVisible(fixture, 'horizontal'), '(10) horizonal)').toBe(false);
+    expect(isScrollbarVisible(fixture, 'vertical'), '(10) vertical)').toBe(false);
 
     component.onRemove();
     await flushChanges(fixture);
-    expect(isScrollbarVisible(fixture, 'horizontal')).withContext('(11) horizonal)').toBeFalse();
-    expect(isScrollbarVisible(fixture, 'vertical')).withContext('(11) vertical)').toBeFalse();
+    expect(isScrollbarVisible(fixture, 'horizontal'), '(11) horizonal)').toBe(false);
+    expect(isScrollbarVisible(fixture, 'vertical'), '(11) vertical)').toBe(false);
   });
 
   it(`should fill up available space [container.height: '300px', viewport.flex: '1 1 0', content.height: '0'] => expect viewport height to be 300px`, async () => {
@@ -165,9 +165,9 @@ describe('Viewport', () => {
     });
     await flushChanges(fixture);
 
-    expect(getSize(fixture, 'sci-viewport')).toEqual(jasmine.objectContaining({height: 300}));
-    expect(isScrollbarVisible(fixture, 'vertical')).toBeFalse();
-    expect(isScrollbarVisible(fixture, 'horizontal')).toBeFalse();
+    expect(getSize(fixture, 'sci-viewport')).toEqual(expect.objectContaining({height: 300}));
+    expect(isScrollbarVisible(fixture, 'vertical')).toBe(false);
+    expect(isScrollbarVisible(fixture, 'horizontal')).toBe(false);
   });
 
   it(`should fill up available space [container.height: '300px', viewport.flex: '1 1 0', content.height: '150px'] => expect viewport height to be 300px`, async () => {
@@ -193,9 +193,9 @@ describe('Viewport', () => {
     });
     await flushChanges(fixture);
 
-    expect(getSize(fixture, 'sci-viewport')).toEqual(jasmine.objectContaining({height: 300}));
-    expect(isScrollbarVisible(fixture, 'vertical')).toBeFalse();
-    expect(isScrollbarVisible(fixture, 'horizontal')).toBeFalse();
+    expect(getSize(fixture, 'sci-viewport')).toEqual(expect.objectContaining({height: 300}));
+    expect(isScrollbarVisible(fixture, 'vertical')).toBe(false);
+    expect(isScrollbarVisible(fixture, 'horizontal')).toBe(false);
   });
 
   it(`should fill up available space [container.height: '300px', viewport.flex: '1 1 0', content.height: '300px'] => expect viewport height to be 300px`, async () => {
@@ -221,9 +221,9 @@ describe('Viewport', () => {
     });
     await flushChanges(fixture);
 
-    expect(getSize(fixture, 'sci-viewport')).toEqual(jasmine.objectContaining({height: 300}));
-    expect(isScrollbarVisible(fixture, 'vertical')).toBeFalse();
-    expect(isScrollbarVisible(fixture, 'horizontal')).toBeFalse();
+    expect(getSize(fixture, 'sci-viewport')).toEqual(expect.objectContaining({height: 300}));
+    expect(isScrollbarVisible(fixture, 'vertical')).toBe(false);
+    expect(isScrollbarVisible(fixture, 'horizontal')).toBe(false);
   });
 
   it(`should fill up available space [container.height: '300px', viewport.flex: '1 1 0', content.height: '600px'] => expect viewport height to be 300px`, async () => {
@@ -249,9 +249,9 @@ describe('Viewport', () => {
     });
     await flushChanges(fixture);
 
-    expect(getSize(fixture, 'sci-viewport')).toEqual(jasmine.objectContaining({height: 300}));
-    expect(isScrollbarVisible(fixture, 'vertical')).toBeTrue();
-    expect(isScrollbarVisible(fixture, 'horizontal')).toBeFalse();
+    expect(getSize(fixture, 'sci-viewport')).toEqual(expect.objectContaining({height: 300}));
+    expect(isScrollbarVisible(fixture, 'vertical')).toBe(true);
+    expect(isScrollbarVisible(fixture, 'horizontal')).toBe(false);
   });
 
   it(`should fill up available space [container.height: '300px', viewport.flex: '0 1 auto', content.height: '0'] => expect viewport height to be 0`, async () => {
@@ -278,9 +278,9 @@ describe('Viewport', () => {
     });
     await flushChanges(fixture);
 
-    expect(getSize(fixture, 'sci-viewport')).toEqual(jasmine.objectContaining({height: 0}));
-    expect(isScrollbarVisible(fixture, 'vertical')).toBeFalse();
-    expect(isScrollbarVisible(fixture, 'horizontal')).toBeFalse();
+    expect(getSize(fixture, 'sci-viewport')).toEqual(expect.objectContaining({height: 0}));
+    expect(isScrollbarVisible(fixture, 'vertical')).toBe(false);
+    expect(isScrollbarVisible(fixture, 'horizontal')).toBe(false);
   });
 
   it(`should fill up available space [container.height: '300px', viewport.flex: '0 1 auto', content.height: '150px'] => expect viewport height to be 150px`, async () => {
@@ -307,9 +307,9 @@ describe('Viewport', () => {
     });
     await flushChanges(fixture);
 
-    expect(getSize(fixture, 'sci-viewport')).toEqual(jasmine.objectContaining({height: 150}));
-    expect(isScrollbarVisible(fixture, 'vertical')).toBeFalse();
-    expect(isScrollbarVisible(fixture, 'horizontal')).toBeFalse();
+    expect(getSize(fixture, 'sci-viewport')).toEqual(expect.objectContaining({height: 150}));
+    expect(isScrollbarVisible(fixture, 'vertical')).toBe(false);
+    expect(isScrollbarVisible(fixture, 'horizontal')).toBe(false);
   });
 
   it(`should fill up available space [container.height: '300px', viewport.flex: '0 1 auto', content.height: '300px'] => expect viewport height to be 300px`, async () => {
@@ -336,9 +336,9 @@ describe('Viewport', () => {
     });
     await flushChanges(fixture);
 
-    expect(getSize(fixture, 'sci-viewport')).toEqual(jasmine.objectContaining({height: 300}));
-    expect(isScrollbarVisible(fixture, 'vertical')).toBeFalse();
-    expect(isScrollbarVisible(fixture, 'horizontal')).toBeFalse();
+    expect(getSize(fixture, 'sci-viewport')).toEqual(expect.objectContaining({height: 300}));
+    expect(isScrollbarVisible(fixture, 'vertical')).toBe(false);
+    expect(isScrollbarVisible(fixture, 'horizontal')).toBe(false);
   });
 
   it(`should fill up available space [container.height: '300px', viewport.flex: '0 1 auto', content.height: '600px'] => expect viewport height to be 300px`, async () => {
@@ -365,9 +365,9 @@ describe('Viewport', () => {
     });
     await flushChanges(fixture);
 
-    expect(getSize(fixture, 'sci-viewport')).toEqual(jasmine.objectContaining({height: 300}));
-    expect(isScrollbarVisible(fixture, 'vertical')).toBeTrue();
-    expect(isScrollbarVisible(fixture, 'horizontal')).toBeFalse();
+    expect(getSize(fixture, 'sci-viewport')).toEqual(expect.objectContaining({height: 300}));
+    expect(isScrollbarVisible(fixture, 'vertical')).toBe(true);
+    expect(isScrollbarVisible(fixture, 'horizontal')).toBe(false);
   });
 
   it(`should fill up available space [container.height: '300px', viewport.flex: 'auto', content.height: '0'] => expect viewport height to be 300px`, async () => {
@@ -393,9 +393,9 @@ describe('Viewport', () => {
     });
     await flushChanges(fixture);
 
-    expect(getSize(fixture, 'sci-viewport')).toEqual(jasmine.objectContaining({height: 300}));
-    expect(isScrollbarVisible(fixture, 'vertical')).toBeFalse();
-    expect(isScrollbarVisible(fixture, 'horizontal')).toBeFalse();
+    expect(getSize(fixture, 'sci-viewport')).toEqual(expect.objectContaining({height: 300}));
+    expect(isScrollbarVisible(fixture, 'vertical')).toBe(false);
+    expect(isScrollbarVisible(fixture, 'horizontal')).toBe(false);
   });
 
   it(`should fill up available space [container.height: '300px', viewport.flex: 'auto', content.height: '150px'] => expect viewport height to be 300px`, async () => {
@@ -421,9 +421,9 @@ describe('Viewport', () => {
     });
     await flushChanges(fixture);
 
-    expect(getSize(fixture, 'sci-viewport')).toEqual(jasmine.objectContaining({height: 300}));
-    expect(isScrollbarVisible(fixture, 'vertical')).toBeFalse();
-    expect(isScrollbarVisible(fixture, 'horizontal')).toBeFalse();
+    expect(getSize(fixture, 'sci-viewport')).toEqual(expect.objectContaining({height: 300}));
+    expect(isScrollbarVisible(fixture, 'vertical')).toBe(false);
+    expect(isScrollbarVisible(fixture, 'horizontal')).toBe(false);
   });
 
   it(`should fill up available space [container.height: '300px', viewport.flex: 'auto', content.height: '300px'] => expect viewport height to be 300px`, async () => {
@@ -449,9 +449,9 @@ describe('Viewport', () => {
     });
     await flushChanges(fixture);
 
-    expect(getSize(fixture, 'sci-viewport')).toEqual(jasmine.objectContaining({height: 300}));
-    expect(isScrollbarVisible(fixture, 'vertical')).toBeFalse();
-    expect(isScrollbarVisible(fixture, 'horizontal')).toBeFalse();
+    expect(getSize(fixture, 'sci-viewport')).toEqual(expect.objectContaining({height: 300}));
+    expect(isScrollbarVisible(fixture, 'vertical')).toBe(false);
+    expect(isScrollbarVisible(fixture, 'horizontal')).toBe(false);
   });
 
   it(`should fill up available space [container.height: '300px', viewport.flex: 'auto', content.height: '600px'] => expect viewport height to be 600px`, async () => {
@@ -477,9 +477,9 @@ describe('Viewport', () => {
     });
     await flushChanges(fixture);
 
-    expect(getSize(fixture, 'sci-viewport')).toEqual(jasmine.objectContaining({height: 600}));
-    expect(isScrollbarVisible(fixture, 'vertical')).toBeFalse();
-    expect(isScrollbarVisible(fixture, 'horizontal')).toBeFalse();
+    expect(getSize(fixture, 'sci-viewport')).toEqual(expect.objectContaining({height: 600}));
+    expect(isScrollbarVisible(fixture, 'vertical')).toBe(false);
+    expect(isScrollbarVisible(fixture, 'horizontal')).toBe(false);
   });
 
   it(`should fill up available space [container1.height: '300px', container2.overflow: 'hidden', viewport.flex: 'auto', content.height: '0'] => expect viewport height to be 300px`, async () => {
@@ -506,9 +506,9 @@ describe('Viewport', () => {
     });
     await flushChanges(fixture);
 
-    expect(getSize(fixture, 'sci-viewport')).toEqual(jasmine.objectContaining({height: 300}));
-    expect(isScrollbarVisible(fixture, 'vertical')).toBeFalse();
-    expect(isScrollbarVisible(fixture, 'horizontal')).toBeFalse();
+    expect(getSize(fixture, 'sci-viewport')).toEqual(expect.objectContaining({height: 300}));
+    expect(isScrollbarVisible(fixture, 'vertical')).toBe(false);
+    expect(isScrollbarVisible(fixture, 'horizontal')).toBe(false);
   });
 
   it(`should fill up available space [container1.height: '300px', container2.overflow: 'hidden', viewport.flex: 'auto', content.height: '150px'] => expect viewport height to be 300px`, async () => {
@@ -535,9 +535,9 @@ describe('Viewport', () => {
     });
     await flushChanges(fixture);
 
-    expect(getSize(fixture, 'sci-viewport')).toEqual(jasmine.objectContaining({height: 300}));
-    expect(isScrollbarVisible(fixture, 'vertical')).toBeFalse();
-    expect(isScrollbarVisible(fixture, 'horizontal')).toBeFalse();
+    expect(getSize(fixture, 'sci-viewport')).toEqual(expect.objectContaining({height: 300}));
+    expect(isScrollbarVisible(fixture, 'vertical')).toBe(false);
+    expect(isScrollbarVisible(fixture, 'horizontal')).toBe(false);
   });
 
   it(`should fill up available space [container1.height: '300px', container2.overflow: 'hidden', viewport.flex: 'auto', content.height: '300px'] => expect viewport height to be 300px`, async () => {
@@ -564,9 +564,9 @@ describe('Viewport', () => {
     });
     await flushChanges(fixture);
 
-    expect(getSize(fixture, 'sci-viewport')).toEqual(jasmine.objectContaining({height: 300}));
-    expect(isScrollbarVisible(fixture, 'vertical')).toBeFalse();
-    expect(isScrollbarVisible(fixture, 'horizontal')).toBeFalse();
+    expect(getSize(fixture, 'sci-viewport')).toEqual(expect.objectContaining({height: 300}));
+    expect(isScrollbarVisible(fixture, 'vertical')).toBe(false);
+    expect(isScrollbarVisible(fixture, 'horizontal')).toBe(false);
   });
 
   it(`should fill up available space [container1.height: '300px', container2.overflow: 'hidden', viewport.flex: 'auto', content.height: '600px'] => expect viewport height to be 300px`, async () => {
@@ -593,9 +593,9 @@ describe('Viewport', () => {
     });
     await flushChanges(fixture);
 
-    expect(getSize(fixture, 'sci-viewport')).toEqual(jasmine.objectContaining({height: 300}));
-    expect(isScrollbarVisible(fixture, 'vertical')).toBeTrue();
-    expect(isScrollbarVisible(fixture, 'horizontal')).toBeFalse();
+    expect(getSize(fixture, 'sci-viewport')).toEqual(expect.objectContaining({height: 300}));
+    expect(isScrollbarVisible(fixture, 'vertical')).toBe(true);
+    expect(isScrollbarVisible(fixture, 'horizontal')).toBe(false);
   });
 
   it(`should fill up available space [container1.height: '300px', container2.height: '100%', viewport.flex: 'auto', content.height: '0'] => expect viewport height to be 300px`, async () => {
@@ -622,9 +622,9 @@ describe('Viewport', () => {
     });
     await flushChanges(fixture);
 
-    expect(getSize(fixture, 'sci-viewport')).toEqual(jasmine.objectContaining({height: 300}));
-    expect(isScrollbarVisible(fixture, 'vertical')).toBeFalse();
-    expect(isScrollbarVisible(fixture, 'horizontal')).toBeFalse();
+    expect(getSize(fixture, 'sci-viewport')).toEqual(expect.objectContaining({height: 300}));
+    expect(isScrollbarVisible(fixture, 'vertical')).toBe(false);
+    expect(isScrollbarVisible(fixture, 'horizontal')).toBe(false);
   });
 
   it(`should fill up available space [container1.height: '300px', container2.height: '100%', viewport.flex: 'auto', content.height: '150px'] => expect viewport height to be 300px`, async () => {
@@ -651,9 +651,9 @@ describe('Viewport', () => {
     });
     await flushChanges(fixture);
 
-    expect(getSize(fixture, 'sci-viewport')).toEqual(jasmine.objectContaining({height: 300}));
-    expect(isScrollbarVisible(fixture, 'vertical')).toBeFalse();
-    expect(isScrollbarVisible(fixture, 'horizontal')).toBeFalse();
+    expect(getSize(fixture, 'sci-viewport')).toEqual(expect.objectContaining({height: 300}));
+    expect(isScrollbarVisible(fixture, 'vertical')).toBe(false);
+    expect(isScrollbarVisible(fixture, 'horizontal')).toBe(false);
   });
 
   it(`should fill up available space [container1.height: '300px', container2.height: '100%', viewport.flex: 'auto', content.height: '300px'] => expect viewport height to be 300px`, async () => {
@@ -680,9 +680,9 @@ describe('Viewport', () => {
     });
     await flushChanges(fixture);
 
-    expect(getSize(fixture, 'sci-viewport')).toEqual(jasmine.objectContaining({height: 300}));
-    expect(isScrollbarVisible(fixture, 'vertical')).toBeFalse();
-    expect(isScrollbarVisible(fixture, 'horizontal')).toBeFalse();
+    expect(getSize(fixture, 'sci-viewport')).toEqual(expect.objectContaining({height: 300}));
+    expect(isScrollbarVisible(fixture, 'vertical')).toBe(false);
+    expect(isScrollbarVisible(fixture, 'horizontal')).toBe(false);
   });
 
   it(`should fill up available space [container1.height: '300px', container2.height: '100%', viewport.flex: 'auto', content.height: '600px'] => expect viewport height to be 300px`, async () => {
@@ -709,9 +709,9 @@ describe('Viewport', () => {
     });
     await flushChanges(fixture);
 
-    expect(getSize(fixture, 'sci-viewport')).toEqual(jasmine.objectContaining({height: 300}));
-    expect(isScrollbarVisible(fixture, 'vertical')).toBeTrue();
-    expect(isScrollbarVisible(fixture, 'horizontal')).toBeFalse();
+    expect(getSize(fixture, 'sci-viewport')).toEqual(expect.objectContaining({height: 300}));
+    expect(isScrollbarVisible(fixture, 'vertical')).toBe(true);
+    expect(isScrollbarVisible(fixture, 'horizontal')).toBe(false);
   });
 
   it(`should fill up available space [container.height: '300px', viewport.max-height: '100%', content.height: '0'] => expect viewport height to be 0`, async () => {
@@ -731,9 +731,9 @@ describe('Viewport', () => {
     });
     await flushChanges(fixture);
 
-    expect(getSize(fixture, 'sci-viewport')).toEqual(jasmine.objectContaining({height: 0}));
-    expect(isScrollbarVisible(fixture, 'vertical')).toBeFalse();
-    expect(isScrollbarVisible(fixture, 'horizontal')).toBeFalse();
+    expect(getSize(fixture, 'sci-viewport')).toEqual(expect.objectContaining({height: 0}));
+    expect(isScrollbarVisible(fixture, 'vertical')).toBe(false);
+    expect(isScrollbarVisible(fixture, 'horizontal')).toBe(false);
   });
 
   it(`should fill up available space [container.height: '300px', viewport.max-height: '100%', content.height: '150px'] => expect viewport height to be 150px`, async () => {
@@ -753,9 +753,9 @@ describe('Viewport', () => {
     });
     await flushChanges(fixture);
 
-    expect(getSize(fixture, 'sci-viewport')).toEqual(jasmine.objectContaining({height: 150}));
-    expect(isScrollbarVisible(fixture, 'vertical')).toBeFalse();
-    expect(isScrollbarVisible(fixture, 'horizontal')).toBeFalse();
+    expect(getSize(fixture, 'sci-viewport')).toEqual(expect.objectContaining({height: 150}));
+    expect(isScrollbarVisible(fixture, 'vertical')).toBe(false);
+    expect(isScrollbarVisible(fixture, 'horizontal')).toBe(false);
   });
 
   it(`should fill up available space [container.height: '300px', viewport.max-height: '100%', content.height: '350px'] => expect viewport height to be 300px`, async () => {
@@ -775,9 +775,9 @@ describe('Viewport', () => {
     });
     await flushChanges(fixture);
 
-    expect(getSize(fixture, 'sci-viewport')).toEqual(jasmine.objectContaining({height: 300}));
-    expect(isScrollbarVisible(fixture, 'vertical')).toBeFalse();
-    expect(isScrollbarVisible(fixture, 'horizontal')).toBeFalse();
+    expect(getSize(fixture, 'sci-viewport')).toEqual(expect.objectContaining({height: 300}));
+    expect(isScrollbarVisible(fixture, 'vertical')).toBe(false);
+    expect(isScrollbarVisible(fixture, 'horizontal')).toBe(false);
   });
 
   it(`should fill up available space [container.height: '300px', viewport.max-height: '100%', content.height: '600px'] => expect viewport height to be 300px`, async () => {
@@ -797,9 +797,9 @@ describe('Viewport', () => {
     });
     await flushChanges(fixture);
 
-    expect(getSize(fixture, 'sci-viewport')).toEqual(jasmine.objectContaining({height: 300}));
-    expect(isScrollbarVisible(fixture, 'vertical')).toBeTrue();
-    expect(isScrollbarVisible(fixture, 'horizontal')).toBeFalse();
+    expect(getSize(fixture, 'sci-viewport')).toEqual(expect.objectContaining({height: 300}));
+    expect(isScrollbarVisible(fixture, 'vertical')).toBe(true);
+    expect(isScrollbarVisible(fixture, 'horizontal')).toBe(false);
   });
 
   it(`should fill up available space [content.height: '600px'] => expect viewport height to be 600px`, async () => {
@@ -815,9 +815,9 @@ describe('Viewport', () => {
     });
     await flushChanges(fixture);
 
-    expect(getSize(fixture, 'sci-viewport')).toEqual(jasmine.objectContaining({height: 600}));
-    expect(isScrollbarVisible(fixture, 'vertical')).toBeFalse();
-    expect(isScrollbarVisible(fixture, 'horizontal')).toBeFalse();
+    expect(getSize(fixture, 'sci-viewport')).toEqual(expect.objectContaining({height: 600}));
+    expect(isScrollbarVisible(fixture, 'vertical')).toBe(false);
+    expect(isScrollbarVisible(fixture, 'horizontal')).toBe(false);
   });
 
   it('should allow to scroll if setting a min-height', async () => {
@@ -841,9 +841,9 @@ describe('Viewport', () => {
     });
     await flushChanges(fixture);
 
-    expect(getSize(fixture, 'sci-viewport')).toEqual(jasmine.objectContaining({height: 150}));
-    expect(isScrollbarVisible(fixture, 'vertical')).toBeTrue();
-    expect(isScrollbarVisible(fixture, 'horizontal')).toBeFalse();
+    expect(getSize(fixture, 'sci-viewport')).toEqual(expect.objectContaining({height: 150}));
+    expect(isScrollbarVisible(fixture, 'vertical')).toBe(true);
+    expect(isScrollbarVisible(fixture, 'horizontal')).toBe(false);
   });
 
   it('should allow to scroll if setting a min-height even when the scrollable container becomes smaller than this min-height', async () => {
@@ -867,9 +867,9 @@ describe('Viewport', () => {
     });
     await flushChanges(fixture);
 
-    expect(getSize(fixture, 'sci-viewport')).toEqual(jasmine.objectContaining({height: 150}));
-    expect(isScrollbarVisible(fixture, 'vertical')).toBeTrue();
-    expect(isScrollbarVisible(fixture, 'horizontal')).toBeFalse();
+    expect(getSize(fixture, 'sci-viewport')).toEqual(expect.objectContaining({height: 150}));
+    expect(isScrollbarVisible(fixture, 'vertical')).toBe(true);
+    expect(isScrollbarVisible(fixture, 'horizontal')).toBe(false);
   });
 
   it('should not expand the viewport to the right when displaying wide content', async () => {
@@ -896,9 +896,9 @@ describe('Viewport', () => {
     });
     await flushChanges(fixture);
 
-    expect(getSize(fixture, 'sci-viewport')).toEqual(jasmine.objectContaining({height: 300, width: 500}));
-    expect(isScrollbarVisible(fixture, 'vertical')).toBeTrue();
-    expect(isScrollbarVisible(fixture, 'horizontal')).toBeTrue();
+    expect(getSize(fixture, 'sci-viewport')).toEqual(expect.objectContaining({height: 300, width: 500}));
+    expect(isScrollbarVisible(fixture, 'vertical')).toBe(true);
+    expect(isScrollbarVisible(fixture, 'horizontal')).toBe(true);
   });
 
   it('should stretch the viewport client\'s `DIV` (direct child of the internal viewport element) to the effective height of its content (tests that no `min-height` is set, so that the viewport\'s `scrollHeight` corresponds to the viewport client height)', async () => {
@@ -932,13 +932,13 @@ describe('Viewport', () => {
       )
       .subscribe(viewportClientSizeCaptor);
 
-    expect(getSize(fixture, 'sci-viewport')).toEqual(jasmine.objectContaining({height: 300}));
-    expect(getSize(fixture, 'div.viewport-client')).toEqual(jasmine.objectContaining({height: 600}));
-    expect(isScrollbarVisible(fixture, 'vertical')).toBeTrue();
-    expect(isScrollbarVisible(fixture, 'horizontal')).toBeFalse();
+    expect(getSize(fixture, 'sci-viewport')).toEqual(expect.objectContaining({height: 300}));
+    expect(getSize(fixture, 'div.viewport-client')).toEqual(expect.objectContaining({height: 600}));
+    expect(isScrollbarVisible(fixture, 'vertical')).toBe(true);
+    expect(isScrollbarVisible(fixture, 'horizontal')).toBe(false);
 
     await viewportClientSizeCaptor.waitUntilEmitCount(1);
-    expect(viewportClientSizeCaptor.getLastValue()).toEqual(jasmine.objectContaining({height: 600}));
+    expect(viewportClientSizeCaptor.getLastValue()).toEqual(expect.objectContaining({height: 600}));
     expect(component.viewport().scrollHeight).toEqual(600);
   });
 
@@ -1002,8 +1002,8 @@ describe('Viewport', () => {
         'height': '99px',
       });
       // then expect element to be in viewport
-      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'full')).toBeTrue();
-      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'partial')).toBeTrue();
+      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'full')).toBe(true);
+      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'partial')).toBe(true);
 
       // when element has equal viewport size
       component.setStyle(component.insideViewportElement(), {
@@ -1011,8 +1011,8 @@ describe('Viewport', () => {
         'height': '100px',
       });
       // then expect element to be in viewport
-      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'full')).toBeTrue();
-      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'partial')).toBeTrue();
+      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'full')).toBe(true);
+      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'partial')).toBe(true);
 
       // when element is larger than viewport
       component.setStyle(component.insideViewportElement(), {
@@ -1020,8 +1020,8 @@ describe('Viewport', () => {
         'height': '101px',
       });
       // then expect element to be partially in viewport
-      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'full')).toBeFalse();
-      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'partial')).toBeTrue();
+      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'full')).toBe(false);
+      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'partial')).toBe(true);
     });
 
     it('should determine whether element is in view (2/2)', () => {
@@ -1037,69 +1037,69 @@ describe('Viewport', () => {
         'width': '100px',
         'height': '100px',
       });
-      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'full')).toBeTrue();
+      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'full')).toBe(true);
 
       // when element overlaps on top
       component.moveElement(component.insideViewportElement(), {x: 0, y: -50});
       // then expect element to be in the viewport (native viewport only overflows on the right or bottom)
-      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'full')).toBeTrue();
-      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'partial')).toBeTrue();
+      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'full')).toBe(true);
+      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'partial')).toBe(true);
 
       // when element overlaps on top right
       component.moveElement(component.insideViewportElement(), {x: 50, y: -50});
       // then expect element to be partially in viewport
-      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'full')).toBeFalse();
-      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'partial')).toBeTrue();
+      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'full')).toBe(false);
+      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'partial')).toBe(true);
 
       // when element overlaps on right
       component.moveElement(component.insideViewportElement(), {x: 50, y: 0});
       // then expect element to be partially in viewport
-      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'full')).toBeFalse();
-      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'partial')).toBeTrue();
+      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'full')).toBe(false);
+      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'partial')).toBe(true);
 
       // when element overlaps on bottom right
       component.moveElement(component.insideViewportElement(), {x: 50, y: 50});
       // then expect element to be partially in viewport
-      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'full')).toBeFalse();
-      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'partial')).toBeTrue();
+      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'full')).toBe(false);
+      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'partial')).toBe(true);
 
       // when element overlaps on bottom
       component.moveElement(component.insideViewportElement(), {x: 0, y: 50});
       // then expect element to be partially in viewport
-      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'full')).toBeFalse();
-      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'partial')).toBeTrue();
+      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'full')).toBe(false);
+      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'partial')).toBe(true);
 
       // when element overlaps on bottom left
       component.moveElement(component.insideViewportElement(), {x: -50, y: 50});
       // then expect element to be partially in viewport
-      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'full')).toBeFalse();
-      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'partial')).toBeTrue();
+      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'full')).toBe(false);
+      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'partial')).toBe(true);
 
       // when element overlaps on left
       component.moveElement(component.insideViewportElement(), {x: -50, y: 0});
       // then expect element to be in the viewport (native viewport only overflows on the right or bottom)
-      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'full')).toBeTrue();
-      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'partial')).toBeTrue();
+      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'full')).toBe(true);
+      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'partial')).toBe(true);
 
       // when element overlaps on top left
       component.moveElement(component.insideViewportElement(), {x: -50, y: -50});
       // then expect element to be in the viewport (native viewport only overflows on the right or bottom)
-      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'full')).toBeTrue();
-      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'partial')).toBeTrue();
+      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'full')).toBe(true);
+      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'partial')).toBe(true);
 
       // when element is outside viewport
       component.moveElement(component.insideViewportElement(), {x: 150, y: 150});
       // then expect element to not be in viewport
-      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'full')).toBeFalse();
-      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'partial')).toBeFalse();
+      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'full')).toBe(false);
+      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'partial')).toBe(false);
     });
 
     it('should return `false` for an element not contained in the viewport', () => {
       const fixture = TestBed.createComponent(Testee3Component);
       fixture.autoDetectChanges();
       const component = fixture.componentInstance;
-      expect(component.viewportComponent().isElementInView(component.beforeViewportElement(), 'full')).toBeFalse();
-      expect(component.viewportComponent().isElementInView(component.beforeViewportElement(), 'partial')).toBeFalse();
+      expect(component.viewportComponent().isElementInView(component.beforeViewportElement(), 'full')).toBe(false);
+      expect(component.viewportComponent().isElementInView(component.beforeViewportElement(), 'partial')).toBe(false);
     });
 
     it('should return `null` for an element whose effective `display` style resolves to `none`', () => {
@@ -1107,8 +1107,8 @@ describe('Viewport', () => {
       fixture.autoDetectChanges();
       const component = fixture.componentInstance;
       component.setStyle(component.insideViewportElement(), {'display': 'none'});
-      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'full')).toBeFalse();
-      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'partial')).toBeFalse();
+      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'full')).toBe(false);
+      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'partial')).toBe(false);
     });
 
     describe('viewport contains elements with a decimal element width', () => {
@@ -1124,23 +1124,23 @@ describe('Viewport', () => {
         // Set width of element-1 to 100.4 pixel
         component.setElement1Width(100.4);
         await flushChanges(fixture);
-        expect(component.viewportComponent().isElementInView(component.element1(), 'full')).withContext('isElementInView(element-1) (A)').toBeTrue();
-        expect(component.viewportComponent().isElementInView(component.element2(), 'full')).withContext('isElementInView(element-2) (A)').toBeTrue();
-        expect(isScrollbarVisible(fixture, 'horizontal')).withContext('scrollbar (A)').toBeFalse();
+        expect(component.viewportComponent().isElementInView(component.element1(), 'full'), 'isElementInView(element-1) (A)').toBe(true);
+        expect(component.viewportComponent().isElementInView(component.element2(), 'full'), 'isElementInView(element-2) (A)').toBe(true);
+        expect(isScrollbarVisible(fixture, 'horizontal'), 'scrollbar (A)').toBe(false);
 
         // Set width of element-1 to 100.5 pixel
         component.setElement1Width(100.5);
         await flushChanges(fixture);
-        expect(component.viewportComponent().isElementInView(component.element1(), 'full')).withContext('isElementInView(element-1) (B)').toBeTrue();
-        expect(component.viewportComponent().isElementInView(component.element2(), 'full')).withContext('isElementInView(element-2) (B)').toBeTrue();
-        expect(isScrollbarVisible(fixture, 'horizontal')).withContext('scrollbar (B)').toBeFalse();
+        expect(component.viewportComponent().isElementInView(component.element1(), 'full'), 'isElementInView(element-1) (B)').toBe(true);
+        expect(component.viewportComponent().isElementInView(component.element2(), 'full'), 'isElementInView(element-2) (B)').toBe(true);
+        expect(isScrollbarVisible(fixture, 'horizontal'), 'scrollbar (B)').toBe(false);
 
         // Set width of element-1 to 100.6 pixel
         component.setElement1Width(100.6);
         await flushChanges(fixture);
-        expect(component.viewportComponent().isElementInView(component.element1(), 'full')).withContext('isElementInView(element-1) (C)').toBeTrue();
-        expect(component.viewportComponent().isElementInView(component.element2(), 'full')).withContext('isElementInView(element-2) (C)').toBeTrue();
-        expect(isScrollbarVisible(fixture, 'horizontal')).withContext('scrollbar (C)').toBeFalse();
+        expect(component.viewportComponent().isElementInView(component.element1(), 'full'), 'isElementInView(element-1) (C)').toBe(true);
+        expect(component.viewportComponent().isElementInView(component.element2(), 'full'), 'isElementInView(element-2) (C)').toBe(true);
+        expect(isScrollbarVisible(fixture, 'horizontal'), 'scrollbar (C)').toBe(false);
       });
 
       it('should report all elements to be in the viewport if the viewport does not overflow (2/2)', async () => {
@@ -1154,23 +1154,23 @@ describe('Viewport', () => {
         // Set width of element-2 to 100.4 pixel
         component.setElement2Width(100.4);
         await flushChanges(fixture);
-        expect(component.viewportComponent().isElementInView(component.element1(), 'full')).withContext('isElementInView(element-1) (A)').toBeTrue();
-        expect(component.viewportComponent().isElementInView(component.element2(), 'full')).withContext('isElementInView(element-2) (A)').toBeTrue();
-        expect(isScrollbarVisible(fixture, 'horizontal')).withContext('scrollbar (A)').toBeFalse();
+        expect(component.viewportComponent().isElementInView(component.element1(), 'full'), 'isElementInView(element-1) (A)').toBe(true);
+        expect(component.viewportComponent().isElementInView(component.element2(), 'full'), 'isElementInView(element-2) (A)').toBe(true);
+        expect(isScrollbarVisible(fixture, 'horizontal'), 'scrollbar (A)').toBe(false);
 
         // Set width of element-2 to 100.5 pixel
         component.setElement2Width(100.5);
         await flushChanges(fixture);
-        expect(component.viewportComponent().isElementInView(component.element1(), 'full')).withContext('isElementInView(element-1) (B)').toBeTrue();
-        expect(component.viewportComponent().isElementInView(component.element2(), 'full')).withContext('isElementInView(element-2) (B)').toBeTrue();
-        expect(isScrollbarVisible(fixture, 'horizontal')).withContext('scrollbar (B)').toBeFalse();
+        expect(component.viewportComponent().isElementInView(component.element1(), 'full'), 'isElementInView(element-1) (B)').toBe(true);
+        expect(component.viewportComponent().isElementInView(component.element2(), 'full'), 'isElementInView(element-2) (B)').toBe(true);
+        expect(isScrollbarVisible(fixture, 'horizontal'), 'scrollbar (B)').toBe(false);
 
         // Set width of element-2 to 100.6 pixel
         component.setElement2Width(100.6);
         await flushChanges(fixture);
-        expect(component.viewportComponent().isElementInView(component.element1(), 'full')).withContext('isElementInView(element-1) (C)').toBeTrue();
-        expect(component.viewportComponent().isElementInView(component.element2(), 'full')).withContext('isElementInView(element-2) (C)').toBeTrue();
-        expect(isScrollbarVisible(fixture, 'horizontal')).withContext('scrollbar (C)').toBeFalse();
+        expect(component.viewportComponent().isElementInView(component.element1(), 'full'), 'isElementInView(element-1) (C)').toBe(true);
+        expect(component.viewportComponent().isElementInView(component.element2(), 'full'), 'isElementInView(element-2) (C)').toBe(true);
+        expect(isScrollbarVisible(fixture, 'horizontal'), 'scrollbar (C)').toBe(false);
       });
 
       it('should detect overflow if overlapping 0.5 pixels or more', async () => {
@@ -1189,26 +1189,26 @@ describe('Viewport', () => {
         // Set width of element-2 to 200 pixel
         component.setElement2Width(200.0);
         await flushChanges(fixture);
-        expect(component.viewportComponent().isElementInView(component.element2(), 'full')).withContext('isElementInView(element-2) (A)').toBeTrue();
-        expect(component.viewportComponent().isElementInView(component.element2(), 'partial')).withContext('isElementInView(element-2) (A)').toBeTrue();
-        expect(isScrollbarVisible(fixture, 'horizontal')).withContext('scrollbar (A)').toBeFalse();
-        expect(isScrollbarVisible(fixture, 'vertical')).withContext('scrollbar (A)').toBeFalse();
+        expect(component.viewportComponent().isElementInView(component.element2(), 'full'), 'isElementInView(element-2) (A)').toBe(true);
+        expect(component.viewportComponent().isElementInView(component.element2(), 'partial'), 'isElementInView(element-2) (A)').toBe(true);
+        expect(isScrollbarVisible(fixture, 'horizontal'), 'scrollbar (A)').toBe(false);
+        expect(isScrollbarVisible(fixture, 'vertical'), 'scrollbar (A)').toBe(false);
 
         // Set width of element-2 to 200.4 pixel
         component.setElement2Width(200.4);
         await flushChanges(fixture);
-        expect(component.viewportComponent().isElementInView(component.element2(), 'full')).withContext('isElementInView(element-2) (B)').toBeTrue();
-        expect(component.viewportComponent().isElementInView(component.element2(), 'partial')).withContext('isElementInView(element-2) (B)').toBeTrue();
-        expect(isScrollbarVisible(fixture, 'horizontal')).withContext('scrollbar (A)').toBeFalse();
-        expect(isScrollbarVisible(fixture, 'vertical')).withContext('scrollbar (A)').toBeFalse();
+        expect(component.viewportComponent().isElementInView(component.element2(), 'full'), 'isElementInView(element-2) (B)').toBe(true);
+        expect(component.viewportComponent().isElementInView(component.element2(), 'partial'), 'isElementInView(element-2) (B)').toBe(true);
+        expect(isScrollbarVisible(fixture, 'horizontal'), 'scrollbar (A)').toBe(false);
+        expect(isScrollbarVisible(fixture, 'vertical'), 'scrollbar (A)').toBe(false);
 
         // Set width of element-2 to 200.5 pixel
         component.setElement2Width(200.5);
         await flushChanges(fixture);
-        expect(component.viewportComponent().isElementInView(component.element2(), 'full')).withContext('isElementInView(element-2) (C)').toBeFalse();
-        expect(component.viewportComponent().isElementInView(component.element2(), 'partial')).withContext('isElementInView(element-2) (C)').toBeTrue();
-        expect(isScrollbarVisible(fixture, 'horizontal')).withContext('scrollbar (A)').toBeTrue();
-        expect(isScrollbarVisible(fixture, 'vertical')).withContext('scrollbar (A)').toBeFalse();
+        expect(component.viewportComponent().isElementInView(component.element2(), 'full'), 'isElementInView(element-2) (C)').toBe(false);
+        expect(component.viewportComponent().isElementInView(component.element2(), 'partial'), 'isElementInView(element-2) (C)').toBe(true);
+        expect(isScrollbarVisible(fixture, 'horizontal'), 'scrollbar (A)').toBe(true);
+        expect(isScrollbarVisible(fixture, 'vertical'), 'scrollbar (A)').toBe(false);
       });
     });
 
@@ -1226,23 +1226,23 @@ describe('Viewport', () => {
         // Set height of element-1 to 100.4 pixel
         component.setElement1Height(100.4);
         await flushChanges(fixture);
-        expect(component.viewportComponent().isElementInView(component.element1(), 'full')).withContext('isElementInView(element-1) (A)').toBeTrue();
-        expect(component.viewportComponent().isElementInView(component.element2(), 'full')).withContext('isElementInView(element-2) (A)').toBeTrue();
-        expect(isScrollbarVisible(fixture, 'horizontal')).withContext('scrollbar (A)').toBeFalse();
+        expect(component.viewportComponent().isElementInView(component.element1(), 'full'), 'isElementInView(element-1) (A)').toBe(true);
+        expect(component.viewportComponent().isElementInView(component.element2(), 'full'), 'isElementInView(element-2) (A)').toBe(true);
+        expect(isScrollbarVisible(fixture, 'horizontal'), 'scrollbar (A)').toBe(false);
 
         // Set height of element-1 to 100.5 pixel
         component.setElement1Height(100.5);
         await flushChanges(fixture);
-        expect(component.viewportComponent().isElementInView(component.element1(), 'full')).withContext('isElementInView(element-1) (B)').toBeTrue();
-        expect(component.viewportComponent().isElementInView(component.element2(), 'full')).withContext('isElementInView(element-2) (B)').toBeTrue();
-        expect(isScrollbarVisible(fixture, 'horizontal')).withContext('scrollbar (B)').toBeFalse();
+        expect(component.viewportComponent().isElementInView(component.element1(), 'full'), 'isElementInView(element-1) (B)').toBe(true);
+        expect(component.viewportComponent().isElementInView(component.element2(), 'full'), 'isElementInView(element-2) (B)').toBe(true);
+        expect(isScrollbarVisible(fixture, 'horizontal'), 'scrollbar (B)').toBe(false);
 
         // Set height of element-1 to 100.6 pixel
         component.setElement1Height(100.6);
         await flushChanges(fixture);
-        expect(component.viewportComponent().isElementInView(component.element1(), 'full')).withContext('isElementInView(element-1) (C)').toBeTrue();
-        expect(component.viewportComponent().isElementInView(component.element2(), 'full')).withContext('isElementInView(element-2) (C)').toBeTrue();
-        expect(isScrollbarVisible(fixture, 'horizontal')).withContext('scrollbar (C)').toBeFalse();
+        expect(component.viewportComponent().isElementInView(component.element1(), 'full'), 'isElementInView(element-1) (C)').toBe(true);
+        expect(component.viewportComponent().isElementInView(component.element2(), 'full'), 'isElementInView(element-2) (C)').toBe(true);
+        expect(isScrollbarVisible(fixture, 'horizontal'), 'scrollbar (C)').toBe(false);
       });
 
       it('should report all elements to be in the viewport if the viewport does not overflow (2/2)', async () => {
@@ -1257,23 +1257,23 @@ describe('Viewport', () => {
         // Set height of element-2 to 100.4 pixel
         component.setElement2Height(100.4);
         await flushChanges(fixture);
-        expect(component.viewportComponent().isElementInView(component.element1(), 'full')).withContext('isElementInView(element-1) (A)').toBeTrue();
-        expect(component.viewportComponent().isElementInView(component.element2(), 'full')).withContext('isElementInView(element-2) (A)').toBeTrue();
-        expect(isScrollbarVisible(fixture, 'horizontal')).withContext('scrollbar (A)').toBeFalse();
+        expect(component.viewportComponent().isElementInView(component.element1(), 'full'), 'isElementInView(element-1) (A)').toBe(true);
+        expect(component.viewportComponent().isElementInView(component.element2(), 'full'), 'isElementInView(element-2) (A)').toBe(true);
+        expect(isScrollbarVisible(fixture, 'horizontal'), 'scrollbar (A)').toBe(false);
 
         // Set height of element-2 to 100.5 pixel
         component.setElement2Height(100.5);
         await flushChanges(fixture);
-        expect(component.viewportComponent().isElementInView(component.element1(), 'full')).withContext('isElementInView(element-1) (B)').toBeTrue();
-        expect(component.viewportComponent().isElementInView(component.element2(), 'full')).withContext('isElementInView(element-2) (B)').toBeTrue();
-        expect(isScrollbarVisible(fixture, 'horizontal')).withContext('scrollbar (B)').toBeFalse();
+        expect(component.viewportComponent().isElementInView(component.element1(), 'full'), 'isElementInView(element-1) (B)').toBe(true);
+        expect(component.viewportComponent().isElementInView(component.element2(), 'full'), 'isElementInView(element-2) (B)').toBe(true);
+        expect(isScrollbarVisible(fixture, 'horizontal'), 'scrollbar (B)').toBe(false);
 
         // Set height of element-2 to 100.6 pixel
         component.setElement2Height(100.6);
         await flushChanges(fixture);
-        expect(component.viewportComponent().isElementInView(component.element1(), 'full')).withContext('isElementInView(element-1) (C)').toBeTrue();
-        expect(component.viewportComponent().isElementInView(component.element2(), 'full')).withContext('isElementInView(element-2) (C)').toBeTrue();
-        expect(isScrollbarVisible(fixture, 'horizontal')).withContext('scrollbar (C)').toBeFalse();
+        expect(component.viewportComponent().isElementInView(component.element1(), 'full'), 'isElementInView(element-1) (C)').toBe(true);
+        expect(component.viewportComponent().isElementInView(component.element2(), 'full'), 'isElementInView(element-2) (C)').toBe(true);
+        expect(isScrollbarVisible(fixture, 'horizontal'), 'scrollbar (C)').toBe(false);
       });
 
       it('should detect overflow if overlapping 0.5 pixels or more', async () => {
@@ -1293,26 +1293,26 @@ describe('Viewport', () => {
         // Set height of element-2 to 200 pixel
         component.setElement2Height(200.0);
         await flushChanges(fixture);
-        expect(component.viewportComponent().isElementInView(component.element2(), 'full')).withContext('isElementInView(element-2) (A)').toBeTrue();
-        expect(component.viewportComponent().isElementInView(component.element2(), 'partial')).withContext('isElementInView(element-2) (A)').toBeTrue();
-        expect(isScrollbarVisible(fixture, 'horizontal')).withContext('scrollbar (A)').toBeFalse();
-        expect(isScrollbarVisible(fixture, 'vertical')).withContext('scrollbar (A)').toBeFalse();
+        expect(component.viewportComponent().isElementInView(component.element2(), 'full'), 'isElementInView(element-2) (A)').toBe(true);
+        expect(component.viewportComponent().isElementInView(component.element2(), 'partial'), 'isElementInView(element-2) (A)').toBe(true);
+        expect(isScrollbarVisible(fixture, 'horizontal'), 'scrollbar (A)').toBe(false);
+        expect(isScrollbarVisible(fixture, 'vertical'), 'scrollbar (A)').toBe(false);
 
         // Set height of element-2 to 200.4 pixel
         component.setElement2Height(200.4);
         await flushChanges(fixture);
-        expect(component.viewportComponent().isElementInView(component.element2(), 'full')).withContext('isElementInView(element-2) (B)').toBeTrue();
-        expect(component.viewportComponent().isElementInView(component.element2(), 'partial')).withContext('isElementInView(element-2) (B)').toBeTrue();
-        expect(isScrollbarVisible(fixture, 'horizontal')).withContext('scrollbar (A)').toBeFalse();
-        expect(isScrollbarVisible(fixture, 'vertical')).withContext('scrollbar (A)').toBeFalse();
+        expect(component.viewportComponent().isElementInView(component.element2(), 'full'), 'isElementInView(element-2) (B)').toBe(true);
+        expect(component.viewportComponent().isElementInView(component.element2(), 'partial'), 'isElementInView(element-2) (B)').toBe(true);
+        expect(isScrollbarVisible(fixture, 'horizontal'), 'scrollbar (A)').toBe(false);
+        expect(isScrollbarVisible(fixture, 'vertical'), 'scrollbar (A)').toBe(false);
 
         // Set height of element-2 to 200.5 pixel
         component.setElement2Height(200.5);
         await flushChanges(fixture);
-        expect(component.viewportComponent().isElementInView(component.element2(), 'full')).withContext('isElementInView(element-2) (C)').toBeFalse();
-        expect(component.viewportComponent().isElementInView(component.element2(), 'partial')).withContext('isElementInView(element-2) (C)').toBeTrue();
-        expect(isScrollbarVisible(fixture, 'horizontal')).withContext('scrollbar (A)').toBeFalse();
-        expect(isScrollbarVisible(fixture, 'vertical')).withContext('scrollbar (A)').toBeTrue();
+        expect(component.viewportComponent().isElementInView(component.element2(), 'full'), 'isElementInView(element-2) (C)').toBe(false);
+        expect(component.viewportComponent().isElementInView(component.element2(), 'partial'), 'isElementInView(element-2) (C)').toBe(true);
+        expect(isScrollbarVisible(fixture, 'horizontal'), 'scrollbar (A)').toBe(false);
+        expect(isScrollbarVisible(fixture, 'vertical'), 'scrollbar (A)').toBe(true);
       });
     });
   });
@@ -1333,14 +1333,14 @@ describe('Viewport', () => {
         'height': '100px',
         'left': '250px',
       });
-      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'full')).toBeFalse();
-      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'partial')).toBeFalse();
+      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'full')).toBe(false);
+      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'partial')).toBe(false);
 
       // when scrolling element into view
       component.viewportComponent().scrollIntoView(component.insideViewportElement(), 0);
       // then expect element to be in view
-      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'full')).toBeTrue();
-      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'partial')).toBeTrue();
+      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'full')).toBe(true);
+      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'partial')).toBe(true);
     });
 
     it('should scroll element into view vertically', () => {
@@ -1357,14 +1357,14 @@ describe('Viewport', () => {
         'height': '100px',
         'top': '250px',
       });
-      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'full')).toBeFalse();
-      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'partial')).toBeFalse();
+      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'full')).toBe(false);
+      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'partial')).toBe(false);
 
       // when scrolling element into view
       component.viewportComponent().scrollIntoView(component.insideViewportElement(), 0);
       // then expect element to be in view
-      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'full')).toBeTrue();
-      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'partial')).toBeTrue();
+      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'full')).toBe(true);
+      expect(component.viewportComponent().isElementInView(component.insideViewportElement(), 'partial')).toBe(true);
     });
 
     it('ignore element not contained in the viewport', () => {
@@ -1372,7 +1372,7 @@ describe('Viewport', () => {
       fixture.autoDetectChanges();
       const component = fixture.componentInstance;
 
-      expect(() => component.viewportComponent().scrollIntoView(component.beforeViewportElement())).not.toThrowError();
+      expect(() => component.viewportComponent().scrollIntoView(component.beforeViewportElement())).not.toThrow();
     });
 
     it('ignore element if its effective `display` style resolves to `none`', () => {
@@ -1381,7 +1381,7 @@ describe('Viewport', () => {
       const component = fixture.componentInstance;
 
       component.setStyle(component.insideViewportElement(), {'display': 'none'});
-      expect(() => component.viewportComponent().scrollIntoView(component.insideViewportElement())).not.toThrowError();
+      expect(() => component.viewportComponent().scrollIntoView(component.insideViewportElement())).not.toThrow();
     });
   });
 

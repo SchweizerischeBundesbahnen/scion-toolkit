@@ -61,7 +61,7 @@ describe('Dimension Signal', () => {
 
     // Expect changed size.
     await waitForSignalChange(size);
-    expect(size()).toEqual(jasmine.objectContaining({
+    expect(size()).toEqual(expect.objectContaining({
       clientWidth: 200,
       clientHeight: 100,
       element: fixture.componentInstance.testee().nativeElement,
@@ -98,7 +98,7 @@ describe('Dimension Signal', () => {
     const size = TestBed.runInInjectionContext(() => dimension(fixture.componentInstance.testee));
 
     // Expect size.
-    expect(size()).toEqual(jasmine.objectContaining({
+    expect(size()).toEqual(expect.objectContaining({
       clientWidth: 300,
       clientHeight: 150,
       element: fixture.componentInstance.testee().nativeElement,
@@ -107,7 +107,7 @@ describe('Dimension Signal', () => {
     // Change size.
     setSize(fixture.componentInstance.testee(), {width: 350, height: 250});
     await waitForSignalChange(size);
-    expect(size()).toEqual(jasmine.objectContaining({
+    expect(size()).toEqual(expect.objectContaining({
       clientWidth: 350,
       clientHeight: 250,
     }));
@@ -147,7 +147,7 @@ describe('Dimension Signal', () => {
     expect(size().element).toBe(fixture.componentInstance.testee().nativeElement);
 
     // Expect size.
-    expect(size()).toEqual(jasmine.objectContaining({
+    expect(size()).toEqual(expect.objectContaining({
       clientWidth: 300,
       clientHeight: 150,
       element: fixture.componentInstance.testee().nativeElement,
@@ -156,7 +156,7 @@ describe('Dimension Signal', () => {
     // Change size.
     setSize(fixture.componentInstance.testee(), {width: 350, height: 250});
     await waitForSignalChange(size);
-    expect(size()).toEqual(jasmine.objectContaining({
+    expect(size()).toEqual(expect.objectContaining({
       clientWidth: 350,
       clientHeight: 250,
     }));
@@ -221,7 +221,7 @@ describe('Dimension Signal', () => {
     await waitForSignalChange(fixture.componentInstance.size);
 
     // Expect size.
-    expect(size()).toEqual(jasmine.objectContaining({
+    expect(size()).toEqual(expect.objectContaining({
       clientWidth: 300,
       clientHeight: 150,
       element: fixture.componentInstance.testee1()!.nativeElement,
@@ -230,7 +230,7 @@ describe('Dimension Signal', () => {
     // Resize testee 1.
     setSize(fixture.componentInstance.testee1()!, {width: 350, height: 250});
     await waitForSignalChange(fixture.componentInstance.size);
-    expect(size()).toEqual(jasmine.objectContaining({
+    expect(size()).toEqual(expect.objectContaining({
       clientWidth: 350,
       clientHeight: 250,
       element: fixture.componentInstance.testee1()!.nativeElement,
@@ -241,7 +241,7 @@ describe('Dimension Signal', () => {
     await waitForSignalChange(fixture.componentInstance.size);
 
     // Expect size.
-    expect(size()).toEqual(jasmine.objectContaining({
+    expect(size()).toEqual(expect.objectContaining({
       clientWidth: 200,
       clientHeight: 50,
       element: fixture.componentInstance.testee2()!.nativeElement,
@@ -250,7 +250,7 @@ describe('Dimension Signal', () => {
     // Resize testee 2.
     setSize(fixture.componentInstance.testee2()!, {width: 275, height: 75});
     await waitForSignalChange(size);
-    expect(size()).toEqual(jasmine.objectContaining({
+    expect(size()).toEqual(expect.objectContaining({
       clientWidth: 275,
       clientHeight: 75,
       element: fixture.componentInstance.testee2()!.nativeElement,
@@ -266,19 +266,19 @@ describe('Dimension Signal', () => {
     // Assert captured emissions.
     expect(emissions).toEqual([
       undefined,
-      jasmine.objectContaining({
+      expect.objectContaining({
         clientWidth: 300,
         clientHeight: 150,
       }),
-      jasmine.objectContaining({
+      expect.objectContaining({
         clientWidth: 350,
         clientHeight: 250,
       }),
-      jasmine.objectContaining({
+      expect.objectContaining({
         clientWidth: 200,
         clientHeight: 50,
       }),
-      jasmine.objectContaining({
+      expect.objectContaining({
         clientWidth: 275,
         clientHeight: 75,
       }),
@@ -309,7 +309,7 @@ describe('Dimension Signal', () => {
       }
     }
 
-    expect(() => TestBed.createComponent(TestComponent)).toThrowError(/NG0951: Child query result is required but no value is available/);
+    expect(() => TestBed.createComponent(TestComponent)).toThrow(/NG0951: Child query result is required but no value is available/);
   });
 
   it('should disconnect when the passed injection context is destroyed', async () => {
@@ -343,7 +343,7 @@ describe('Dimension Signal', () => {
     const size = dimension(fixture.componentInstance.testee(), {injector});
 
     // Expect initial size.
-    expect(size()).toEqual(jasmine.objectContaining({
+    expect(size()).toEqual(expect.objectContaining({
       clientWidth: 300,
       clientHeight: 150,
     }));
@@ -351,7 +351,7 @@ describe('Dimension Signal', () => {
     // Change size.
     setSize(fixture.componentInstance.testee(), {width: 301, height: 151});
     await waitForSignalChange(size);
-    expect(size()).toEqual(jasmine.objectContaining({
+    expect(size()).toEqual(expect.objectContaining({
       clientWidth: 301,
       clientHeight: 151,
     }));
@@ -363,7 +363,7 @@ describe('Dimension Signal', () => {
     setSize(fixture.componentInstance.testee(), {width: 302, height: 152});
 
     // Expect signal to be disconnected.
-    await expectAsync(waitForSignalChange(size, {timeout: 500})).toBeRejected();
+    await expect(waitForSignalChange(size, {timeout: 500})).rejects.toThrow();
   });
 
   it('should disconnect when the current injection context is destroyed', async () => {
@@ -397,7 +397,7 @@ describe('Dimension Signal', () => {
     const size = runInInjectionContext(injector, () => dimension(fixture.componentInstance.testee()));
 
     // Expect initial size.
-    expect(size()).toEqual(jasmine.objectContaining({
+    expect(size()).toEqual(expect.objectContaining({
       clientWidth: 300,
       clientHeight: 150,
     }));
@@ -405,7 +405,7 @@ describe('Dimension Signal', () => {
     // Change size.
     setSize(fixture.componentInstance.testee(), {width: 301, height: 151});
     await waitForSignalChange(size);
-    expect(size()).toEqual(jasmine.objectContaining({
+    expect(size()).toEqual(expect.objectContaining({
       clientWidth: 301,
       clientHeight: 151,
     }));
@@ -417,7 +417,7 @@ describe('Dimension Signal', () => {
     setSize(fixture.componentInstance.testee(), {width: 302, height: 152});
 
     // Expect signal to be disconnected.
-    await expectAsync(waitForSignalChange(size, {timeout: 500})).toBeRejected();
+    await expect(waitForSignalChange(size, {timeout: 500})).rejects.toThrow();
   });
 
   it('should disconnect from previous element', async () => {
@@ -464,7 +464,7 @@ describe('Dimension Signal', () => {
     element.set(fixture.componentInstance.testee1());
 
     // Expect size.
-    expect(size()).toEqual(jasmine.objectContaining({
+    expect(size()).toEqual(expect.objectContaining({
       clientWidth: 300,
       clientHeight: 150,
       element: fixture.componentInstance.testee1().nativeElement,
@@ -473,7 +473,7 @@ describe('Dimension Signal', () => {
     // Resize testee 1.
     setSize(fixture.componentInstance.testee1(), {width: 301, height: 151});
     await waitForSignalChange(size);
-    expect(size()).toEqual(jasmine.objectContaining({
+    expect(size()).toEqual(expect.objectContaining({
       clientWidth: 301,
       clientHeight: 151,
       element: fixture.componentInstance.testee1().nativeElement,
@@ -483,7 +483,7 @@ describe('Dimension Signal', () => {
     element.set(fixture.componentInstance.testee2());
 
     // Expect size.
-    expect(size()).toEqual(jasmine.objectContaining({
+    expect(size()).toEqual(expect.objectContaining({
       clientWidth: 200,
       clientHeight: 50,
       element: fixture.componentInstance.testee2().nativeElement,
@@ -492,7 +492,7 @@ describe('Dimension Signal', () => {
     // Resize testee 2.
     setSize(fixture.componentInstance.testee2(), {width: 201, height: 51});
     await waitForSignalChange(size);
-    expect(size()).toEqual(jasmine.objectContaining({
+    expect(size()).toEqual(expect.objectContaining({
       clientWidth: 201,
       clientHeight: 51,
       element: fixture.componentInstance.testee2().nativeElement,
@@ -501,16 +501,16 @@ describe('Dimension Signal', () => {
     // Resize testee 1.
     setSize(fixture.componentInstance.testee1(), {width: 999, height: 999});
     // Expect testee 1 to be disconnected.
-    await expectAsync(waitForSignalChange(size, {timeout: 500})).toBeRejected();
+    await expect(waitForSignalChange(size, {timeout: 500})).rejects.toThrow();
   });
 
   it('should error if called from within a reactive context', () => {
     const size = computed(() => dimension(document.body));
-    expect(() => size()).toThrowError(/dimension\(\) cannot be called from within a reactive context/);
+    expect(() => size()).toThrow(/dimension\(\) cannot be called from within a reactive context/);
   });
 
   it('should error if not passing an `Injector` and not calling it from an injection context', () => {
-    expect(() => dimension(document.body)()).toThrowError(/dimension\(\) can only be used within an injection context/);
+    expect(() => dimension(document.body)()).toThrow(/dimension\(\) can only be used within an injection context/);
   });
 });
 

@@ -8,40 +8,39 @@
  * SPDX-License-Identifier: EPL-2.0
  */
 
-import CustomMatcherResult = jasmine.CustomMatcherResult;
-import CustomAsyncMatcher = jasmine.CustomAsyncMatcher;
+import type {MatcherResult} from 'vitest';
 import {MenuGroupPO, MenuItemPO, MenuPO} from '../../../menu/menu.po';
 import {assertToolbarItems} from './to-equal-toolbar.matcher';
 import {retryOnError} from '@scion/toolkit/testing';
 import {Arrays} from '@scion/toolkit/util';
 import {ExpectedSciMenu, ExpectedSciMenuGroup, ExpectedSciMenuItem, ExpectedSciMenuItemLike} from './custom-matcher.model';
 
+declare module 'vitest' {
+  interface Assertion {
+    toEqualMenu(expected: ExpectedSciMenuItemLike[]): Promise<void>;
+  }
+}
+
 /**
- * Provides the implementation of {@link CustomAsyncMatcherFactories#toEqualMenu}.
+ * Provides the implementation of {@link Assertion.toEqualMenu}.
  */
-export const toEqualMenuCustomMatcher: jasmine.CustomAsyncMatcherFactories = {
-  toEqualMenu: (): CustomAsyncMatcher => {
-    return {
-      async compare(actual: MenuPO, expected: ExpectedSciMenuItemLike[], failOutput: string | undefined): Promise<CustomMatcherResult> {
-        try {
-          await retryOnError(() => assertMenuItems(expected, actual.items()));
-          return pass();
-        }
-        catch (error) {
-          return fail(error instanceof Error ? error.message : `${error}`);
-        }
+export async function toEqualMenu(actual: MenuPO, expected: ExpectedSciMenuItemLike[]): Promise<Awaited<MatcherResult>> {
+  try {
+    await retryOnError(() => assertMenuItems(expected, actual.items()));
+    return pass();
+  }
+  catch (error) {
+    return fail(error instanceof Error ? error.message : `${error}`);
+  }
 
-        function pass(): CustomMatcherResult {
-          return {pass: true};
-        }
+  function pass(): Awaited<MatcherResult> {
+    return {pass: true, message: () => 'Expected menu not to match.'};
+  }
 
-        function fail(message: string): CustomMatcherResult {
-          return {pass: false, message: message.concat(failOutput ? ` (${failOutput})` : '')};
-        }
-      },
-    };
-  },
-};
+  function fail(message: string): Awaited<MatcherResult> {
+    return {pass: false, message: () => message};
+  }
+}
 
 function assertMenuItems(expected: ExpectedSciMenuItemLike[], items: Array<MenuItemPO | MenuGroupPO>): void {
   if (items.length !== expected.length) {

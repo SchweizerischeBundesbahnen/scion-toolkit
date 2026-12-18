@@ -49,7 +49,7 @@ describe('Bounding Client Rect Signal', () => {
     const {x, y} = boundingBox();
 
     // Expect initial bounding box.
-    expect(boundingBox()).toEqual(jasmine.objectContaining({
+    expect(boundingBox()).toEqual(expect.objectContaining({
       width: 300,
       height: 150,
       x,
@@ -63,7 +63,7 @@ describe('Bounding Client Rect Signal', () => {
 
     // Expect changed size.
     await waitForSignalChange(boundingBox);
-    expect(boundingBox()).toEqual(jasmine.objectContaining({
+    expect(boundingBox()).toEqual(expect.objectContaining({
       width: 200,
       height: 100,
       x: x + 10,
@@ -103,7 +103,7 @@ describe('Bounding Client Rect Signal', () => {
     const {x, y} = boundingBox();
 
     // Expect initial bounding box.
-    expect(boundingBox()).toEqual(jasmine.objectContaining({
+    expect(boundingBox()).toEqual(expect.objectContaining({
       width: 300,
       height: 150,
       x,
@@ -116,7 +116,7 @@ describe('Bounding Client Rect Signal', () => {
     setTransform(fixture.componentInstance.testee(), {x: 10, y: 10});
 
     await waitForSignalChange(boundingBox);
-    expect(boundingBox()).toEqual(jasmine.objectContaining({
+    expect(boundingBox()).toEqual(expect.objectContaining({
       width: 200,
       height: 100,
       x: x + 10,
@@ -160,7 +160,7 @@ describe('Bounding Client Rect Signal', () => {
     expect(boundingBox().height).toEqual(150);
 
     // Expect size.
-    expect(boundingBox()).toEqual(jasmine.objectContaining({
+    expect(boundingBox()).toEqual(expect.objectContaining({
       width: 300,
       height: 150,
       x,
@@ -173,7 +173,7 @@ describe('Bounding Client Rect Signal', () => {
     setTransform(fixture.componentInstance.testee(), {x: 10, y: 10});
 
     await waitForSignalChange(boundingBox);
-    expect(boundingBox()).toEqual(jasmine.objectContaining({
+    expect(boundingBox()).toEqual(expect.objectContaining({
       width: 200,
       height: 100,
       x: x + 10,
@@ -242,7 +242,7 @@ describe('Bounding Client Rect Signal', () => {
     await waitForSignalChange(fixture.componentInstance.boundingBox);
 
     // Expect bounding box.
-    expect(boundingBox()).toEqual(jasmine.objectContaining({
+    expect(boundingBox()).toEqual(expect.objectContaining({
       width: 300,
       height: 150,
     }));
@@ -250,7 +250,7 @@ describe('Bounding Client Rect Signal', () => {
     // Resize testee 1.
     setSize(fixture.componentInstance.testee1()!, {width: 350, height: 250});
     await waitForSignalChange(fixture.componentInstance.boundingBox);
-    expect(boundingBox()).toEqual(jasmine.objectContaining({
+    expect(boundingBox()).toEqual(expect.objectContaining({
       width: 350,
       height: 250,
     }));
@@ -260,7 +260,7 @@ describe('Bounding Client Rect Signal', () => {
     await waitForSignalChange(fixture.componentInstance.boundingBox);
 
     // Expect bounding box.
-    expect(boundingBox()).toEqual(jasmine.objectContaining({
+    expect(boundingBox()).toEqual(expect.objectContaining({
       width: 200,
       height: 50,
     }));
@@ -268,7 +268,7 @@ describe('Bounding Client Rect Signal', () => {
     // Resize testee 2.
     setSize(fixture.componentInstance.testee2()!, {width: 275, height: 75});
     await waitForSignalChange(boundingBox);
-    expect(boundingBox()).toEqual(jasmine.objectContaining({
+    expect(boundingBox()).toEqual(expect.objectContaining({
       width: 275,
       height: 75,
     }));
@@ -283,19 +283,19 @@ describe('Bounding Client Rect Signal', () => {
     // Assert captured emissions.
     expect(emissions).toEqual([
       undefined,
-      jasmine.objectContaining({
+      expect.objectContaining({
         width: 300,
         height: 150,
       }),
-      jasmine.objectContaining({
+      expect.objectContaining({
         width: 350,
         height: 250,
       }),
-      jasmine.objectContaining({
+      expect.objectContaining({
         width: 200,
         height: 50,
       }),
-      jasmine.objectContaining({
+      expect.objectContaining({
         width: 275,
         height: 75,
       }),
@@ -326,7 +326,7 @@ describe('Bounding Client Rect Signal', () => {
       }
     }
 
-    expect(() => TestBed.createComponent(TestComponent)).toThrowError(/NG0951: Child query result is required but no value is available/);
+    expect(() => TestBed.createComponent(TestComponent)).toThrow(/NG0951: Child query result is required but no value is available/);
   });
 
   it('should disconnect when the passed injection context is destroyed', async () => {
@@ -361,7 +361,7 @@ describe('Bounding Client Rect Signal', () => {
     const boundingBox = boundingClientRect(fixture.componentInstance.testee(), {injector});
 
     // Expect initial bounding box.
-    expect(boundingBox()).toEqual(jasmine.objectContaining({
+    expect(boundingBox()).toEqual(expect.objectContaining({
       width: 300,
       height: 150,
     }));
@@ -369,7 +369,7 @@ describe('Bounding Client Rect Signal', () => {
     // Change size.
     setSize(fixture.componentInstance.testee(), {width: 301, height: 151});
     await waitForSignalChange(boundingBox);
-    expect(boundingBox()).toEqual(jasmine.objectContaining({
+    expect(boundingBox()).toEqual(expect.objectContaining({
       width: 301,
       height: 151,
     }));
@@ -381,7 +381,7 @@ describe('Bounding Client Rect Signal', () => {
     setSize(fixture.componentInstance.testee(), {width: 302, height: 152});
 
     // Expect signal to be disconnected.
-    await expectAsync(waitForSignalChange(boundingBox, {timeout: 500})).toBeRejected();
+    await expect(waitForSignalChange(boundingBox, {timeout: 500})).rejects.toThrow();
   });
 
   it('should disconnect when the current injection context is destroyed', async () => {
@@ -416,7 +416,7 @@ describe('Bounding Client Rect Signal', () => {
     const boundingBox = runInInjectionContext(injector, () => boundingClientRect(fixture.componentInstance.testee()));
 
     // Expect initial bounding box.
-    expect(boundingBox()).toEqual(jasmine.objectContaining({
+    expect(boundingBox()).toEqual(expect.objectContaining({
       width: 300,
       height: 150,
     }));
@@ -424,7 +424,7 @@ describe('Bounding Client Rect Signal', () => {
     // Change size.
     setSize(fixture.componentInstance.testee(), {width: 301, height: 151});
     await waitForSignalChange(boundingBox);
-    expect(boundingBox()).toEqual(jasmine.objectContaining({
+    expect(boundingBox()).toEqual(expect.objectContaining({
       width: 301,
       height: 151,
     }));
@@ -436,7 +436,7 @@ describe('Bounding Client Rect Signal', () => {
     setSize(fixture.componentInstance.testee(), {width: 302, height: 152});
 
     // Expect signal to be disconnected.
-    await expectAsync(waitForSignalChange(boundingBox, {timeout: 500})).toBeRejected();
+    await expect(waitForSignalChange(boundingBox, {timeout: 500})).rejects.toThrow();
   });
 
   it('should disconnect from previous element', async () => {
@@ -491,7 +491,7 @@ describe('Bounding Client Rect Signal', () => {
     element.set(fixture.componentInstance.testee1());
 
     // Expect bounding box.
-    expect(boundingBox()).toEqual(jasmine.objectContaining({
+    expect(boundingBox()).toEqual(expect.objectContaining({
       width: 300,
       height: 150,
     }));
@@ -499,7 +499,7 @@ describe('Bounding Client Rect Signal', () => {
     // Resize testee 1.
     setSize(fixture.componentInstance.testee1(), {width: 301, height: 151});
     await waitForSignalChange(boundingBox);
-    expect(boundingBox()).toEqual(jasmine.objectContaining({
+    expect(boundingBox()).toEqual(expect.objectContaining({
       width: 301,
       height: 151,
     }));
@@ -508,7 +508,7 @@ describe('Bounding Client Rect Signal', () => {
     element.set(fixture.componentInstance.testee2());
 
     // Expect bounding box.
-    expect(boundingBox()).toEqual(jasmine.objectContaining({
+    expect(boundingBox()).toEqual(expect.objectContaining({
       width: 200,
       height: 50,
     }));
@@ -516,7 +516,7 @@ describe('Bounding Client Rect Signal', () => {
     // Resize testee 2.
     setSize(fixture.componentInstance.testee2(), {width: 201, height: 51});
     await waitForSignalChange(boundingBox);
-    expect(boundingBox()).toEqual(jasmine.objectContaining({
+    expect(boundingBox()).toEqual(expect.objectContaining({
       width: 201,
       height: 51,
     }));
@@ -524,16 +524,16 @@ describe('Bounding Client Rect Signal', () => {
     // Resize testee 1.
     setSize(fixture.componentInstance.testee1(), {width: 999, height: 999});
     // Expect testee 1 to be disconnected.
-    await expectAsync(waitForSignalChange(boundingBox, {timeout: 500})).toBeRejected();
+    await expect(waitForSignalChange(boundingBox, {timeout: 500})).rejects.toThrow();
   });
 
   it('should error if called from within a reactive context', () => {
     const boundingBox = computed(() => boundingClientRect(document.body));
-    expect(() => boundingBox()).toThrowError(/boundingClientRect\(\) cannot be called from within a reactive context/);
+    expect(() => boundingBox()).toThrow(/boundingClientRect\(\) cannot be called from within a reactive context/);
   });
 
   it('should error if not passing an `Injector` and not calling it from an injection context', () => {
-    expect(() => boundingClientRect(document.body)()).toThrowError(/boundingClientRect\(\) can only be used within an injection context/);
+    expect(() => boundingClientRect(document.body)()).toThrow(/boundingClientRect\(\) can only be used within an injection context/);
   });
 });
 
