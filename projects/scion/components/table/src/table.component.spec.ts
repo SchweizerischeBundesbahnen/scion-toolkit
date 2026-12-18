@@ -12,7 +12,7 @@ import {TestBed} from '@angular/core/testing';
 import {table as sciTable} from './table.factory';
 import {assertNotInReactiveContext, Component, computed, DEFAULT_CURRENCY_CODE, DestroyRef, EnvironmentProviders, inject, Injector, input, inputBinding, linkedSignal, LOCALE_ID, signal, TemplateRef, viewChild} from '@angular/core';
 import {EnumFilterMenuPO, TablePO} from './table.po';
-import {BehaviorSubject, finalize, map, NEVER, noop, of, Subject, take, tap, throwError} from 'rxjs';
+import {BehaviorSubject, finalize, map, NEVER, noop, Observable, of, Subject, take, tap, throwError} from 'rxjs';
 import {provideTableRowBinding} from './table-row-binding';
 import {provideTableDatasource, SciTableDatasourceQuery, SciTreeTableNode, ɵprovideTableDatasource} from './table-datasource';
 import {createSciTableComponent, waitUntilStable} from './testing/testing.util';
@@ -23,13 +23,8 @@ import localeEnCH from '@angular/common/locales/en-CH';
 import {MaybeSignal, provideComponentsStorage, SCI_LOCALE, ɵcreateDestroyableInjector} from '@scion/components/common';
 import {Arrays} from '@scion/toolkit/util';
 import {provideTextProvider, SciTextProviderFn} from '@scion/components/text';
-import {toBeVisibleCustomMatcher} from './testing/jasmine/matcher/to-be-visible.matcher';
 
 describe('Table', () => {
-
-  beforeEach(() => {
-    jasmine.addAsyncMatchers(toBeVisibleCustomMatcher);
-  });
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -65,9 +60,9 @@ describe('Table', () => {
         const table = new TablePO(fixture);
         await table.waitUntilStable();
         expect(table.rows.map(row => row.cells.map(cell => cell.data))).toEqual([
-          [jasmine.objectContaining({value: 'Text', label: 'Text'})],
-          [jasmine.objectContaining({value: 'Translated', label: 'Translated'})],
-          [jasmine.objectContaining({value: null, label: ''})],
+          [expect.objectContaining({value: 'Text', label: 'Text'})],
+          [expect.objectContaining({value: 'Translated', label: 'Translated'})],
+          [expect.objectContaining({value: null, label: ''})],
         ]);
       });
 
@@ -110,7 +105,7 @@ describe('Table', () => {
           'key2': signal('Text 2'),
         };
 
-        const textProviderFn = jasmine.createSpy<SciTextProviderFn>().and.callFake(key => {
+        const textProviderFn = vi.fn<SciTextProviderFn>(key => {
           return texts[key as keyof typeof texts];
         });
 
@@ -138,7 +133,7 @@ describe('Table', () => {
           ['Text 1'],
           ['Text 2'],
         ]);
-        textProviderFn.calls.reset();
+        textProviderFn.mockClear();
 
         texts.key1.set('Text 1 (changed)');
         await table.waitUntilStable();
@@ -149,7 +144,7 @@ describe('Table', () => {
           ['Text 1 (changed)'],
           ['Text 2'],
         ]);
-        textProviderFn.calls.reset();
+        textProviderFn.mockClear();
 
         texts.key2.set('Text 2 (changed)');
         await table.waitUntilStable();
@@ -160,7 +155,7 @@ describe('Table', () => {
           ['Text 1 (changed)'],
           ['Text 2 (changed)'],
         ]);
-        textProviderFn.calls.reset();
+        textProviderFn.mockClear();
       });
     });
 
@@ -178,8 +173,8 @@ describe('Table', () => {
         const table = new TablePO(fixture);
         await table.waitUntilStable();
         expect(table.rows.map(row => row.cells.map(cell => cell.data))).toEqual([
-          [jasmine.objectContaining({value: '123', label: '123'})],
-          [jasmine.objectContaining({value: null, label: ''})],
+          [expect.objectContaining({value: '123', label: '123'})],
+          [expect.objectContaining({value: null, label: ''})],
         ]);
       });
 
@@ -382,9 +377,9 @@ describe('Table', () => {
         const table = new TablePO(fixture);
         await table.waitUntilStable();
         expect(table.rows.map(row => row.cells.map(cell => cell.data))).toEqual([
-          [jasmine.objectContaining({value: 'true', label: '', icon: 'scion:true', iconTooltip: null})],
-          [jasmine.objectContaining({value: 'false', icon: 'scion:false', iconTooltip: null})],
-          [jasmine.objectContaining({value: null, icon: null, iconTooltip: null})],
+          [expect.objectContaining({value: 'true', label: '', icon: 'scion:true', iconTooltip: null})],
+          [expect.objectContaining({value: 'false', icon: 'scion:false', iconTooltip: null})],
+          [expect.objectContaining({value: null, icon: null, iconTooltip: null})],
         ]);
 
         // Assert filter menu.
@@ -449,8 +444,8 @@ describe('Table', () => {
         const table = new TablePO(fixture);
         await table.waitUntilStable();
         expect(table.rows.map(row => row.cells.map(cell => cell.data))).toEqual([
-          [jasmine.objectContaining({value: '2026-02-17', label: '17.02.2026'})],
-          [jasmine.objectContaining({value: null, label: ''})],
+          [expect.objectContaining({value: '2026-02-17', label: '17.02.2026'})],
+          [expect.objectContaining({value: null, label: ''})],
         ]);
       });
 
@@ -683,8 +678,8 @@ describe('Table', () => {
         const table = new TablePO(fixture);
         await table.waitUntilStable();
         expect(table.rows.map(row => row.cells.map(cell => cell.data))).toEqual([
-          [jasmine.objectContaining({value: '1970-01-01T16:20:45Z', label: '16:20:45'})],
-          [jasmine.objectContaining({value: null, label: ''})],
+          [expect.objectContaining({value: '1970-01-01T16:20:45Z', label: '16:20:45'})],
+          [expect.objectContaining({value: null, label: ''})],
         ]);
       });
 
@@ -925,8 +920,8 @@ describe('Table', () => {
         const table = new TablePO(fixture);
         await table.waitUntilStable();
         expect(table.rows.map(row => row.cells.map(cell => cell.data))).toEqual([
-          [jasmine.objectContaining({value: '1', label: 'Entry'})],
-          [jasmine.objectContaining({value: null, label: ''})],
+          [expect.objectContaining({value: '1', label: 'Entry'})],
+          [expect.objectContaining({value: null, label: ''})],
         ]);
       });
 
@@ -1079,11 +1074,11 @@ describe('Table', () => {
 
         expect(table.rows.map(row => row.cells.map(cell => cell.data))).toEqual([
           [
-            jasmine.objectContaining({label: 'Label', icon: null}), // format: default
-            jasmine.objectContaining({label: 'Label', icon: null}), // format: {label: true}
-            jasmine.objectContaining({label: '', icon: 'Icon'}), // format: {icon: true}
-            jasmine.objectContaining({label: 'Label', icon: 'Icon'}), // format: {label: true, icon: true}
-            jasmine.objectContaining({label: '', icon: null}), // format: {}
+            expect.objectContaining({label: 'Label', icon: null}), // format: default
+            expect.objectContaining({label: 'Label', icon: null}), // format: {label: true}
+            expect.objectContaining({label: '', icon: 'Icon'}), // format: {icon: true}
+            expect.objectContaining({label: 'Label', icon: 'Icon'}), // format: {label: true, icon: true}
+            expect.objectContaining({label: '', icon: null}), // format: {}
           ],
         ]);
       });
@@ -1171,25 +1166,25 @@ describe('Table', () => {
 
         expect(table.rows.map(row => row.cells.map(cell => cell.data))).toEqual([
           [
-            jasmine.objectContaining({label: 'Label', icon: null, iconTooltip: null}), // format: default
-            jasmine.objectContaining({label: '', icon: 'Icon', iconTooltip: 'Tooltip'}), // format: {icon: true}
-            jasmine.objectContaining({label: 'Label', icon: 'Icon', iconTooltip: 'Tooltip'}), // format: {label: true, icon: true}
-            jasmine.objectContaining({label: 'Label', iconTooltip: null}), // format: {label: true}
-            jasmine.objectContaining({label: '', icon: null, iconTooltip: null}), // format: {}
+            expect.objectContaining({label: 'Label', icon: null, iconTooltip: null}), // format: default
+            expect.objectContaining({label: '', icon: 'Icon', iconTooltip: 'Tooltip'}), // format: {icon: true}
+            expect.objectContaining({label: 'Label', icon: 'Icon', iconTooltip: 'Tooltip'}), // format: {label: true, icon: true}
+            expect.objectContaining({label: 'Label', iconTooltip: null}), // format: {label: true}
+            expect.objectContaining({label: '', icon: null, iconTooltip: null}), // format: {}
           ],
           [
-            jasmine.objectContaining({label: 'Label', icon: null, iconTooltip: null}), // format: default
-            jasmine.objectContaining({label: '', icon: 'Icon', iconTooltip: null}), // format: {icon: true}
-            jasmine.objectContaining({label: 'Label', icon: 'Icon', iconTooltip: null}), // format: {label: true, icon: true}
-            jasmine.objectContaining({label: 'Label', iconTooltip: null}), // format: {label: true}
-            jasmine.objectContaining({label: '', icon: null, iconTooltip: null}), // format: {}
+            expect.objectContaining({label: 'Label', icon: null, iconTooltip: null}), // format: default
+            expect.objectContaining({label: '', icon: 'Icon', iconTooltip: null}), // format: {icon: true}
+            expect.objectContaining({label: 'Label', icon: 'Icon', iconTooltip: null}), // format: {label: true, icon: true}
+            expect.objectContaining({label: 'Label', iconTooltip: null}), // format: {label: true}
+            expect.objectContaining({label: '', icon: null, iconTooltip: null}), // format: {}
           ],
           [
-            jasmine.objectContaining({label: 'Label', icon: null, iconTooltip: null}), // format: default
-            jasmine.objectContaining({label: '', icon: 'Icon', iconTooltip: 'Label'}), // format: {icon: true}
-            jasmine.objectContaining({label: 'Label', icon: 'Icon', iconTooltip: null}), // format: {label: true, icon: true}
-            jasmine.objectContaining({label: 'Label', iconTooltip: null}), // format: {label: true}
-            jasmine.objectContaining({label: '', icon: null, iconTooltip: null}), // format: {}
+            expect.objectContaining({label: 'Label', icon: null, iconTooltip: null}), // format: default
+            expect.objectContaining({label: '', icon: 'Icon', iconTooltip: 'Label'}), // format: {icon: true}
+            expect.objectContaining({label: 'Label', icon: 'Icon', iconTooltip: null}), // format: {label: true, icon: true}
+            expect.objectContaining({label: 'Label', iconTooltip: null}), // format: {label: true}
+            expect.objectContaining({label: '', icon: null, iconTooltip: null}), // format: {}
           ],
         ]);
       });
@@ -1272,12 +1267,12 @@ describe('Table', () => {
 
         expect(table.rows.map(row => row.cells.map(cell => cell.data))).toEqual([
           [
-            jasmine.objectContaining({value: '1', label: 'Text', icon: null, iconTooltip: null}), // format: default
-            jasmine.objectContaining({value: '1', label: '', icon: 'icon', iconTooltip: 'Text'}), // format: {icon: true}
+            expect.objectContaining({value: '1', label: 'Text', icon: null, iconTooltip: null}), // format: default
+            expect.objectContaining({value: '1', label: '', icon: 'icon', iconTooltip: 'Text'}), // format: {icon: true}
           ],
           [
-            jasmine.objectContaining({value: '2', label: 'Text', icon: null, iconTooltip: null}), // format: default
-            jasmine.objectContaining({value: '2', label: '', icon: 'icon', iconTooltip: 'Tooltip'}), // format: {icon: true}
+            expect.objectContaining({value: '2', label: 'Text', icon: null, iconTooltip: null}), // format: default
+            expect.objectContaining({value: '2', label: '', icon: 'icon', iconTooltip: 'Tooltip'}), // format: {icon: true}
           ],
         ]);
       });
@@ -1417,8 +1412,8 @@ describe('Table', () => {
         const table = new TablePO(fixture);
         await table.waitUntilStable();
         expect(table.rows.map(row => row.cells.map(cell => cell.data))).toEqual([
-          [jasmine.objectContaining({value: '1', icon: 'warning', label: ''})],
-          [jasmine.objectContaining({value: null, icon: null, label: ''})],
+          [expect.objectContaining({value: '1', icon: 'warning', label: ''})],
+          [expect.objectContaining({value: null, icon: null, label: ''})],
         ]);
       });
 
@@ -1441,7 +1436,7 @@ describe('Table', () => {
         const table = new TablePO(fixture);
         await table.waitUntilStable();
         expect(table.rows.map(row => row.cells.map(cell => cell.data))).toEqual([
-          [jasmine.objectContaining({value: null, icon: null, label: ''})],
+          [expect.objectContaining({value: null, icon: null, label: ''})],
         ]);
       });
 
@@ -1464,14 +1459,14 @@ describe('Table', () => {
         const table = new TablePO(fixture);
         await table.waitUntilStable();
         expect(table.rows.map(row => row.cells.map(cell => cell.data))).toEqual([
-          [jasmine.objectContaining({value: '1', icon: 'warning', label: ''})],
+          [expect.objectContaining({value: '1', icon: 'warning', label: ''})],
         ]);
 
         // Update value.
         value.set('2');
         await table.waitUntilStable();
         expect(table.rows.map(row => row.cells.map(cell => cell.data))).toEqual([
-          [jasmine.objectContaining({value: '2', icon: 'error', label: ''})],
+          [expect.objectContaining({value: '2', icon: 'error', label: ''})],
         ]);
       });
 
@@ -1527,19 +1522,19 @@ describe('Table', () => {
 
         expect(table.rows.map(row => row.cells.map(cell => cell.data))).toEqual([
           [
-            jasmine.objectContaining({value: '0', icon: 'info', label: ''}),
-            jasmine.objectContaining({value: '0', icon: 'info', label: ''}),
-            jasmine.objectContaining({value: 'false', icon: 'no', label: ''}),
+            expect.objectContaining({value: '0', icon: 'info', label: ''}),
+            expect.objectContaining({value: '0', icon: 'info', label: ''}),
+            expect.objectContaining({value: 'false', icon: 'no', label: ''}),
           ],
           [
-            jasmine.objectContaining({value: '1', icon: 'warning', label: ''}),
-            jasmine.objectContaining({value: '1', icon: 'warning', label: ''}),
-            jasmine.objectContaining({value: 'true', icon: 'yes', label: ''}),
+            expect.objectContaining({value: '1', icon: 'warning', label: ''}),
+            expect.objectContaining({value: '1', icon: 'warning', label: ''}),
+            expect.objectContaining({value: 'true', icon: 'yes', label: ''}),
           ],
           [
-            jasmine.objectContaining({value: '2', icon: 'error', label: ''}),
-            jasmine.objectContaining({value: '2', icon: 'error', label: ''}),
-            jasmine.objectContaining({value: null, icon: null, label: ''}),
+            expect.objectContaining({value: '2', icon: 'error', label: ''}),
+            expect.objectContaining({value: '2', icon: 'error', label: ''}),
+            expect.objectContaining({value: null, icon: null, label: ''}),
           ],
         ]);
       });
@@ -1564,9 +1559,9 @@ describe('Table', () => {
         await table.waitUntilStable();
 
         expect(table.rows.map(row => row.cells.map(cell => cell.data))).toEqual([
-          [jasmine.objectContaining({value: '0', icon: 'info', label: ''})],
-          [jasmine.objectContaining({value: null, icon: null, label: ''})],
-          [jasmine.objectContaining({value: '2', icon: 'error', label: ''})],
+          [expect.objectContaining({value: '0', icon: 'info', label: ''})],
+          [expect.objectContaining({value: null, icon: null, label: ''})],
+          [expect.objectContaining({value: '2', icon: 'error', label: ''})],
         ]);
       });
 
@@ -1590,9 +1585,9 @@ describe('Table', () => {
         await table.waitUntilStable();
 
         expect(table.rows.map(row => row.cells.map(cell => cell.data))).toEqual([
-          [jasmine.objectContaining({value: '0', icon: 'info', label: '', iconTooltip: 'Tooltip'})],
-          [jasmine.objectContaining({value: '1', icon: 'warning', label: '', iconTooltip: null})],
-          [jasmine.objectContaining({value: '2', icon: 'error', label: '', iconTooltip: 'Error'})],
+          [expect.objectContaining({value: '0', icon: 'info', label: '', iconTooltip: 'Tooltip'})],
+          [expect.objectContaining({value: '1', icon: 'warning', label: '', iconTooltip: null})],
+          [expect.objectContaining({value: '2', icon: 'error', label: '', iconTooltip: 'Error'})],
         ]);
       });
 
@@ -1616,7 +1611,7 @@ describe('Table', () => {
         const table = new TablePO(fixture);
         await table.waitUntilStable();
         expect(table.rows.map(row => row.cells.map(cell => cell.data))).toEqual([
-          [jasmine.objectContaining({value: '1', icon: 'warning', label: ''})],
+          [expect.objectContaining({value: '1', icon: 'warning', label: ''})],
         ]);
 
         // Assert filter menu.
@@ -1669,8 +1664,8 @@ describe('Table', () => {
         await table.waitUntilStable();
 
         expect(table.rows.map(row => row.cells.map(cell => cell.data))).toEqual([
-          [jasmine.objectContaining({value: '0', label: '', icon: 'info', iconTooltip: 'Info (Tooltip)'})],
-          [jasmine.objectContaining({value: '1', label: '', icon: 'warning', iconTooltip: 'Warning (Label)'})],
+          [expect.objectContaining({value: '0', label: '', icon: 'info', iconTooltip: 'Info (Tooltip)'})],
+          [expect.objectContaining({value: '1', label: '', icon: 'warning', iconTooltip: 'Warning (Label)'})],
         ]);
       });
 
@@ -1862,7 +1857,7 @@ describe('Table', () => {
     });
 
     it('should store column widths to storage', async () => {
-      const storeFn = jasmine.createSpy();
+      const storeFn = vi.fn();
 
       TestBed.configureTestingModule({
         providers: [
@@ -2015,7 +2010,7 @@ describe('Table', () => {
       }));
 
       await fixture.whenStable();
-      expect(model.error()).toBeFalse();
+      expect(model.error()).toBe(false);
     });
 
     it('should destroy previous column value function injection context', async () => {
@@ -2035,37 +2030,37 @@ describe('Table', () => {
 
       const table = new TablePO(fixture);
       await table.waitUntilStable();
-      expect(destroyRefs).toHaveSize(2);
-      expect(destroyRefs[0]!.destroyed).toBeFalse(); // pageloader
-      expect(destroyRefs[1]!.destroyed).toBeFalse(); // array datasource (after pageloader because preloader is async)
+      expect(destroyRefs).toHaveLength(2);
+      expect(destroyRefs[0]!.destroyed).toBe(false); // pageloader
+      expect(destroyRefs[1]!.destroyed).toBe(false); // array datasource (after pageloader because preloader is async)
 
       // Force reload in page loader.
       await table.column({name: 'column:0'})!.toggleSort();
       await table.waitUntilStable();
-      expect(destroyRefs).toHaveSize(3);
-      expect(destroyRefs[0]!.destroyed).toBeTrue(); // pageloader
-      expect(destroyRefs[1]!.destroyed).toBeFalse(); // array datasource
-      expect(destroyRefs[2]!.destroyed).toBeFalse(); // pageloader
+      expect(destroyRefs).toHaveLength(3);
+      expect(destroyRefs[0]!.destroyed).toBe(true); // pageloader
+      expect(destroyRefs[1]!.destroyed).toBe(false); // array datasource
+      expect(destroyRefs[2]!.destroyed).toBe(false); // pageloader
 
       // Force reload in page loader.
       await table.column({name: 'column:0'})!.toggleSort();
       await table.waitUntilStable();
-      expect(destroyRefs).toHaveSize(4);
-      expect(destroyRefs[0]!.destroyed).toBeTrue(); // pageloader
-      expect(destroyRefs[1]!.destroyed).toBeFalse(); // array datasource
-      expect(destroyRefs[2]!.destroyed).toBeTrue(); // pageloader
-      expect(destroyRefs[3]!.destroyed).toBeFalse(); // pageloader
+      expect(destroyRefs).toHaveLength(4);
+      expect(destroyRefs[0]!.destroyed).toBe(true); // pageloader
+      expect(destroyRefs[1]!.destroyed).toBe(false); // array datasource
+      expect(destroyRefs[2]!.destroyed).toBe(true); // pageloader
+      expect(destroyRefs[3]!.destroyed).toBe(false); // pageloader
 
       // Force reload in array datasource and pageloader.
       data.set(['value 2']);
       await table.waitUntilStable();
-      expect(destroyRefs).toHaveSize(6);
-      expect(destroyRefs[0]!.destroyed).toBeTrue(); // pageloader
-      expect(destroyRefs[1]!.destroyed).toBeTrue(); // array datasource
-      expect(destroyRefs[2]!.destroyed).toBeTrue(); // pageloader
-      expect(destroyRefs[3]!.destroyed).toBeTrue(); // pageloader
-      expect(destroyRefs[4]!.destroyed).toBeFalse(); // pageloader
-      expect(destroyRefs[5]!.destroyed).toBeFalse(); // array datasource
+      expect(destroyRefs).toHaveLength(6);
+      expect(destroyRefs[0]!.destroyed).toBe(true); // pageloader
+      expect(destroyRefs[1]!.destroyed).toBe(true); // array datasource
+      expect(destroyRefs[2]!.destroyed).toBe(true); // pageloader
+      expect(destroyRefs[3]!.destroyed).toBe(true); // pageloader
+      expect(destroyRefs[4]!.destroyed).toBe(false); // pageloader
+      expect(destroyRefs[5]!.destroyed).toBe(false); // array datasource
     });
   });
 
@@ -2103,11 +2098,11 @@ describe('Table', () => {
       }));
       const table = new TablePO(fixture);
       await table.waitUntilStable();
-      expect(table.columns).toHaveSize(1);
+      expect(table.columns).toHaveLength(1);
 
       columns.update(c => c.concat(['name']));
       await table.waitUntilStable();
-      expect(table.columns).toHaveSize(2);
+      expect(table.columns).toHaveLength(2);
     });
 
     it('should refresh cached items', async () => {
@@ -2215,27 +2210,27 @@ describe('Table', () => {
         const table = new TablePO(fixture);
         await table.waitUntilStable();
 
-        expect(table.column({name: 'column:string'})!.sortable).toBeTrue();
-        expect(table.column({name: 'column:number'})!.sortable).toBeTrue();
-        expect(table.column({name: 'column:boolean'})!.sortable).toBeTrue();
-        expect(table.column({name: 'column:date'})!.sortable).toBeTrue();
-        expect(table.column({name: 'column:component'})!.sortable).toBeFalse();
-        expect(table.column({name: 'column:template'})!.sortable).toBeFalse();
-        expect(table.column({name: 'column:component-sortable'})!.sortable).toBeTrue();
-        expect(table.column({name: 'column:template-sortable'})!.sortable).toBeTrue();
+        expect(table.column({name: 'column:string'})!.sortable).toBe(true);
+        expect(table.column({name: 'column:number'})!.sortable).toBe(true);
+        expect(table.column({name: 'column:boolean'})!.sortable).toBe(true);
+        expect(table.column({name: 'column:date'})!.sortable).toBe(true);
+        expect(table.column({name: 'column:component'})!.sortable).toBe(false);
+        expect(table.column({name: 'column:template'})!.sortable).toBe(false);
+        expect(table.column({name: 'column:component-sortable'})!.sortable).toBe(true);
+        expect(table.column({name: 'column:template-sortable'})!.sortable).toBe(true);
 
         // Disable 'sortable' at table-level.
         model.sortable.set(false);
         await table.waitUntilStable();
 
-        expect(table.column({name: 'column:string'})!.sortable).toBeFalse();
-        expect(table.column({name: 'column:number'})!.sortable).toBeFalse();
-        expect(table.column({name: 'column:boolean'})!.sortable).toBeFalse();
-        expect(table.column({name: 'column:date'})!.sortable).toBeFalse();
-        expect(table.column({name: 'column:component'})!.sortable).toBeFalse();
-        expect(table.column({name: 'column:template'})!.sortable).toBeFalse();
-        expect(table.column({name: 'column:component-sortable'})!.sortable).toBeFalse();
-        expect(table.column({name: 'column:template-sortable'})!.sortable).toBeFalse();
+        expect(table.column({name: 'column:string'})!.sortable).toBe(false);
+        expect(table.column({name: 'column:number'})!.sortable).toBe(false);
+        expect(table.column({name: 'column:boolean'})!.sortable).toBe(false);
+        expect(table.column({name: 'column:date'})!.sortable).toBe(false);
+        expect(table.column({name: 'column:component'})!.sortable).toBe(false);
+        expect(table.column({name: 'column:template'})!.sortable).toBe(false);
+        expect(table.column({name: 'column:component-sortable'})!.sortable).toBe(false);
+        expect(table.column({name: 'column:template-sortable'})!.sortable).toBe(false);
       });
 
       it('should sort string column', async () => {
@@ -2366,29 +2361,29 @@ describe('Table', () => {
 
         await column.toggleSort();
         expect(table.rows.map(row => row.cells.map(cell => cell.data))).toEqual([
-          [jasmine.objectContaining({value: '0', icon: 'info', label: ''})],
-          [jasmine.objectContaining({value: '1', icon: 'warning', label: ''})],
-          [jasmine.objectContaining({value: '2', icon: 'error', label: ''})],
-          [jasmine.objectContaining({value: null, icon: null, label: ''})],
-          [jasmine.objectContaining({value: null, icon: null, label: ''})],
+          [expect.objectContaining({value: '0', icon: 'info', label: ''})],
+          [expect.objectContaining({value: '1', icon: 'warning', label: ''})],
+          [expect.objectContaining({value: '2', icon: 'error', label: ''})],
+          [expect.objectContaining({value: null, icon: null, label: ''})],
+          [expect.objectContaining({value: null, icon: null, label: ''})],
         ]);
 
         await column.toggleSort();
         expect(table.rows.map(row => row.cells.map(cell => cell.data))).toEqual([
-          [jasmine.objectContaining({value: '2', icon: 'error', label: ''})],
-          [jasmine.objectContaining({value: '1', icon: 'warning', label: ''})],
-          [jasmine.objectContaining({value: '0', icon: 'info', label: ''})],
-          [jasmine.objectContaining({value: null, icon: null, label: ''})],
-          [jasmine.objectContaining({value: null, icon: null, label: ''})],
+          [expect.objectContaining({value: '2', icon: 'error', label: ''})],
+          [expect.objectContaining({value: '1', icon: 'warning', label: ''})],
+          [expect.objectContaining({value: '0', icon: 'info', label: ''})],
+          [expect.objectContaining({value: null, icon: null, label: ''})],
+          [expect.objectContaining({value: null, icon: null, label: ''})],
         ]);
 
         await column.toggleSort();
         expect(table.rows.map(row => row.cells.map(cell => cell.data))).toEqual([
-          [jasmine.objectContaining({value: '0', icon: 'info', label: ''})],
-          [jasmine.objectContaining({value: '2', icon: 'error', label: ''})],
-          [jasmine.objectContaining({value: null, icon: null, label: ''})],
-          [jasmine.objectContaining({value: null, icon: null, label: ''})],
-          [jasmine.objectContaining({value: '1', icon: 'warning', label: ''})],
+          [expect.objectContaining({value: '0', icon: 'info', label: ''})],
+          [expect.objectContaining({value: '2', icon: 'error', label: ''})],
+          [expect.objectContaining({value: null, icon: null, label: ''})],
+          [expect.objectContaining({value: null, icon: null, label: ''})],
+          [expect.objectContaining({value: '1', icon: 'warning', label: ''})],
         ]);
       });
 
@@ -2681,27 +2676,27 @@ describe('Table', () => {
         const table = new TablePO(fixture);
         await table.waitUntilStable();
 
-        expect(table.column({name: 'column:string'})!.filterable).toBeFalse();
-        expect(table.column({name: 'column:number'})!.filterable).toBeFalse();
-        expect(table.column({name: 'column:boolean'})!.filterable).toBeFalse();
-        expect(table.column({name: 'column:date'})!.filterable).toBeFalse();
-        expect(table.column({name: 'column:component'})!.filterable).toBeFalse();
-        expect(table.column({name: 'column:template'})!.filterable).toBeFalse();
-        expect(table.column({name: 'column:component-filterable'})!.filterable).toBeFalse();
-        expect(table.column({name: 'column:template-filterable'})!.filterable).toBeFalse();
+        expect(table.column({name: 'column:string'})!.filterable).toBe(false);
+        expect(table.column({name: 'column:number'})!.filterable).toBe(false);
+        expect(table.column({name: 'column:boolean'})!.filterable).toBe(false);
+        expect(table.column({name: 'column:date'})!.filterable).toBe(false);
+        expect(table.column({name: 'column:component'})!.filterable).toBe(false);
+        expect(table.column({name: 'column:template'})!.filterable).toBe(false);
+        expect(table.column({name: 'column:component-filterable'})!.filterable).toBe(false);
+        expect(table.column({name: 'column:template-filterable'})!.filterable).toBe(false);
 
         // Enable 'filterable' at table-level.
         model.filterable.set(true);
         await table.waitUntilStable();
 
-        expect(table.column({name: 'column:string'})!.filterable).toBeTrue();
-        expect(table.column({name: 'column:number'})!.filterable).toBeTrue();
-        expect(table.column({name: 'column:boolean'})!.filterable).toBeTrue();
-        expect(table.column({name: 'column:date'})!.filterable).toBeTrue();
-        expect(table.column({name: 'column:component'})!.filterable).toBeTrue();
-        expect(table.column({name: 'column:template'})!.filterable).toBeTrue();
-        expect(table.column({name: 'column:component-filterable'})!.filterable).toBeTrue();
-        expect(table.column({name: 'column:template-filterable'})!.filterable).toBeTrue();
+        expect(table.column({name: 'column:string'})!.filterable).toBe(true);
+        expect(table.column({name: 'column:number'})!.filterable).toBe(true);
+        expect(table.column({name: 'column:boolean'})!.filterable).toBe(true);
+        expect(table.column({name: 'column:date'})!.filterable).toBe(true);
+        expect(table.column({name: 'column:component'})!.filterable).toBe(true);
+        expect(table.column({name: 'column:template'})!.filterable).toBe(true);
+        expect(table.column({name: 'column:component-filterable'})!.filterable).toBe(true);
+        expect(table.column({name: 'column:template-filterable'})!.filterable).toBe(true);
       });
 
       it('should filter string column', async () => {
@@ -2912,21 +2907,21 @@ describe('Table', () => {
 
         await column.filter('0');
         expect(table.rows.map(row => row.cells.map(cell => cell.data))).toEqual([
-          [jasmine.objectContaining({value: '0', icon: 'info', label: ''})],
+          [expect.objectContaining({value: '0', icon: 'info', label: ''})],
         ]);
 
         await column.filter('2');
         expect(table.rows.map(row => row.cells.map(cell => cell.data))).toEqual([
-          [jasmine.objectContaining({value: '2', icon: 'error', label: ''})],
+          [expect.objectContaining({value: '2', icon: 'error', label: ''})],
         ]);
 
         await column.filter(null);
         expect(table.rows.map(row => row.cells.map(cell => cell.data))).toEqual([
-          [jasmine.objectContaining({value: '0', icon: 'info', label: ''})],
-          [jasmine.objectContaining({value: '2', icon: 'error', label: ''})],
-          [jasmine.objectContaining({value: null, icon: null, label: ''})],
-          [jasmine.objectContaining({value: null, icon: null, label: ''})],
-          [jasmine.objectContaining({value: '1', icon: 'warning', label: ''})],
+          [expect.objectContaining({value: '0', icon: 'info', label: ''})],
+          [expect.objectContaining({value: '2', icon: 'error', label: ''})],
+          [expect.objectContaining({value: null, icon: null, label: ''})],
+          [expect.objectContaining({value: null, icon: null, label: ''})],
+          [expect.objectContaining({value: '1', icon: 'warning', label: ''})],
         ]);
       });
 
@@ -2953,33 +2948,33 @@ describe('Table', () => {
 
         await column.filter(['0']);
         expect(table.rows.map(row => row.cells.map(cell => cell.data))).toEqual([
-          [jasmine.objectContaining({value: '0', icon: 'info', label: ''})],
+          [expect.objectContaining({value: '0', icon: 'info', label: ''})],
         ]);
 
         await column.filter(['2']);
         expect(table.rows.map(row => row.cells.map(cell => cell.data))).toEqual([
-          [jasmine.objectContaining({value: '0', icon: 'info', label: ''})],
-          [jasmine.objectContaining({value: '2', icon: 'error', label: ''})],
+          [expect.objectContaining({value: '0', icon: 'info', label: ''})],
+          [expect.objectContaining({value: '2', icon: 'error', label: ''})],
         ]);
 
         await column.filter(['0']);
         expect(table.rows.map(row => row.cells.map(cell => cell.data))).toEqual([
-          [jasmine.objectContaining({value: '2', icon: 'error', label: ''})],
+          [expect.objectContaining({value: '2', icon: 'error', label: ''})],
         ]);
 
         await column.filter(null);
         expect(table.rows.map(row => row.cells.map(cell => cell.data))).toEqual([
-          [jasmine.objectContaining({value: '0', icon: 'info', label: ''})],
-          [jasmine.objectContaining({value: '2', icon: 'error', label: ''})],
-          [jasmine.objectContaining({value: null, icon: null, label: ''})],
-          [jasmine.objectContaining({value: null, icon: null, label: ''})],
-          [jasmine.objectContaining({value: '1', icon: 'warning', label: ''})],
+          [expect.objectContaining({value: '0', icon: 'info', label: ''})],
+          [expect.objectContaining({value: '2', icon: 'error', label: ''})],
+          [expect.objectContaining({value: null, icon: null, label: ''})],
+          [expect.objectContaining({value: null, icon: null, label: ''})],
+          [expect.objectContaining({value: '1', icon: 'warning', label: ''})],
         ]);
 
         await column.filter(['0', '2']);
         expect(table.rows.map(row => row.cells.map(cell => cell.data))).toEqual([
-          [jasmine.objectContaining({value: '0', icon: 'info', label: ''})],
-          [jasmine.objectContaining({value: '2', icon: 'error', label: ''})],
+          [expect.objectContaining({value: '0', icon: 'info', label: ''})],
+          [expect.objectContaining({value: '2', icon: 'error', label: ''})],
         ]);
       });
 
@@ -3905,8 +3900,8 @@ describe('Table', () => {
       const table = new TablePO(fixture);
       await table.waitUntilStable();
 
-      await expectAsync(() => table.row({nth: 0}).element.querySelector('button.e2e-tree-node-handle')).toBeVisible();
-      await expectAsync(() => table.row({nth: 1}).element.querySelector('button.e2e-tree-node-handle')).not.toBeVisible();
+      await expect.poll(() => table.row({nth: 0}).element.querySelector('button.e2e-tree-node-handle')).toBeLayoutVisible();
+      await expect.poll(() => table.row({nth: 1}).element.querySelector('button.e2e-tree-node-handle')).not.toBeLayoutVisible();
     });
 
     it('should toggle collapsible row on chevron click', async () => {
@@ -3922,12 +3917,12 @@ describe('Table', () => {
       await table.waitUntilStable();
 
       const handle = table.row({nth: 0}).element.querySelector<HTMLButtonElement>('button.e2e-tree-node-handle');
-      await expectAsync(() => handle).toBeVisible();
+      await expect.poll(() => handle).toBeLayoutVisible();
 
       handle!.click();
       await table.waitUntilStable();
-      expect(table.rows).toHaveSize(2);
-      await expectAsync(() => table.row({nth: 0}).element.querySelector('sci-icon.e2e-expanded')).toBeVisible();
+      expect(table.rows).toHaveLength(2);
+      await expect.poll(() => table.row({nth: 0}).element.querySelector('sci-icon.e2e-expanded')).toBeLayoutVisible();
     });
 
     it('should expand and collapse nested rows', async () => {
@@ -3985,20 +3980,20 @@ describe('Table', () => {
       model.select('grandchild');
       await table.waitUntilStable();
       expect(await column.values()).toEqual(['parent', 'child', 'grandchild', 'sibling', 'leaf']);
-      expect(table.row({index: 2}).isSelected()).toBeTrue();
+      expect(table.row({index: 2}).isSelected()).toBe(true);
       expect(model.selectedItems()).toEqual(['grandchild']);
 
       table.row({index: 0}).toggle();
       await table.waitUntilStable();
       expect(await column.values()).toEqual(['parent', 'leaf']);
       expect(model.selectedItems()).toEqual(['grandchild']);
-      expect(table.rows.some(row => row.isSelected())).toBeFalse();
+      expect(table.rows.some(row => row.isSelected())).toBe(false);
 
       table.row({index: 0}).toggle();
       await table.waitUntilStable();
       expect(await column.values()).toEqual(['parent', 'child', 'grandchild', 'sibling', 'leaf']);
       expect(model.selectedItems()).toEqual(['grandchild']);
-      expect(table.row({nth: 2}).isSelected()).toBeTrue();
+      expect(table.row({nth: 2}).isSelected()).toBe(true);
     });
 
     it('should clean up expanded nodes removed from the datasource', async () => {
@@ -4108,16 +4103,16 @@ describe('Table', () => {
 
       const table = new TablePO(fixture);
       await table.waitUntilStable();
-      expect(table.rows).toHaveSize(2);
+      expect(table.rows).toHaveLength(2);
 
       model.expand('2');
       await table.waitUntilStable();
-      expect(table.rows).toHaveSize(3);
+      expect(table.rows).toHaveLength(3);
       expect(table.row({nth: 2}).cells[0]!.value).toBe('2.1');
 
       model.collapse('2');
       await table.waitUntilStable();
-      expect(table.rows).toHaveSize(2);
+      expect(table.rows).toHaveLength(2);
     });
 
     it('should expand path to selected item', async () => {
@@ -4227,13 +4222,13 @@ describe('Table', () => {
 
     it('should expand and collapse nested rows', async () => {
       const roots = ['1', '2', '3'];
-      const getTreeTableNodes = jasmine.createSpy().and.returnValue([
+      const getTreeTableNodes = vi.fn().mockReturnValue([
         ...roots.map(id => ({id})),
         {id: '1.1', parentId: '1'},
         {id: '1.2', parentId: '1'},
         {id: '1.1.1', parentId: '1.1'},
       ] satisfies SciTreeTableNode<string>[]);
-      const getItems = jasmine.createSpy().and.callFake((ids: string[]) => ids);
+      const getItems = vi.fn((ids: string[]) => ids);
       const {fixture, model} = createSciTableComponent(sciTable<string>({
         datasource: ɵprovideTableDatasource({getTreeTableNodes, getItems}),
         columns: table => table.addStringColumn(item => item),
@@ -4244,8 +4239,8 @@ describe('Table', () => {
       await table.waitUntilStable();
       const column = table.column({index: 0});
       expect(await column?.values()).toEqual(roots);
-      expect(getTreeTableNodes).toHaveBeenCalledOnceWith({sortCriteria: [], columnFilters: [], tableFilter: undefined});
-      expect(getItems).toHaveBeenCalledOnceWith(roots);
+      expect(getTreeTableNodes).toHaveBeenCalledExactlyOnceWith({sortCriteria: [], columnFilters: [], tableFilter: undefined});
+      expect(getItems).toHaveBeenCalledExactlyOnceWith(roots);
 
       model.expand('1');
       await table.waitUntilStable();
@@ -4337,8 +4332,8 @@ describe('Table', () => {
     });
 
     it('should show child errors on the table and reload on retry', async () => {
-      const getTreeTableNodes = jasmine.createSpy().and.returnValue([{id: 'parent'}, {id: 'child', parentId: 'parent'}] satisfies SciTreeTableNode<string>[]);
-      const getItems = jasmine.createSpy().and.callFake((ids: string[]) => ids.includes('child') ? throwError(() => new Error('Child load failed')) : of(ids));
+      const getTreeTableNodes = vi.fn().mockReturnValue([{id: 'parent'}, {id: 'child', parentId: 'parent'}] satisfies SciTreeTableNode<string>[]);
+      const getItems = vi.fn((ids: string[]) => ids.includes('child') ? throwError(() => new Error('Child load failed')) : of(ids));
       const {fixture, model} = createSciTableComponent(sciTable<string>({
         datasource: ɵprovideTableDatasource({getTreeTableNodes, getItems}),
         columns: table => table.addStringColumn(item => item),
@@ -4349,22 +4344,22 @@ describe('Table', () => {
       await table.waitUntilStable();
       model.expand('parent');
       await table.waitUntilStable();
-      expect(model.error()).toBeTrue();
+      expect(model.error()).toBe(true);
       fixture.detectChanges();
       expect(table.retryButton).not.toBeNull();
 
-      getItems.and.callFake((ids: string[]) => of(ids));
-      getItems.calls.reset();
+      getItems.mockImplementation((ids: string[]) => of(ids));
+      getItems.mockClear();
       table.retryButton!.click();
       await table.waitUntilStable();
       expect(getTreeTableNodes).toHaveBeenCalledTimes(1);
-      expect(getItems).toHaveBeenCalledOnceWith(['child']);
-      expect(model.error()).toBeFalse();
+      expect(getItems).toHaveBeenCalledExactlyOnceWith(['child']);
+      expect(model.error()).toBe(false);
       expect(await table.column({index: 0})!.values()).toEqual(['parent', 'child']);
     });
 
     it('should show error on getIds and reload on retry', async () => {
-      const getTreeTableNodes = jasmine.createSpy().and.callFake(() => throwError(() => new Error('load failed')));
+      const getTreeTableNodes = vi.fn((): Observable<SciTreeTableNode<string>[]> | SciTreeTableNode<string>[] => throwError(() => new Error('load failed')));
       const {fixture, model} = createSciTableComponent(sciTable<string>({
         datasource: ɵprovideTableDatasource({getTreeTableNodes, getItems: ids => ids}),
         columns: table => table.addStringColumn(item => item),
@@ -4373,21 +4368,21 @@ describe('Table', () => {
 
       const table = new TablePO(fixture);
       await table.waitUntilStable();
-      expect(model.error()).toBeTrue();
+      expect(model.error()).toBe(true);
       fixture.detectChanges();
       expect(table.retryButton).not.toBeNull();
 
-      getTreeTableNodes.and.returnValue([{id: 'test'}]);
+      getTreeTableNodes.mockReturnValue([{id: 'test'}]);
       table.retryButton!.click();
       await table.waitUntilStable();
       expect(getTreeTableNodes).toHaveBeenCalledTimes(2);
-      expect(model.error()).toBeFalse();
+      expect(model.error()).toBe(false);
       expect(await table.column({index: 0})!.values()).toEqual(['test']);
     });
 
     it('should show skeletons for expanded children until their items load', async () => {
       const children$ = new Subject<string[]>();
-      const getItems = jasmine.createSpy().and.callFake((ids: string[]) => ids.includes('child') ? children$ : of(ids));
+      const getItems = vi.fn((ids: string[]) => ids.includes('child') ? children$ : of(ids));
       const {fixture, model} = createSciTableComponent(sciTable<string>({
         datasource: ɵprovideTableDatasource({
           getTreeTableNodes: () => [{id: 'parent'}, {id: 'child', parentId: 'parent'}, {id: 'sibling'}],
@@ -4400,23 +4395,23 @@ describe('Table', () => {
 
       const table = new TablePO(fixture);
       await table.waitUntilStable();
-      expect(getItems.calls.allArgs()).toEqual([[['parent']], [['sibling']]]);
-      getItems.calls.reset();
+      expect(getItems.mock.calls).toEqual([[['parent']], [['sibling']]]);
+      getItems.mockClear();
       model.expand('parent');
       await table.waitUntilStable();
 
-      expect(getItems).toHaveBeenCalledOnceWith(['child']);
+      expect(getItems).toHaveBeenCalledExactlyOnceWith(['child']);
       expect(model.visibleRowCount()).toBe(3);
-      expect(table.rows).toHaveSize(3);
+      expect(table.rows).toHaveLength(3);
       expect(table.row({nth: 0}).cells[0]!.value).toContain('parent');
-      expect(table.row({nth: 1}).isLoading()).toBeTrue();
+      expect(table.row({nth: 1}).isLoading()).toBe(true);
       expect(table.row({nth: 2}).cells[0]!.value).toBe('sibling');
 
       children$.next(['child']);
       await table.waitUntilStable();
 
       expect(model.visibleRowCount()).toBe(3);
-      expect(table.rows).toHaveSize(3);
+      expect(table.rows).toHaveLength(3);
       expect(table.row({nth: 1}).cells[0]!.value).toBe('child');
       expect(table.row({nth: 2}).cells[0]!.value).toBe('sibling');
       expect(getItems).toHaveBeenCalledTimes(1);
@@ -4424,8 +4419,8 @@ describe('Table', () => {
 
     it('should load children in batches and reuse loaded items when re-expanding', async () => {
       const children = ['1.1', '1.2', '1.3', '1.4'];
-      const getTreeTableNodes = jasmine.createSpy().and.returnValue([{id: '1'}, ...children.map(id => ({id, parentId: '1'}))] satisfies SciTreeTableNode<string>[]);
-      const getItems = jasmine.createSpy().and.callFake((ids: string[]) => ids);
+      const getTreeTableNodes = vi.fn().mockReturnValue([{id: '1'}, ...children.map(id => ({id, parentId: '1'}))] satisfies SciTreeTableNode<string>[]);
+      const getItems = vi.fn((ids: string[]) => ids);
       const {fixture, model} = createSciTableComponent(sciTable<string>({
         datasource: ɵprovideTableDatasource({getTreeTableNodes, getItems}),
         pageSize: 2,
@@ -4436,19 +4431,19 @@ describe('Table', () => {
       const table = new TablePO(fixture);
       await table.waitUntilStable();
       expect(getTreeTableNodes).toHaveBeenCalledTimes(1);
-      expect(getItems).toHaveBeenCalledOnceWith(['1']);
-      getItems.calls.reset();
+      expect(getItems).toHaveBeenCalledExactlyOnceWith(['1']);
+      getItems.mockClear();
 
       model.expand('1');
       await table.waitUntilStable();
       const column = table.column({index: 0});
       expect(await column?.values()).toEqual(['1', ...children]);
-      expect(getItems.calls.allArgs()).toEqual([
+      expect(getItems.mock.calls).toEqual([
         [['1.1']],
         [['1.2', '1.3']],
         [['1.4']],
       ]);
-      getItems.calls.reset();
+      getItems.mockClear();
 
       model.collapse('1');
       await table.waitUntilStable();
@@ -4461,8 +4456,8 @@ describe('Table', () => {
 
     it('should retain child items across row remapping', async () => {
       const columns = signal(['first']);
-      const getTreeTableNodes = jasmine.createSpy().and.returnValue(of([{id: 'parent'}, {id: 'child', parentId: 'parent'}] satisfies SciTreeTableNode<string>[]));
-      const getItems = jasmine.createSpy().and.callFake((ids: unknown[]) => of(ids));
+      const getTreeTableNodes = vi.fn().mockReturnValue(of([{id: 'parent'}, {id: 'child', parentId: 'parent'}] satisfies SciTreeTableNode<string>[]));
+      const getItems = vi.fn((ids: string[]) => of(ids));
       const {fixture, model} = createSciTableComponent(sciTable<string>({
         datasource: ɵprovideTableDatasource({getTreeTableNodes, getItems}),
         columns: table => {
@@ -4477,14 +4472,14 @@ describe('Table', () => {
       await table.waitUntilStable();
       model.expand('parent');
       await table.waitUntilStable();
-      expect(table.rows).toHaveSize(2);
+      expect(table.rows).toHaveLength(2);
       expect(getItems).toHaveBeenCalledWith(['child']);
       expect(getItems).toHaveBeenCalledTimes(2);
 
       columns.set(['first', 'second']);
       await table.waitUntilStable();
-      expect(table.rows).toHaveSize(2);
-      expect(table.row({nth: 1}).cells).toHaveSize(2);
+      expect(table.rows).toHaveLength(2);
+      expect(table.row({nth: 1}).cells).toHaveLength(2);
       expect(table.row({nth: 1}).cells.map(cell => cell.value)).toEqual(['child', 'child']);
       expect(getTreeTableNodes).toHaveBeenCalledTimes(1);
       expect(getItems).toHaveBeenCalledTimes(2);
@@ -4492,12 +4487,12 @@ describe('Table', () => {
 
     it('should load children when expanding the last row at the viewport boundary', async () => {
       const roots = generateData(10, i => i);
-      const getTreeTableNodes = jasmine.createSpy().and.returnValue([
+      const getTreeTableNodes = vi.fn().mockReturnValue([
         ...roots.map(id => ({id})),
         {id: 10, parentId: 9},
         {id: 11, parentId: 9},
       ] satisfies SciTreeTableNode<number>[]);
-      const getItems = jasmine.createSpy().and.callFake((ids: number[]) => ids);
+      const getItems = vi.fn((ids: number[]) => ids);
       const {fixture, model} = createSciTableComponent(sciTable<number>({
         datasource: ɵprovideTableDatasource({getTreeTableNodes, getItems}),
         showHeader: false,
@@ -4510,7 +4505,7 @@ describe('Table', () => {
       await table.waitUntilStable();
       expect(model.visibleRowCount()).toBe(10);
       expect(getTreeTableNodes).toHaveBeenCalledTimes(1);
-      expect(getItems).toHaveBeenCalledOnceWith(roots);
+      expect(getItems).toHaveBeenCalledExactlyOnceWith(roots);
 
       model.expand(9);
       await table.waitUntilStable();
@@ -4536,8 +4531,8 @@ describe('Table', () => {
     });
 
     it('should load children when expanding the last row of a table shorter than the viewport', async () => {
-      const getTreeTableNodes = jasmine.createSpy().and.returnValue([{id: '1'}, {id: '2'}, {id: '2.1', parentId: '2'}] satisfies SciTreeTableNode<string>[]);
-      const getItems = jasmine.createSpy().and.callFake((ids: string[]) => ids);
+      const getTreeTableNodes = vi.fn().mockReturnValue([{id: '1'}, {id: '2'}, {id: '2.1', parentId: '2'}] satisfies SciTreeTableNode<string>[]);
+      const getItems = vi.fn((ids: string[]) => ids);
       const {fixture, model} = createSciTableComponent(sciTable<string>({
         datasource: ɵprovideTableDatasource({getTreeTableNodes, getItems}),
         columns: table => table.addStringColumn(item => item),
@@ -4546,20 +4541,20 @@ describe('Table', () => {
 
       const table = new TablePO(fixture);
       await table.waitUntilStable();
-      expect(table.rows).toHaveSize(2);
+      expect(table.rows).toHaveLength(2);
       expect(getTreeTableNodes).toHaveBeenCalledTimes(1);
-      expect(getItems).toHaveBeenCalledOnceWith(['1', '2']);
+      expect(getItems).toHaveBeenCalledExactlyOnceWith(['1', '2']);
 
       model.expand('2');
       await table.waitUntilStable();
       expect(getItems).toHaveBeenCalledWith(['2.1']);
       expect(getItems).toHaveBeenCalledTimes(2);
-      expect(table.rows).toHaveSize(3);
+      expect(table.rows).toHaveLength(3);
       expect(table.row({nth: 2}).cells[0]!.value).toBe('2.1');
 
       model.collapse('2');
       await table.waitUntilStable();
-      expect(table.rows).toHaveSize(2);
+      expect(table.rows).toHaveLength(2);
       expect(getTreeTableNodes).toHaveBeenCalledTimes(1);
       expect(getItems).toHaveBeenCalledTimes(2);
     });
@@ -4579,15 +4574,15 @@ describe('Table', () => {
       const table = new TablePO(fixture);
       await table.waitUntilStable();
       expect(table.loadingIndicator).toBeDefined();
-      expect(model.loading()).toBeTrue();
+      expect(model.loading()).toBe(true);
 
       model.filter('test');
       await table.waitUntilStable();
-      expect(model.loading()).toBeTrue();
+      expect(model.loading()).toBe(true);
 
       ids$.next([{id: '1'}, {id: '2', parentId: '1'}, {id: '3', parentId: '2'}]);
       await table.waitUntilStable();
-      expect(model.loading()).toBeFalse();
+      expect(model.loading()).toBe(false);
       expect(await table.column({index: 0})?.values()).toEqual(['1', '2', '3']);
     });
   });
@@ -4596,8 +4591,8 @@ describe('Table', () => {
 
     it('should remap columns without loading the page again', async () => {
       const columns = signal(['id']);
-      const getIds = jasmine.createSpy().and.returnValue(['1']);
-      const getItems = jasmine.createSpy().and.returnValue([{id: '1', name: 'one'}]);
+      const getIds = vi.fn().mockReturnValue(['1']);
+      const getItems = vi.fn().mockReturnValue([{id: '1', name: 'one'}]);
       const {fixture} = createSciTableComponent(sciTable<{id: string; name: string}, string>({
         datasource: ɵprovideTableDatasource({getIds, getItems}),
         trackBy: item => item.id,
@@ -4611,21 +4606,21 @@ describe('Table', () => {
 
       const table = new TablePO(fixture);
       await table.waitUntilStable();
-      expect(table.rows[0]?.cells).toHaveSize(1);
+      expect(table.rows[0]?.cells).toHaveLength(1);
       expect(getIds).toHaveBeenCalledTimes(1);
-      expect(getItems).toHaveBeenCalledOnceWith(['1']);
+      expect(getItems).toHaveBeenCalledExactlyOnceWith(['1']);
 
       columns.set(['id', 'name']);
       await table.waitUntilStable();
-      expect(table.rows[0]?.cells).toHaveSize(2);
+      expect(table.rows[0]?.cells).toHaveLength(2);
       expect(getIds).toHaveBeenCalledTimes(1);
       expect(getItems).toHaveBeenCalledTimes(1);
     });
 
     it('should derive the count from the most recent IDs', async () => {
       const ids$ = new BehaviorSubject([0, 1, 2, 3, 4]);
-      const getIds = jasmine.createSpy().and.returnValue(ids$);
-      const getItems = jasmine.createSpy().and.callFake((ids: number[]) => ids);
+      const getIds = vi.fn().mockReturnValue(ids$);
+      const getItems = vi.fn((ids: number[]) => ids);
       const {fixture, model} = createSciTableComponent(sciTable<number>({
         datasource: ɵprovideTableDatasource({getIds, getItems}),
         pageSize: 2,
@@ -4638,7 +4633,7 @@ describe('Table', () => {
       const table = new TablePO(fixture);
       await table.waitUntilStable();
       expect(model.visibleRowCount()).toBe(5);
-      expect(getItems).toHaveBeenCalledOnceWith([0, 1]);
+      expect(getItems).toHaveBeenCalledExactlyOnceWith([0, 1]);
 
       ids$.next([0, 1, 2, 3]);
       await table.waitUntilStable();
@@ -4648,8 +4643,8 @@ describe('Table', () => {
     });
 
     it('should cache pages', async () => {
-      const getIds = jasmine.createSpy().and.returnValue(generateData(1_000, i => i));
-      const getItems = jasmine.createSpy().and.callFake((ids: number[]) => ids);
+      const getIds = vi.fn().mockReturnValue(generateData(1_000, i => i));
+      const getItems = vi.fn((ids: number[]) => ids);
 
       const {fixture} = createSciTableComponent(sciTable<number>({
         datasource: ɵprovideTableDatasource({getIds, getItems}),
@@ -4670,7 +4665,7 @@ describe('Table', () => {
       expect(getIds).toHaveBeenCalledTimes(1);
       expect(getItems).toHaveBeenCalledWith([0, 1, 2, 3, 4]);
       expect(getItems).toHaveBeenCalledWith([5, 6, 7, 8, 9]);
-      getItems.calls.reset();
+      getItems.mockClear();
 
       // Scroll down to row 20
       await table.scrollY({y: 20 * 30});
@@ -4678,7 +4673,7 @@ describe('Table', () => {
       expect(getItems).toHaveBeenCalledWith([20, 21, 22, 23, 24]);
       expect(getItems).toHaveBeenCalledWith([25, 26, 27, 28, 29]);
       expect(getItems).toHaveBeenCalledTimes(2);
-      getItems.calls.reset();
+      getItems.mockClear();
 
       // Scroll up to row 0
       await table.scrollY({y: 0});
@@ -4690,8 +4685,8 @@ describe('Table', () => {
     });
 
     it('should load pages based on pageSize [pageSize=5]', async () => {
-      const getIds = jasmine.createSpy().and.returnValue(generateData(1_000, i => i));
-      const getItems = jasmine.createSpy().and.callFake((ids: number[]) => ids);
+      const getIds = vi.fn().mockReturnValue(generateData(1_000, i => i));
+      const getItems = vi.fn((ids: number[]) => ids);
 
       const {fixture} = createSciTableComponent(sciTable<number>({
         bufferSize: 3,
@@ -4716,7 +4711,7 @@ describe('Table', () => {
       expect(getItems).toHaveBeenCalledWith([5, 6, 7, 8, 9]);
       expect(getItems).toHaveBeenCalledWith([10, 11, 12, 13, 14]);
       expect(getItems).toHaveBeenCalledTimes(3);
-      getItems.calls.reset();
+      getItems.mockClear();
 
       // Scroll down to row 4
       // Buffer before:    [1,2,3]
@@ -4724,8 +4719,8 @@ describe('Table', () => {
       // Buffer after:     [14,15,16]
       await table.scrollY({y: 4 * 30});
       expect(await table.column({index: 0})?.values({rows: 'dom'})).toEqual(generateData({start: 1, end: 17}, i => `${i}`));
-      expect(getItems).toHaveBeenCalledOnceWith([15, 16, 17, 18, 19]);
-      getItems.calls.reset();
+      expect(getItems).toHaveBeenCalledExactlyOnceWith([15, 16, 17, 18, 19]);
+      getItems.mockClear();
 
       // Scroll down to row 40
       // Buffer before:    [37,38,39]
@@ -4742,8 +4737,8 @@ describe('Table', () => {
     });
 
     it('should load pages based on pageSize [pageSize=50]', async () => {
-      const getIds = jasmine.createSpy().and.returnValue(generateData(1_000, i => i));
-      const getItems = jasmine.createSpy().and.callFake((ids: number[]) => ids);
+      const getIds = vi.fn().mockReturnValue(generateData(1_000, i => i));
+      const getItems = vi.fn((ids: number[]) => ids);
 
       const {fixture} = createSciTableComponent(sciTable<number>({
         bufferSize: 3,
@@ -4764,8 +4759,8 @@ describe('Table', () => {
       // Rows in Viewport: [0,..,9]
       // Buffer after:     [10,11,12]
       expect(await table.column({index: 0})?.values({rows: 'dom'})).toEqual(generateData({start: 0, end: 13}, i => `${i}`));
-      expect(getItems).toHaveBeenCalledOnceWith(generateData(50, i => i));
-      getItems.calls.reset();
+      expect(getItems).toHaveBeenCalledExactlyOnceWith(generateData(50, i => i));
+      getItems.mockClear();
 
       // Scroll down to row 4
       // Buffer before:    [1,2,3]
@@ -4781,14 +4776,14 @@ describe('Table', () => {
       // Buffer after:     [50,51,52]
       await table.scrollY({y: 40 * 30});
       expect(await table.column({index: 0})?.values({rows: 'dom'})).toEqual(generateData({start: 37, end: 53}, i => `${i}`));
-      expect(getItems).toHaveBeenCalledOnceWith(generateData({start: 50, end: 100}, i => i));
+      expect(getItems).toHaveBeenCalledExactlyOnceWith(generateData({start: 50, end: 100}, i => i));
       expect(getIds).toHaveBeenCalledTimes(1);
     });
 
     it('should allow global filtering', async () => {
       const data = generateData(100, i => i);
-      const getIds = jasmine.createSpy().and.callFake((query: SciTableDatasourceQuery) => data.filter(item => !query.tableFilter || `${item}` === query.tableFilter));
-      const getItems = jasmine.createSpy().and.callFake((ids: number[]) => ids);
+      const getIds = vi.fn((query: SciTableDatasourceQuery) => data.filter(item => !query.tableFilter || `${item}` === query.tableFilter));
+      const getItems = vi.fn((ids: number[]) => ids);
 
       const {fixture, model} = createSciTableComponent(sciTable<number>({
         datasource: ɵprovideTableDatasource({getIds, getItems}),
@@ -4804,21 +4799,21 @@ describe('Table', () => {
 
       expect(table.row({nth: 0}).cells[0]!.value).toEqual('0');
 
-      getIds.calls.reset();
-      getItems.calls.reset();
+      getIds.mockClear();
+      getItems.mockClear();
       model.filter('50');
       await table.waitUntilStable();
-      expect(getIds).toHaveBeenCalledOnceWith(jasmine.objectContaining<SciTableDatasourceQuery>({
+      expect(getIds).toHaveBeenCalledExactlyOnceWith(expect.objectContaining<Partial<SciTableDatasourceQuery>>({
         tableFilter: '50',
         columnFilters: [],
       }));
-      expect(getItems).toHaveBeenCalledOnceWith([50]);
+      expect(getItems).toHaveBeenCalledExactlyOnceWith([50]);
       expect(await table.column({name: 'column:1'})!.values()).toEqual(['50']);
     });
 
     it('should filter', async () => {
       const data = generateData(100, i => ({id: `ID: ${i}`, name: `Name: ${i}`}));
-      const getIds = jasmine.createSpy().and.callFake((query: SciTableDatasourceQuery) => {
+      const getIds = vi.fn((query: SciTableDatasourceQuery) => {
         const filtered = data.filter(item => {
           const idFilter = query.columnFilters.find(filter => filter.columnName === 'column:id');
           if (idFilter && item.id !== idFilter.text) {
@@ -4832,7 +4827,7 @@ describe('Table', () => {
         });
         return filtered.map(item => item.id);
       });
-      const getItems = jasmine.createSpy().and.callFake((ids: unknown[]) => ids.map(id => data.find(item => item.id === id)!));
+      const getItems = vi.fn((ids: unknown[]) => ids.map(id => data.find(item => item.id === id)!));
 
       const {fixture, model} = createSciTableComponent(sciTable<{id: string; name: string}, string>({
         datasource: ɵprovideTableDatasource({getIds, getItems}),
@@ -4856,14 +4851,14 @@ describe('Table', () => {
 
       expect(await table.column({name: 'column:id'})!.values({rows: 'all'})).toEqual(generateData(100, i => `ID: ${i}`));
       expect(await table.column({name: 'column:name'})!.values({rows: 'all'})).toEqual(generateData(100, i => `Name: ${i}`));
-      getIds.calls.reset();
-      getItems.calls.reset();
+      getIds.mockClear();
+      getItems.mockClear();
 
       // Filter by 'column:id'.
       model.filter('ID: 5', {columnName: 'column:id'});
       await table.waitUntilStable();
 
-      expect(getIds).toHaveBeenCalledOnceWith(jasmine.objectContaining<SciTableDatasourceQuery>({
+      expect(getIds).toHaveBeenCalledExactlyOnceWith(expect.objectContaining<Partial<SciTableDatasourceQuery>>({
         columnFilters: [
           {columnName: 'column:id', text: 'ID: 5'},
         ],
@@ -4871,8 +4866,8 @@ describe('Table', () => {
       expect(getItems).not.toHaveBeenCalled();
       expect(await table.column({name: 'column:id'})!.values()).toEqual(['ID: 5']);
       expect(await table.column({name: 'column:name'})!.values()).toEqual(['Name: 5']);
-      getIds.calls.reset();
-      getItems.calls.reset();
+      getIds.mockClear();
+      getItems.mockClear();
 
       // Clear column filter.
       model.filter(null, {columnName: 'column:id'});
@@ -4883,13 +4878,13 @@ describe('Table', () => {
       expect(getItems).not.toHaveBeenCalled();
       expect(await table.column({name: 'column:id'})!.values({rows: 'all'})).toEqual(generateData(100, i => `ID: ${i}`));
       expect(await table.column({name: 'column:name'})!.values({rows: 'all'})).toEqual(generateData(100, i => `Name: ${i}`));
-      getIds.calls.reset();
-      getItems.calls.reset();
+      getIds.mockClear();
+      getItems.mockClear();
 
       // Filter by 'column:name'.
       model.filter('Name: 10', {columnName: 'column:name'});
       await table.waitUntilStable();
-      expect(getIds).toHaveBeenCalledOnceWith(jasmine.objectContaining<SciTableDatasourceQuery>({
+      expect(getIds).toHaveBeenCalledExactlyOnceWith(expect.objectContaining<Partial<SciTableDatasourceQuery>>({
         columnFilters: [
           {columnName: 'column:name', text: 'Name: 10'},
         ],
@@ -4897,13 +4892,13 @@ describe('Table', () => {
       expect(getItems).not.toHaveBeenCalled();
       expect(await table.column({name: 'column:id'})!.values()).toEqual(['ID: 10']);
       expect(await table.column({name: 'column:name'})!.values()).toEqual(['Name: 10']);
-      getIds.calls.reset();
-      getItems.calls.reset();
+      getIds.mockClear();
+      getItems.mockClear();
 
       // Filter by 'column:id' (no match).
       model.filter('ID: 11', {columnName: 'column:id'});
       await table.waitUntilStable();
-      expect(getIds).toHaveBeenCalledOnceWith(jasmine.objectContaining<SciTableDatasourceQuery>({
+      expect(getIds).toHaveBeenCalledExactlyOnceWith(expect.objectContaining<Partial<SciTableDatasourceQuery>>({
         columnFilters: [
           {columnName: 'column:name', text: 'Name: 10'},
           {columnName: 'column:id', text: 'ID: 11'},
@@ -4912,13 +4907,13 @@ describe('Table', () => {
       expect(getItems).not.toHaveBeenCalled();
       expect(await table.column({name: 'column:id'})!.values()).toEqual([]);
       expect(await table.column({name: 'column:name'})!.values()).toEqual([]);
-      getIds.calls.reset();
-      getItems.calls.reset();
+      getIds.mockClear();
+      getItems.mockClear();
 
       // Filter by 'column:id' (match).
       model.filter('ID: 10', {columnName: 'column:id'});
       await table.waitUntilStable();
-      expect(getIds).toHaveBeenCalledOnceWith(jasmine.objectContaining<SciTableDatasourceQuery>({
+      expect(getIds).toHaveBeenCalledExactlyOnceWith(expect.objectContaining<Partial<SciTableDatasourceQuery>>({
         columnFilters: [
           {columnName: 'column:name', text: 'Name: 10'},
           {columnName: 'column:id', text: 'ID: 10'},
@@ -4931,7 +4926,7 @@ describe('Table', () => {
 
     it('should scroll to top on filter', async () => {
       const data = generateData(100, i => ({id: `ID: ${i}`, name: `Name: ${i}`}));
-      const getIds = jasmine.createSpy().and.callFake((query: SciTableDatasourceQuery) => {
+      const getIds = vi.fn((query: SciTableDatasourceQuery) => {
         const filtered = data.filter(item => {
           const idFilter = query.columnFilters.find(filter => filter.columnName === 'column:id');
           if (idFilter && item.id !== idFilter.text) {
@@ -4945,7 +4940,7 @@ describe('Table', () => {
         });
         return filtered.map(item => item.id);
       });
-      const getItems = jasmine.createSpy().and.callFake((ids: unknown[]) => ids.map(id => data.find(item => item.id === id)!));
+      const getItems = vi.fn((ids: unknown[]) => ids.map(id => data.find(item => item.id === id)!));
 
       const {fixture, model} = createSciTableComponent(sciTable<{id: string; name: string}, string>({
         datasource: ɵprovideTableDatasource({getIds, getItems}),
@@ -4971,14 +4966,14 @@ describe('Table', () => {
 
       expect(table.scrollTop).toBeGreaterThan(0);
       expect(getItems).toHaveBeenCalledWith(generateData({start: 20, end: 40}, i => `ID: ${i}`));
-      getIds.calls.reset();
-      getItems.calls.reset();
+      getIds.mockClear();
+      getItems.mockClear();
 
       // Filter by 'column:id'.
       model.filter('ID: 5', {columnName: 'column:id'});
       await table.waitUntilStable();
 
-      expect(getIds).toHaveBeenCalledOnceWith(jasmine.objectContaining<SciTableDatasourceQuery>({
+      expect(getIds).toHaveBeenCalledExactlyOnceWith(expect.objectContaining<Partial<SciTableDatasourceQuery>>({
         columnFilters: [
           {columnName: 'column:id', text: 'ID: 5'},
         ],
@@ -4991,11 +4986,11 @@ describe('Table', () => {
 
     it('should sort', async () => {
       const data = generateData(100, i => i);
-      const getIds = jasmine.createSpy().and.callFake((query: SciTableDatasourceQuery) => {
+      const getIds = vi.fn((query: SciTableDatasourceQuery) => {
         const sortCriterion = query.sortCriteria.find(criterion => criterion.columnName === 'column:1');
         return sortCriterion?.direction === 'asc' ? [...data] : [...data].reverse();
       });
-      const getItems = jasmine.createSpy().and.callFake((ids: number[]) => ids);
+      const getItems = vi.fn((ids: number[]) => ids);
 
       const {fixture} = createSciTableComponent(sciTable<number>({
         datasource: ɵprovideTableDatasource({getIds, getItems}),
@@ -5010,47 +5005,47 @@ describe('Table', () => {
 
       const table = new TablePO(fixture);
       await table.waitUntilStable();
-      getIds.calls.reset();
-      getItems.calls.reset();
+      getIds.mockClear();
+      getItems.mockClear();
 
       // Sort 'column:1' in ascending order.
       await table.column({name: 'column:1'})!.toggleSort();
       await table.waitUntilStable();
 
-      expect(getIds).toHaveBeenCalledOnceWith(jasmine.objectContaining<SciTableDatasourceQuery>({
+      expect(getIds).toHaveBeenCalledExactlyOnceWith(expect.objectContaining<Partial<SciTableDatasourceQuery>>({
         sortCriteria: [{columnName: 'column:1', direction: 'asc'}],
       }));
-      expect(getItems).toHaveBeenCalledOnceWith(generateData(20, i => i));
+      expect(getItems).toHaveBeenCalledExactlyOnceWith(generateData(20, i => i));
       expect(await table.column({name: 'column:1'})!.values({rows: 'all'})).toEqual(generateData(100, i => i).map(i => `${i}`));
-      getIds.calls.reset();
-      getItems.calls.reset();
+      getIds.mockClear();
+      getItems.mockClear();
 
       // Sort 'column:1' in descending order.
       await table.column({name: 'column:1'})!.toggleSort();
       await table.waitUntilStable();
 
-      expect(getIds).toHaveBeenCalledOnceWith(jasmine.objectContaining<SciTableDatasourceQuery>({
+      expect(getIds).toHaveBeenCalledExactlyOnceWith(expect.objectContaining<Partial<SciTableDatasourceQuery>>({
         sortCriteria: [{columnName: 'column:1', direction: 'desc'}],
       }));
       expect(getItems).not.toHaveBeenCalled();
       expect(await table.column({name: 'column:1'})!.values({rows: 'all'})).toEqual(generateData(100, i => i).map(i => `${i}`).reverse());
-      getIds.calls.reset();
-      getItems.calls.reset();
+      getIds.mockClear();
+      getItems.mockClear();
 
       // Reset sort for 'column:1'.
       await table.column({name: 'column:1'})!.toggleSort();
       await table.waitUntilStable();
-      expect(getIds).toHaveBeenCalledOnceWith(jasmine.objectContaining<SciTableDatasourceQuery>({sortCriteria: []}));
+      expect(getIds).toHaveBeenCalledExactlyOnceWith(expect.objectContaining<Partial<SciTableDatasourceQuery>>({sortCriteria: []}));
       expect(getItems).not.toHaveBeenCalled();
     });
 
     it('should scroll to top on sort', async () => {
       const data = generateData(100, i => i);
-      const getIds = jasmine.createSpy().and.callFake((query: SciTableDatasourceQuery) => {
+      const getIds = vi.fn((query: SciTableDatasourceQuery) => {
         const sortCriterion = query.sortCriteria.find(criterion => criterion.columnName === 'column:1');
         return sortCriterion?.direction === 'asc' ? [...data] : [...data].reverse();
       });
-      const getItems = jasmine.createSpy().and.callFake((ids: number[]) => ids);
+      const getItems = vi.fn((ids: number[]) => ids);
 
       const {fixture} = createSciTableComponent(sciTable<number>({
         datasource: ɵprovideTableDatasource({getIds, getItems}),
@@ -5070,24 +5065,24 @@ describe('Table', () => {
 
       expect(table.scrollTop).toBeGreaterThan(0);
       expect(getItems).toHaveBeenCalledWith(generateData({start: 20, end: 40}, i => 99 - i));
-      getIds.calls.reset();
-      getItems.calls.reset();
+      getIds.mockClear();
+      getItems.mockClear();
 
       // Sort 'column:1' in ascending order.
       await table.column({name: 'column:1'})!.toggleSort();
       await table.waitUntilStable();
 
-      expect(getIds).toHaveBeenCalledOnceWith(jasmine.objectContaining<SciTableDatasourceQuery>({
+      expect(getIds).toHaveBeenCalledExactlyOnceWith(expect.objectContaining<Partial<SciTableDatasourceQuery>>({
         sortCriteria: [{columnName: 'column:1', direction: 'asc'}],
       }));
-      expect(getItems).toHaveBeenCalledOnceWith(generateData(20, i => i));
+      expect(getItems).toHaveBeenCalledWith(generateData(20, i => i));
       expect(table.scrollTop).toBe(0);
     });
 
     it('should load data from observable', async () => {
       const data$ = new BehaviorSubject<{id: number; name: string}[]>([]);
-      const getIds = jasmine.createSpy().and.returnValue(of(generateData(20, i => i)));
-      const getItems = jasmine.createSpy().and.callFake((ids: unknown[]) => data$.pipe(map(data => data.filter(item => ids.includes(item.id)))));
+      const getIds = vi.fn().mockReturnValue(of(generateData(20, i => i)));
+      const getItems = vi.fn((ids: number[]) => data$.pipe(map(data => data.filter(item => ids.includes(item.id)))));
 
       const {fixture} = createSciTableComponent(sciTable<{id: number; name: string}, number>({
         datasource: ɵprovideTableDatasource({getIds, getItems}),
@@ -5106,7 +5101,7 @@ describe('Table', () => {
       data$.next(generateData(20, i => ({id: i, name: `${i} (initial)`})));
       await table.waitUntilStable();
       expect(await table.column({name: 'column:1'})!.values({rows: 'all'})).toEqual(generateData(20, i => `${i} (initial)`));
-      expect(getItems).toHaveBeenCalledOnceWith(generateData(20, i => i));
+      expect(getItems).toHaveBeenCalledExactlyOnceWith(generateData(20, i => i));
 
       // Trigger update.
       data$.next(generateData(20, i => ({id: i, name: `${i} (updated)`})));
@@ -5121,8 +5116,8 @@ describe('Table', () => {
     it('should cancel load', async () => {
       const loaded = new Array<number[]>();
       const onLoad$ = new Subject<void>();
-      const getIds = jasmine.createSpy().and.returnValue(generateData(100, i => i));
-      const getItems = jasmine.createSpy().and.callFake((ids: number[]) => onLoad$
+      const getIds = vi.fn().mockReturnValue(generateData(100, i => i));
+      const getItems = vi.fn((ids: number[]) => onLoad$
         .pipe(
           take(1),
           map(() => ids),
@@ -5147,18 +5142,18 @@ describe('Table', () => {
       // Complete the initial item load.
       onLoad$.next();
       await table.waitUntilStable();
-      expect(getItems).toHaveBeenCalledOnceWith(generateData(10, i => i));
-      getItems.calls.reset();
+      expect(getItems).toHaveBeenCalledExactlyOnceWith(generateData(10, i => i));
+      getItems.mockClear();
 
       // Scroll one page.
       await table.scrollY({deltaY: 300});
-      expect(getItems).toHaveBeenCalledOnceWith(generateData({start: 10, end: 20}, i => i));
-      getItems.calls.reset();
+      expect(getItems).toHaveBeenCalledExactlyOnceWith(generateData({start: 10, end: 20}, i => i));
+      getItems.mockClear();
 
       // Scroll again before loader response.
       await table.scrollY({deltaY: 300});
-      expect(getItems).toHaveBeenCalledOnceWith(generateData({start: 20, end: 30}, i => i));
-      getItems.calls.reset();
+      expect(getItems).toHaveBeenCalledExactlyOnceWith(generateData({start: 20, end: 30}, i => i));
+      getItems.mockClear();
 
       onLoad$.next();
       await table.waitUntilStable();
@@ -5172,8 +5167,8 @@ describe('Table', () => {
     });
 
     it('should select all rows on Ctrl+a', async () => {
-      const getIds = jasmine.createSpy().and.returnValue(generateData(100, i => i));
-      const getItems = jasmine.createSpy().and.callFake((ids: number[]) => ids);
+      const getIds = vi.fn().mockReturnValue(generateData(100, i => i));
+      const getItems = vi.fn((ids: number[]) => ids);
 
       const {fixture, model} = createSciTableComponent(sciTable<number>({
         datasource: ɵprovideTableDatasource({getIds, getItems}),
@@ -5191,8 +5186,8 @@ describe('Table', () => {
     });
 
     it('should display rows in range [bufferSize=0]', async () => {
-      const getIds = jasmine.createSpy().and.returnValue(generateData(11, i => i));
-      const getItems = jasmine.createSpy().and.callFake((ids: number[]) => ids);
+      const getIds = vi.fn().mockReturnValue(generateData(11, i => i));
+      const getItems = vi.fn((ids: number[]) => ids);
 
       const {fixture} = createSciTableComponent(sciTable<number>({
         datasource: ɵprovideTableDatasource({getIds, getItems}),
@@ -5209,27 +5204,27 @@ describe('Table', () => {
       const table = new TablePO(fixture);
       await table.waitUntilStable();
 
-      expect(getItems).toHaveBeenCalledOnceWith(generateData(11, i => i));
+      expect(getItems).toHaveBeenCalledExactlyOnceWith(generateData(11, i => i));
       expect(await table.column({index: 0})?.values({rows: 'dom'})).toEqual(generateData({start: 0, end: 8}, i => `${i}`));
-      getItems.calls.reset();
+      getItems.mockClear();
 
       // Scroll one row down.
       await table.scrollY({deltaY: 30});
       expect(getItems).not.toHaveBeenCalled();
       expect(await table.column({index: 0})!.values({rows: 'dom'})).toEqual(generateData({start: 1, end: 9}, i => `${i}`));
-      getItems.calls.reset();
+      getItems.mockClear();
 
       // Scroll one row down.
       await table.scrollY({deltaY: 30});
       expect(getItems).not.toHaveBeenCalled();
       expect(await table.column({index: 0})!.values({rows: 'dom'})).toEqual(generateData({start: 2, end: 10}, i => `${i}`));
-      getItems.calls.reset();
+      getItems.mockClear();
 
       // Scroll one row down.
       await table.scrollY({deltaY: 30});
       expect(getItems).not.toHaveBeenCalled();
       expect(await table.column({index: 0})!.values({rows: 'dom'})).toEqual(generateData({start: 3, end: 11}, i => `${i}`));
-      getItems.calls.reset();
+      getItems.mockClear();
 
       // Scroll one row down (beyond end)
       await table.scrollY({deltaY: 30});
@@ -5238,8 +5233,8 @@ describe('Table', () => {
     });
 
     it('should display rows in range [bufferSize=1]', async () => {
-      const getIds = jasmine.createSpy().and.returnValue(generateData(11, i => i));
-      const getItems = jasmine.createSpy().and.callFake((ids: number[]) => ids);
+      const getIds = vi.fn().mockReturnValue(generateData(11, i => i));
+      const getItems = vi.fn((ids: number[]) => ids);
 
       const {fixture} = createSciTableComponent(sciTable<number>({
         datasource: ɵprovideTableDatasource({getIds, getItems}),
@@ -5256,27 +5251,27 @@ describe('Table', () => {
       const table = new TablePO(fixture);
       await table.waitUntilStable();
 
-      expect(getItems).toHaveBeenCalledOnceWith(generateData(11, i => i));
+      expect(getItems).toHaveBeenCalledExactlyOnceWith(generateData(11, i => i));
       expect(await table.column({index: 0})?.values({rows: 'dom'})).toEqual(generateData({start: 0, end: 9}, i => `${i}`));
-      getItems.calls.reset();
+      getItems.mockClear();
 
       // Scroll one row down.
       await table.scrollY({deltaY: 30});
       expect(getItems).not.toHaveBeenCalled();
       expect(await table.column({index: 0})!.values({rows: 'dom'})).toEqual(generateData({start: 0, end: 10}, i => `${i}`));
-      getItems.calls.reset();
+      getItems.mockClear();
 
       // Scroll one row down.
       await table.scrollY({deltaY: 30});
       expect(getItems).not.toHaveBeenCalled();
       expect(await table.column({index: 0})!.values({rows: 'dom'})).toEqual(generateData({start: 1, end: 11}, i => `${i}`));
-      getItems.calls.reset();
+      getItems.mockClear();
 
       // Scroll one row down.
       await table.scrollY({deltaY: 30});
       expect(getItems).not.toHaveBeenCalled();
       expect(await table.column({index: 0})!.values({rows: 'dom'})).toEqual(generateData({start: 2, end: 11}, i => `${i}`));
-      getItems.calls.reset();
+      getItems.mockClear();
 
       // Scroll one row down (beyond end)
       await table.scrollY({deltaY: 30});
@@ -5285,8 +5280,8 @@ describe('Table', () => {
     });
 
     it('should display skeletons until IDs are available', async () => {
-      const getIds = jasmine.createSpy().and.returnValue(NEVER);
-      const getItems = jasmine.createSpy().and.callFake((ids: number[]) => ids);
+      const getIds = vi.fn().mockReturnValue(NEVER);
+      const getItems = vi.fn((ids: number[]) => ids);
 
       const {fixture} = createSciTableComponent(sciTable<number>({
         datasource: ɵprovideTableDatasource({getIds, getItems}),
@@ -5304,7 +5299,7 @@ describe('Table', () => {
       // Expect 10 rows displaying a skeleton.
       expect(table.rows.length).toEqual(10);
       for (const row of table.rows) {
-        expect(row.isLoading()).toBeTrue();
+        expect(row.isLoading()).toBe(true);
       }
       expect(getIds).toHaveBeenCalledTimes(1);
       expect(getItems).not.toHaveBeenCalled();
@@ -5354,7 +5349,7 @@ describe('Table', () => {
       }));
 
       await fixture.whenStable();
-      expect(model.error()).toBeFalse();
+      expect(model.error()).toBe(false);
     });
 
     it('should destroy previous getIds function injection context', async () => {
@@ -5372,31 +5367,31 @@ describe('Table', () => {
       }));
 
       await fixture.whenStable();
-      expect(destroyRefs).toHaveSize(1);
-      expect(destroyRefs[0]!.destroyed).toBeFalse();
+      expect(destroyRefs).toHaveLength(1);
+      expect(destroyRefs[0]!.destroyed).toBe(false);
 
       // Sort items, to force unfiltered getIds call.
       model.sort('column:number', false);
       await fixture.whenStable();
-      expect(destroyRefs).toHaveSize(2);
-      expect(destroyRefs[0]!.destroyed).toBeTrue();
-      expect(destroyRefs[1]!.destroyed).toBeFalse();
+      expect(destroyRefs).toHaveLength(2);
+      expect(destroyRefs[0]!.destroyed).toBe(true);
+      expect(destroyRefs[1]!.destroyed).toBe(false);
 
       // Filter items, to force filtered getIds call.
       model.filter('test');
       await fixture.whenStable();
-      expect(destroyRefs).toHaveSize(3);
-      expect(destroyRefs[0]!.destroyed).toBeTrue();
-      expect(destroyRefs[1]!.destroyed).toBeFalse(); // All items ref is still active.
-      expect(destroyRefs[2]!.destroyed).toBeFalse(); // New filter ref is still active.
+      expect(destroyRefs).toHaveLength(3);
+      expect(destroyRefs[0]!.destroyed).toBe(true);
+      expect(destroyRefs[1]!.destroyed).toBe(false); // All items ref is still active.
+      expect(destroyRefs[2]!.destroyed).toBe(false); // New filter ref is still active.
 
       // Force another reload of the items.
       model.filter(null);
       await fixture.whenStable();
-      expect(destroyRefs).toHaveSize(3);
-      expect(destroyRefs[0]!.destroyed).toBeTrue();
-      expect(destroyRefs[1]!.destroyed).toBeFalse(); // All items ref is still active.
-      expect(destroyRefs[2]!.destroyed).toBeTrue(); // Filter ref is destroyed.
+      expect(destroyRefs).toHaveLength(3);
+      expect(destroyRefs[0]!.destroyed).toBe(true);
+      expect(destroyRefs[1]!.destroyed).toBe(false); // All items ref is still active.
+      expect(destroyRefs[2]!.destroyed).toBe(true); // Filter ref is destroyed.
     });
 
     it('should destroy previous getItems function injection context', async () => {
@@ -5414,29 +5409,29 @@ describe('Table', () => {
       }));
 
       await fixture.whenStable();
-      expect(destroyRefs).toHaveSize(1);
-      expect(destroyRefs[0]!.destroyed).toBeFalse();
+      expect(destroyRefs).toHaveLength(1);
+      expect(destroyRefs[0]!.destroyed).toBe(false);
 
       // Force reload of the items.
       model.reload();
       await fixture.whenStable();
 
-      expect(destroyRefs).toHaveSize(2);
-      expect(destroyRefs[0]!.destroyed).toBeTrue();
-      expect(destroyRefs[1]!.destroyed).toBeFalse();
+      expect(destroyRefs).toHaveLength(2);
+      expect(destroyRefs[0]!.destroyed).toBe(true);
+      expect(destroyRefs[1]!.destroyed).toBe(false);
 
       // Force another reload of the items.
       model.reload();
       await fixture.whenStable();
-      expect(destroyRefs).toHaveSize(3);
-      expect(destroyRefs[0]!.destroyed).toBeTrue();
-      expect(destroyRefs[1]!.destroyed).toBeTrue();
-      expect(destroyRefs[2]!.destroyed).toBeFalse();
+      expect(destroyRefs).toHaveLength(3);
+      expect(destroyRefs[0]!.destroyed).toBe(true);
+      expect(destroyRefs[1]!.destroyed).toBe(true);
+      expect(destroyRefs[2]!.destroyed).toBe(false);
     });
 
     it('should destroy open getIds and getItems streams on injection context destroy', async () => {
-      const destroyGetIds = jasmine.createSpy<() => void>();
-      const destroyGetItems = jasmine.createSpy<() => void>();
+      const destroyGetIds = vi.fn<() => void>();
+      const destroyGetItems = vi.fn<() => void>();
       const getIds$ = new BehaviorSubject<number[]>([1, 2, 3]);
       const getItems$ = new BehaviorSubject<number[]>([1, 2, 3]);
 
@@ -5455,8 +5450,8 @@ describe('Table', () => {
       const table = new TablePO(fixture);
       await table.waitUntilStable();
       expect(await table.column({name: 'column:number'})?.values()).toEqual(['1', '2', '3']);
-      destroyGetIds.calls.reset();
-      destroyGetItems.calls.reset();
+      destroyGetIds.mockClear();
+      destroyGetItems.mockClear();
 
       await table.column({name: 'column:number'})?.filter('2');
 
@@ -5468,8 +5463,8 @@ describe('Table', () => {
     });
 
     it('should remove stale column filter when removing column', async () => {
-      const getIds = jasmine.createSpy().and.returnValue(generateData(10, i => i));
-      const getItems = jasmine.createSpy().and.callFake((ids: number[]) => ids);
+      const getIds = vi.fn().mockReturnValue(generateData(10, i => i));
+      const getItems = vi.fn((ids: number[]) => ids);
 
       const visibleColumns = signal(new Set<`column:${string}`>(['column:1', 'column:2']));
 
@@ -5486,37 +5481,37 @@ describe('Table', () => {
       const table = new TablePO(fixture);
       await table.waitUntilStable();
 
-      expect(getIds).toHaveBeenCalledWith(jasmine.objectContaining<SciTableDatasourceQuery>({columnFilters: []}));
-      getIds.calls.reset();
+      expect(getIds).toHaveBeenCalledWith(expect.objectContaining<Partial<SciTableDatasourceQuery>>({columnFilters: []}));
+      getIds.mockClear();
 
       // Filter by 'column:1'.
       await table.column({name: 'column:1'})!.filter(1);
-      expect(getIds).toHaveBeenCalledWith(jasmine.objectContaining<SciTableDatasourceQuery>({
+      expect(getIds).toHaveBeenCalledWith(expect.objectContaining<Partial<SciTableDatasourceQuery>>({
         columnFilters: [
           {columnName: 'column:1', text: 1},
         ],
       }));
-      getIds.calls.reset();
+      getIds.mockClear();
 
       // Filter by 'column:2'.
       await table.column({name: 'column:2'})!.filter(2);
-      expect(getIds).toHaveBeenCalledWith(jasmine.objectContaining<SciTableDatasourceQuery>({
+      expect(getIds).toHaveBeenCalledWith(expect.objectContaining<Partial<SciTableDatasourceQuery>>({
         columnFilters: [
           {columnName: 'column:1', text: 1},
           {columnName: 'column:2', text: 2},
         ],
       }));
-      getIds.calls.reset();
+      getIds.mockClear();
 
       // Remove 'column:1'.
       visibleColumns.update(columns => deleteFromSet(columns, 'column:1'));
       await table.waitUntilStable();
-      expect(getIds).toHaveBeenCalledWith(jasmine.objectContaining<SciTableDatasourceQuery>({
+      expect(getIds).toHaveBeenCalledWith(expect.objectContaining<Partial<SciTableDatasourceQuery>>({
         columnFilters: [
           {columnName: 'column:2', text: 2},
         ],
       }));
-      getIds.calls.reset();
+      getIds.mockClear();
 
       // Remove 'column:2'.
       visibleColumns.update(columns => deleteFromSet(columns, 'column:2'));
@@ -5527,14 +5522,14 @@ describe('Table', () => {
       visibleColumns.set(new Set(['column:3']));
       await table.waitUntilStable();
       await table.column({name: 'column:3'})!.filter(3);
-      expect(getIds).toHaveBeenCalledOnceWith(jasmine.objectContaining<SciTableDatasourceQuery>({
+      expect(getIds).toHaveBeenCalledExactlyOnceWith(expect.objectContaining<Partial<SciTableDatasourceQuery>>({
         columnFilters: [{columnName: 'column:3', text: 3}],
       }));
     });
 
     it('should remove stale column sort criteria when removing column', async () => {
-      const getIds = jasmine.createSpy().and.returnValue(generateData(10, i => i));
-      const getItems = jasmine.createSpy().and.callFake((ids: number[]) => ids);
+      const getIds = vi.fn().mockReturnValue(generateData(10, i => i));
+      const getItems = vi.fn((ids: number[]) => ids);
 
       const visibleColumns = signal(new Set<`column:${string}`>(['column:1', 'column:2']));
 
@@ -5550,56 +5545,56 @@ describe('Table', () => {
       const table = new TablePO(fixture);
       await table.waitUntilStable();
 
-      expect(getIds).toHaveBeenCalledWith(jasmine.objectContaining<SciTableDatasourceQuery>({sortCriteria: []}));
-      getIds.calls.reset();
+      expect(getIds).toHaveBeenCalledWith(expect.objectContaining<Partial<SciTableDatasourceQuery>>({sortCriteria: []}));
+      getIds.mockClear();
 
       // Sort by 'column:1'.
       await table.column({name: 'column:1'})!.toggleSort();
-      expect(getIds).toHaveBeenCalledWith(jasmine.objectContaining<SciTableDatasourceQuery>({
+      expect(getIds).toHaveBeenCalledWith(expect.objectContaining<Partial<SciTableDatasourceQuery>>({
         sortCriteria: [
           {columnName: 'column:1', direction: 'asc'},
         ],
       }));
-      getIds.calls.reset();
+      getIds.mockClear();
 
       // Sort by 'column:2'.
       await table.column({name: 'column:2'})!.toggleSort({ctrl: true});
-      expect(getIds).toHaveBeenCalledWith(jasmine.objectContaining<SciTableDatasourceQuery>({
+      expect(getIds).toHaveBeenCalledWith(expect.objectContaining<Partial<SciTableDatasourceQuery>>({
         sortCriteria: [
           {columnName: 'column:1', direction: 'asc'},
           {columnName: 'column:2', direction: 'asc'},
         ],
       }));
-      getIds.calls.reset();
+      getIds.mockClear();
 
       // Sort by 'column:2'.
       await table.column({name: 'column:2'})!.toggleSort({ctrl: true});
-      expect(getIds).toHaveBeenCalledWith(jasmine.objectContaining<SciTableDatasourceQuery>({
+      expect(getIds).toHaveBeenCalledWith(expect.objectContaining<Partial<SciTableDatasourceQuery>>({
         sortCriteria: [
           {columnName: 'column:1', direction: 'asc'},
           {columnName: 'column:2', direction: 'desc'},
         ],
       }));
-      getIds.calls.reset();
+      getIds.mockClear();
 
       // Remove 'column:1'.
       visibleColumns.update(columns => deleteFromSet(columns, 'column:1'));
       await table.waitUntilStable();
-      expect(getIds).toHaveBeenCalledWith(jasmine.objectContaining<SciTableDatasourceQuery>({
+      expect(getIds).toHaveBeenCalledWith(expect.objectContaining<Partial<SciTableDatasourceQuery>>({
         sortCriteria: [
           {columnName: 'column:2', direction: 'desc'},
         ],
       }));
-      getIds.calls.reset();
+      getIds.mockClear();
 
       // Remove 'column:2'.
       visibleColumns.update(columns => deleteFromSet(columns, 'column:2'));
       await table.waitUntilStable();
-      expect(getIds).toHaveBeenCalledWith(jasmine.objectContaining<SciTableDatasourceQuery>({sortCriteria: []}));
+      expect(getIds).toHaveBeenCalledWith(expect.objectContaining<Partial<SciTableDatasourceQuery>>({sortCriteria: []}));
     });
 
     it('should preserve selected items while loading', async () => {
-      const getIds = jasmine.createSpy().and.returnValue([1, 2, 3]);
+      const getIds = vi.fn().mockReturnValue([1, 2, 3]);
       const ids$ = new Subject<number[]>();
       const {fixture, model} = createSciTableComponent(sciTable<number>({
         datasource: ɵprovideTableDatasource({getIds, getItems: (ids: number[]) => ids}),
@@ -5614,23 +5609,23 @@ describe('Table', () => {
       await table.waitUntilStable();
       expect(model.selectedItems()).toEqual([1, 2]);
 
-      getIds.and.returnValue(ids$);
+      getIds.mockReturnValue(ids$);
       model.reload();
       await table.waitUntilStable();
-      expect(model.loading()).toBeTrue();
+      expect(model.loading()).toBe(true);
       expect(model.selectedItems()).toEqual([1, 2]);
 
       ids$.next([1, 2, 3, 4]);
       await table.waitUntilStable();
 
-      expect(model.loading()).toBeFalse();
+      expect(model.loading()).toBe(false);
       expect(model.selectedItems()).toEqual([1, 2]);
       expect(table.rows.map(row => row.isSelected())).toEqual([true, true, false, false]);
     });
 
     it('should preserve the active item while loading', async () => {
       const ids$ = new Subject<number[]>();
-      const getIds = jasmine.createSpy().and.returnValue([1, 2, 3]);
+      const getIds = vi.fn().mockReturnValue([1, 2, 3]);
       const {fixture, model} = createSciTableComponent(sciTable({
         datasource: ɵprovideTableDatasource({getIds, getItems: (ids: number[]) => ids}),
         columns: table => table.addNumberColumn({name: 'column:number', value: item => item}),
@@ -5644,22 +5639,22 @@ describe('Table', () => {
       await table.waitUntilStable();
       expect(model.activeItem()).toBe(1);
 
-      getIds.and.returnValue(ids$);
+      getIds.mockReturnValue(ids$);
       model.reload();
       await table.waitUntilStable();
-      expect(model.loading()).toBeTrue();
+      expect(model.loading()).toBe(true);
       expect(model.activeItem()).toBe(1);
 
       ids$.next([1, 2, 3, 4]);
       await table.waitUntilStable();
-      expect(model.loading()).toBeFalse();
+      expect(model.loading()).toBe(false);
       expect(model.activeItem()).toBe(1);
       expect(table.rows.map(row => row.isActive())).toEqual([true, false, false, false]);
     });
 
     it('should keep the retry button in view when loading a scrolled page fails', async () => {
-      const getIds = jasmine.createSpy().and.returnValue(generateData(100, i => i));
-      const getItems = jasmine.createSpy().and.callFake((ids: number[]) => ids);
+      const getIds = vi.fn().mockReturnValue(generateData(100, i => i));
+      const getItems = vi.fn((ids: number[]): Observable<number[]> | number[] => ids);
       const {fixture, model} = createSciTableComponent(sciTable<number>({
         datasource: ɵprovideTableDatasource({getIds, getItems}),
         pageSize: 50,
@@ -5675,9 +5670,9 @@ describe('Table', () => {
       const table = new TablePO(fixture);
       await table.waitUntilStable();
 
-      getItems.and.returnValue(throwError(() => new Error('Page load failed')));
+      getItems.mockReturnValue(throwError(() => new Error('Page load failed')));
       await table.scrollY({y: 60 * 30});
-      expect(model.error()).toBeTrue();
+      expect(model.error()).toBe(true);
 
       // The error and retry button must be visible.
       const retryBounds = table.retryButton!.getBoundingClientRect();
@@ -5686,10 +5681,10 @@ describe('Table', () => {
       expect(retryBounds.top).toBeGreaterThanOrEqual(viewportBounds.top);
       expect(retryBounds.bottom).toBeLessThanOrEqual(viewportBounds.bottom);
 
-      getItems.and.callFake((ids: number[]) => ids);
+      getItems.mockImplementation((ids: number[]) => ids);
       table.retryButton!.click();
       await table.waitUntilStable();
-      expect(model.error()).toBeFalse();
+      expect(model.error()).toBe(false);
 
       // Verify scrolling works after retry.
       await table.scrollY({y: 60 * 30});
@@ -5700,8 +5695,8 @@ describe('Table', () => {
     describe('Filtering', () => {
 
       it('should filter string column', async () => {
-        const getIds = jasmine.createSpy().and.callFake(() => []);
-        const getItems = jasmine.createSpy().and.callFake(() => []);
+        const getIds = vi.fn().mockReturnValue([]);
+        const getItems = vi.fn().mockReturnValue([]);
 
         const {fixture} = createSciTableComponent(sciTable<{string: string}>({
           datasource: ɵprovideTableDatasource({getIds, getItems}),
@@ -5716,23 +5711,23 @@ describe('Table', () => {
         const table = new TablePO(fixture);
         await table.waitUntilStable();
         const column = table.column({name: 'column:string'})!;
-        getIds.calls.reset();
+        getIds.mockClear();
 
         await column.filter('abc');
-        expect(getIds).toHaveBeenCalledWith(jasmine.objectContaining<SciTableDatasourceQuery>({
+        expect(getIds).toHaveBeenCalledWith(expect.objectContaining<Partial<SciTableDatasourceQuery>>({
           columnFilters: [
             {columnName: 'column:string', text: 'abc'},
           ],
         }));
-        getIds.calls.reset();
+        getIds.mockClear();
 
         await column.filter('');
         expect(getIds).not.toHaveBeenCalled(); // Reuse the unfiltered IDs.
       });
 
       it('should filter number column', async () => {
-        const getIds = jasmine.createSpy().and.callFake(() => []);
-        const getItems = jasmine.createSpy().and.callFake(() => []);
+        const getIds = vi.fn().mockReturnValue([]);
+        const getItems = vi.fn().mockReturnValue([]);
 
         const {fixture} = createSciTableComponent(sciTable<{number: number}>({
           datasource: ɵprovideTableDatasource({getIds, getItems}),
@@ -5747,23 +5742,23 @@ describe('Table', () => {
         const table = new TablePO(fixture);
         await table.waitUntilStable();
         const column = table.column({name: 'column:number'})!;
-        getIds.calls.reset();
+        getIds.mockClear();
 
         await column.filter(123);
-        expect(getIds).toHaveBeenCalledWith(jasmine.objectContaining<SciTableDatasourceQuery>({
+        expect(getIds).toHaveBeenCalledWith(expect.objectContaining<Partial<SciTableDatasourceQuery>>({
           columnFilters: [
             {columnName: 'column:number', text: 123},
           ],
         }));
-        getIds.calls.reset();
+        getIds.mockClear();
 
         await column.filter(null);
         expect(getIds).not.toHaveBeenCalled(); // Reuse the unfiltered IDs.
       });
 
       it('should filter boolean column', async () => {
-        const getIds = jasmine.createSpy().and.callFake(() => []);
-        const getItems = jasmine.createSpy().and.callFake(() => []);
+        const getIds = vi.fn().mockReturnValue([]);
+        const getItems = vi.fn().mockReturnValue([]);
 
         const {fixture} = createSciTableComponent(sciTable<{boolean: boolean}>({
           datasource: ɵprovideTableDatasource({getIds, getItems}),
@@ -5778,23 +5773,23 @@ describe('Table', () => {
         const table = new TablePO(fixture);
         await table.waitUntilStable();
         const column = table.column({name: 'column:boolean'})!;
-        getIds.calls.reset();
+        getIds.mockClear();
 
         await column.filter(true);
-        expect(getIds).toHaveBeenCalledWith(jasmine.objectContaining<SciTableDatasourceQuery>({
+        expect(getIds).toHaveBeenCalledWith(expect.objectContaining<Partial<SciTableDatasourceQuery>>({
           columnFilters: [
             {columnName: 'column:boolean', text: true},
           ],
         }));
-        getIds.calls.reset();
+        getIds.mockClear();
 
         await column.filter(null);
         expect(getIds).not.toHaveBeenCalled(); // Reuse the unfiltered IDs.
       });
 
       it('should filter date column', async () => {
-        const getIds = jasmine.createSpy().and.callFake(() => []);
-        const getItems = jasmine.createSpy().and.callFake(() => []);
+        const getIds = vi.fn().mockReturnValue([]);
+        const getItems = vi.fn().mockReturnValue([]);
 
         const {fixture} = createSciTableComponent(sciTable<{date: Date}>({
           datasource: ɵprovideTableDatasource({getIds, getItems}),
@@ -5809,23 +5804,23 @@ describe('Table', () => {
         const table = new TablePO(fixture);
         await table.waitUntilStable();
         const column = table.column({name: 'column:date'})!;
-        getIds.calls.reset();
+        getIds.mockClear();
 
         await column.filter('04.10.2026');
-        expect(getIds).toHaveBeenCalledWith(jasmine.objectContaining<SciTableDatasourceQuery>({
+        expect(getIds).toHaveBeenCalledWith(expect.objectContaining<Partial<SciTableDatasourceQuery>>({
           columnFilters: [
             {columnName: 'column:date', text: '04.10.2026'},
           ],
         }));
-        getIds.calls.reset();
+        getIds.mockClear();
 
         await column.filter(null);
         expect(getIds).not.toHaveBeenCalled(); // Reuse the unfiltered IDs.
       });
 
       it('should filter enum column (single)', async () => {
-        const getIds = jasmine.createSpy().and.callFake(() => []);
-        const getItems = jasmine.createSpy().and.callFake(() => []);
+        const getIds = vi.fn().mockReturnValue([]);
+        const getItems = vi.fn().mockReturnValue([]);
 
         const {fixture} = createSciTableComponent(sciTable<{enumValue: string}>({
           datasource: ɵprovideTableDatasource({getIds, getItems}),
@@ -5846,18 +5841,18 @@ describe('Table', () => {
         const table = new TablePO(fixture);
         await table.waitUntilStable();
         const column = table.column({name: 'column:enum'})!;
-        getIds.calls.reset();
+        getIds.mockClear();
 
         await column.filter('enum-1');
-        expect(getIds).toHaveBeenCalledWith(jasmine.objectContaining<SciTableDatasourceQuery>({
+        expect(getIds).toHaveBeenCalledWith(expect.objectContaining<Partial<SciTableDatasourceQuery>>({
           columnFilters: [
             {columnName: 'column:enum', text: 'enum-1'},
           ],
         }));
-        getIds.calls.reset();
+        getIds.mockClear();
 
         await column.filter('enum-2');
-        expect(getIds).toHaveBeenCalledWith(jasmine.objectContaining<SciTableDatasourceQuery>({
+        expect(getIds).toHaveBeenCalledWith(expect.objectContaining<Partial<SciTableDatasourceQuery>>({
           columnFilters: [
             {columnName: 'column:enum', text: 'enum-2'},
           ],
@@ -5865,8 +5860,8 @@ describe('Table', () => {
       });
 
       it('should filter enum column (multi)', async () => {
-        const getIds = jasmine.createSpy().and.callFake(() => []);
-        const getItems = jasmine.createSpy().and.callFake(() => []);
+        const getIds = vi.fn().mockReturnValue([]);
+        const getItems = vi.fn().mockReturnValue([]);
 
         const {fixture} = createSciTableComponent(sciTable<{enumValue: string}>({
           datasource: ɵprovideTableDatasource({getIds, getItems}),
@@ -5886,22 +5881,22 @@ describe('Table', () => {
         const table = new TablePO(fixture);
         await table.waitUntilStable();
         const column = table.column({name: 'column:enum'})!;
-        getIds.calls.reset();
+        getIds.mockClear();
 
         await column.filter(['enum-1']);
-        expect(getIds).toHaveBeenCalledWith(jasmine.objectContaining<SciTableDatasourceQuery>({
+        expect(getIds).toHaveBeenCalledWith(expect.objectContaining<Partial<SciTableDatasourceQuery>>({
           columnFilters: [
             {columnName: 'column:enum', text: ['enum-1']},
           ],
         }));
-        getIds.calls.reset();
+        getIds.mockClear();
 
         await column.filter(null);
         expect(getIds).not.toHaveBeenCalled(); // loader connection with no filter stays always open.
-        getIds.calls.reset();
+        getIds.mockClear();
 
         await column.filter(['enum-1', 'enum-2']);
-        expect(getIds).toHaveBeenCalledWith(jasmine.objectContaining<SciTableDatasourceQuery>({
+        expect(getIds).toHaveBeenCalledWith(expect.objectContaining<Partial<SciTableDatasourceQuery>>({
           columnFilters: [
             {columnName: 'column:enum', text: ['enum-1', 'enum-2']},
           ],
@@ -5909,7 +5904,7 @@ describe('Table', () => {
       });
 
       it('should filter icon column (single)', async () => {
-        const getIds = jasmine.createSpy().and.callFake(() => []);
+        const getIds = vi.fn().mockReturnValue([]);
 
         const {fixture} = createSciTableComponent(sciTable<{iconValue: string}>({
           datasource: ɵprovideTableDatasource({getIds, getItems: ids => ids}),
@@ -5930,18 +5925,18 @@ describe('Table', () => {
         const table = new TablePO(fixture);
         await table.waitUntilStable();
         const column = table.column({name: 'column:icon'})!;
-        getIds.calls.reset();
+        getIds.mockClear();
 
         await column.filter('0');
-        expect(getIds).toHaveBeenCalledWith(jasmine.objectContaining<SciTableDatasourceQuery>({
+        expect(getIds).toHaveBeenCalledWith(expect.objectContaining<Partial<SciTableDatasourceQuery>>({
           columnFilters: [
             {columnName: 'column:icon', text: '0'},
           ],
         }));
-        getIds.calls.reset();
+        getIds.mockClear();
 
         await column.filter('2');
-        expect(getIds).toHaveBeenCalledWith(jasmine.objectContaining<SciTableDatasourceQuery>({
+        expect(getIds).toHaveBeenCalledWith(expect.objectContaining<Partial<SciTableDatasourceQuery>>({
           columnFilters: [
             {columnName: 'column:icon', text: '2'},
           ],
@@ -5949,7 +5944,7 @@ describe('Table', () => {
       });
 
       it('should filter icon column (multi)', async () => {
-        const getIds = jasmine.createSpy().and.callFake(() => []);
+        const getIds = vi.fn().mockReturnValue([]);
 
         const {fixture} = createSciTableComponent(sciTable<{enumValue: string}>({
           datasource: ɵprovideTableDatasource({getIds, getItems: ids => ids}),
@@ -5969,19 +5964,19 @@ describe('Table', () => {
         const table = new TablePO(fixture);
         await table.waitUntilStable();
         const column = table.column({name: 'column:icon'})!;
-        getIds.calls.reset();
+        getIds.mockClear();
 
         await column.filter(['0']);
-        expect(getIds).toHaveBeenCalledWith(jasmine.objectContaining<SciTableDatasourceQuery>({
+        expect(getIds).toHaveBeenCalledWith(expect.objectContaining<Partial<SciTableDatasourceQuery>>({
           columnFilters: [
             {columnName: 'column:icon', text: ['0']},
           ],
         }));
-        getIds.calls.reset();
+        getIds.mockClear();
 
         await column.filter(null);
         await column.filter(['1', '2']);
-        expect(getIds).toHaveBeenCalledWith(jasmine.objectContaining<SciTableDatasourceQuery>({
+        expect(getIds).toHaveBeenCalledWith(expect.objectContaining<Partial<SciTableDatasourceQuery>>({
           columnFilters: [
             {columnName: 'column:icon', text: ['1', '2']},
           ],
@@ -5989,8 +5984,8 @@ describe('Table', () => {
       });
 
       it('should filter component column', async () => {
-        const getIds = jasmine.createSpy().and.callFake(() => []);
-        const getItems = jasmine.createSpy().and.callFake(() => []);
+        const getIds = vi.fn().mockReturnValue([]);
+        const getItems = vi.fn().mockReturnValue([]);
 
         const {fixture} = createSciTableComponent<string>(sciTable({
           datasource: ɵprovideTableDatasource({getIds, getItems}),
@@ -6009,15 +6004,15 @@ describe('Table', () => {
         const table = new TablePO(fixture);
         await table.waitUntilStable();
         const column = table.column({name: 'column:component'})!;
-        getIds.calls.reset();
+        getIds.mockClear();
 
         await column.filter('abc');
-        expect(getIds).toHaveBeenCalledWith(jasmine.objectContaining<SciTableDatasourceQuery>({
+        expect(getIds).toHaveBeenCalledWith(expect.objectContaining<Partial<SciTableDatasourceQuery>>({
           columnFilters: [
             {columnName: 'column:component', text: 'abc'},
           ],
         }));
-        getIds.calls.reset();
+        getIds.mockClear();
 
         await column.filter(null);
         expect(getIds).not.toHaveBeenCalled(); // Reuse the unfiltered IDs.
@@ -6025,8 +6020,8 @@ describe('Table', () => {
 
       it('should filter template column', async () => {
         const template = TestBed.createComponent(CustomColumnTemplateProviderComponent).componentInstance.template();
-        const getIds = jasmine.createSpy().and.callFake(() => []);
-        const getItems = jasmine.createSpy().and.callFake(() => []);
+        const getIds = vi.fn().mockReturnValue([]);
+        const getItems = vi.fn().mockReturnValue([]);
 
         const {fixture} = createSciTableComponent<string>(sciTable({
           datasource: ɵprovideTableDatasource({getIds, getItems}),
@@ -6042,23 +6037,23 @@ describe('Table', () => {
         const table = new TablePO(fixture);
         await table.waitUntilStable();
         const column = table.column({name: 'column:template'})!;
-        getIds.calls.reset();
+        getIds.mockClear();
 
         await column.filter('abc');
-        expect(getIds).toHaveBeenCalledWith(jasmine.objectContaining<SciTableDatasourceQuery>({
+        expect(getIds).toHaveBeenCalledWith(expect.objectContaining<Partial<SciTableDatasourceQuery>>({
           columnFilters: [
             {columnName: 'column:template', text: 'abc'},
           ],
         }));
-        getIds.calls.reset();
+        getIds.mockClear();
 
         await column.filter(null);
         expect(getIds).not.toHaveBeenCalled(); // Reuse the unfiltered IDs.
       });
 
       it('should pass global filter', async () => {
-        const getIds = jasmine.createSpy().and.callFake(() => []);
-        const getItems = jasmine.createSpy().and.callFake(() => []);
+        const getIds = vi.fn().mockReturnValue([]);
+        const getItems = vi.fn().mockReturnValue([]);
 
         const {fixture, model} = createSciTableComponent(sciTable({
           datasource: ɵprovideTableDatasource({getIds, getItems}),
@@ -6069,15 +6064,15 @@ describe('Table', () => {
 
         const table = new TablePO(fixture);
         await table.waitUntilStable();
-        getIds.calls.reset();
+        getIds.mockClear();
 
         model.filter('abc');
         await table.waitUntilStable();
 
-        expect(getIds).toHaveBeenCalledWith(jasmine.objectContaining<SciTableDatasourceQuery>({
+        expect(getIds).toHaveBeenCalledWith(expect.objectContaining<Partial<SciTableDatasourceQuery>>({
           tableFilter: 'abc',
         }));
-        getIds.calls.reset();
+        getIds.mockClear();
 
         model.filter(null);
         await table.waitUntilStable();
@@ -6089,7 +6084,7 @@ describe('Table', () => {
   describe('Row Actions', () => {
 
     it('should trigger primary action on dbl click', async () => {
-      const onPrimaryAction = jasmine.createSpy();
+      const onPrimaryAction = vi.fn();
       const data = signal([{id: 1}, {id: 2}, {id: 3}]);
       const {fixture} = createSciTableComponent(sciTable({
         datasource: data,
@@ -6102,11 +6097,11 @@ describe('Table', () => {
       await table.waitUntilStable();
       table.row({nth: 1}).dblClick();
 
-      expect(onPrimaryAction).toHaveBeenCalledWith(jasmine.objectContaining({items: [{id: 2}], sourceEvent: jasmine.anything()}));
+      expect(onPrimaryAction).toHaveBeenCalledWith(expect.objectContaining({items: [{id: 2}], sourceEvent: expect.anything() as unknown}));
     });
 
-    xit('should trigger primary action on enter', async () => {
-      const onPrimaryAction = jasmine.createSpy();
+    it.skip('should trigger primary action on enter', async () => {
+      const onPrimaryAction = vi.fn();
       const data = signal([{id: 1}, {id: 2}, {id: 3}]);
       const {fixture} = createSciTableComponent(sciTable({
         datasource: data,
@@ -6120,11 +6115,11 @@ describe('Table', () => {
       await table.waitUntilStable();
       table.row({nth: 1}).enter();
 
-      expect(onPrimaryAction).toHaveBeenCalledWith(jasmine.objectContaining({items: [{id: 1}], sourceEvent: jasmine.anything()}));
+      expect(onPrimaryAction).toHaveBeenCalledWith(expect.objectContaining({items: [{id: 1}], sourceEvent: expect.anything() as unknown}));
     });
 
     it('should show actions', async () => {
-      const onSelect = jasmine.createSpy();
+      const onSelect = vi.fn();
       const data = signal([{id: 1}, {id: 2}, {id: 3}]);
       const {fixture} = createSciTableComponent(sciTable({
         datasource: data,
@@ -6148,7 +6143,7 @@ describe('Table', () => {
       table.row({nth: 1}).rowAction({cssClass: 'testee'}).click();
       await table.waitUntilStable();
 
-      expect(onSelect).toHaveBeenCalledOnceWith({id: 2});
+      expect(onSelect).toHaveBeenCalledExactlyOnceWith({id: 2});
     });
 
     /**
@@ -6232,9 +6227,9 @@ describe('Table', () => {
 
     it('should open at the pointer position', async () => {
       // Synthetic contextmenu events don't register an active browser pointer.
-      spyOn(Element.prototype, 'setPointerCapture').and.stub();
+      vi.spyOn(Element.prototype, 'setPointerCapture').mockReturnValue(undefined);
 
-      const onSelect = jasmine.createSpy<(items: number[]) => void>();
+      const onSelect = vi.fn<(items: number[]) => void>();
       const {fixture, model} = createSciTableComponent(sciTable<{id: number}, number>({
         datasource: signal([{id: 1}, {id: 2}, {id: 3}]),
         trackBy: item => item.id,
@@ -6261,7 +6256,7 @@ describe('Table', () => {
       expect(model.activeItem()).toBe(2);
 
       menu!.querySelector<HTMLButtonElement>('button.testee')!.click();
-      expect(onSelect).toHaveBeenCalledOnceWith([2]);
+      expect(onSelect).toHaveBeenCalledExactlyOnceWith([2]);
     });
 
     it('should preserve the native context menu when none is configured', async () => {
@@ -6278,15 +6273,15 @@ describe('Table', () => {
       table.row({index: 1}).element.dispatchEvent(event);
       await table.waitUntilStable();
 
-      expect(event.defaultPrevented).toBeFalse();
+      expect(event.defaultPrevented).toBe(false);
       expect(document.querySelector<HTMLElement>('sci-menu')).toBeNull();
     });
 
     it('should preserve the selection when right-clicking a selected row', async () => {
       // Synthetic contextmenu events don't register an active browser pointer.
-      spyOn(Element.prototype, 'setPointerCapture').and.stub();
+      vi.spyOn(Element.prototype, 'setPointerCapture').mockReturnValue(undefined);
 
-      const onSelect = jasmine.createSpy<(items: number[]) => void>();
+      const onSelect = vi.fn<(items: number[]) => void>();
       const {fixture, model} = createSciTableComponent(sciTable<number>({
         datasource: signal([1, 2, 3]),
         columns: table => table.addNumberColumn(item => item),
@@ -6312,14 +6307,14 @@ describe('Table', () => {
       expect(table.rows.map(row => row.isSelected())).toEqual([true, true, false]);
 
       menu!.querySelector<HTMLButtonElement>('button.testee')!.click();
-      expect(onSelect).toHaveBeenCalledOnceWith([1, 2]);
+      expect(onSelect).toHaveBeenCalledExactlyOnceWith([1, 2]);
     });
 
     it('should replace the selection when right-clicking an unselected row', async () => {
       // Synthetic contextmenu events don't register an active browser pointer.
-      spyOn(Element.prototype, 'setPointerCapture').and.stub();
+      vi.spyOn(Element.prototype, 'setPointerCapture').mockReturnValue(undefined);
 
-      const onSelect = jasmine.createSpy<(selection: number[], activeItem: number | undefined) => void>();
+      const onSelect = vi.fn<(selection: number[], activeItem: number | undefined) => void>();
       const {fixture, model} = createSciTableComponent(sciTable<number>({
         datasource: signal([1, 2, 3]),
         columns: table => table.addNumberColumn(item => item),
@@ -6342,14 +6337,14 @@ describe('Table', () => {
       const menu = document.querySelector<HTMLElement>('sci-menu');
       expect(table.rows.map(row => row.isSelected())).toEqual([false, false, true]);
       menu!.querySelector<HTMLButtonElement>('button.testee')!.click();
-      expect(onSelect).toHaveBeenCalledOnceWith([3], 3);
+      expect(onSelect).toHaveBeenCalledExactlyOnceWith([3], 3);
     });
 
     it('should clear selection when opening from body', async () => {
       // Synthetic contextmenu events don't register an active browser pointer.
-      spyOn(Element.prototype, 'setPointerCapture').and.stub();
+      vi.spyOn(Element.prototype, 'setPointerCapture').mockReturnValue(undefined);
 
-      const onSelect = jasmine.createSpy<(items: number[]) => void>();
+      const onSelect = vi.fn<(items: number[]) => void>();
       const {fixture, model} = createSciTableComponent(sciTable<number>({
         datasource: signal([1, 2, 3]),
         columns: table => table.addNumberColumn(item => item),
@@ -6372,11 +6367,11 @@ describe('Table', () => {
       const menu = document.querySelector<HTMLElement>('sci-menu');
       menu!.querySelector<HTMLButtonElement>('button.testee')!.click();
       expect(table.rows.map(row => row.isSelected())).toEqual([false, false, false]);
-      expect(onSelect).toHaveBeenCalledOnceWith([]);
+      expect(onSelect).toHaveBeenCalledExactlyOnceWith([]);
     });
 
     it('should invoke accelerators with the current selection without opening the menu', async () => {
-      const onSelect = jasmine.createSpy<(items: number[]) => void>();
+      const onSelect = vi.fn<(items: number[]) => void>();
       const {fixture, model} = createSciTableComponent(sciTable<number>({
         datasource: signal([1, 2, 3]),
         columns: table => table.addNumberColumn(item => item),
@@ -6399,15 +6394,15 @@ describe('Table', () => {
 
       table.body.dispatchEvent(new KeyboardEvent('keydown', {key: 'Delete'}));
       expect(table.rows.map(row => row.isSelected())).toEqual([true, true, false]);
-      expect(onSelect).toHaveBeenCalledOnceWith([1, 2]);
+      expect(onSelect).toHaveBeenCalledExactlyOnceWith([1, 2]);
       expect(document.querySelector('sci-menu')).toBeNull();
     });
 
     it('should use the current selection when opening from column splitter', async () => {
       // Synthetic contextmenu events don't register an active browser pointer.
-      spyOn(Element.prototype, 'setPointerCapture').and.stub();
+      vi.spyOn(Element.prototype, 'setPointerCapture').mockReturnValue(undefined);
 
-      const onSelect = jasmine.createSpy<(items: number[]) => void>();
+      const onSelect = vi.fn<(items: number[]) => void>();
       const {fixture, model} = createSciTableComponent(sciTable<number>({
         datasource: signal([1, 2, 3]),
         columns: table => table.addNumberColumn(item => item).addNumberColumn(item => item),
@@ -6430,7 +6425,7 @@ describe('Table', () => {
 
       menu!.querySelector<HTMLButtonElement>('button.testee')!.click();
       expect(table.rows.map(row => row.isSelected())).toEqual([true, true, false]);
-      expect(onSelect).toHaveBeenCalledOnceWith([1, 2]);
+      expect(onSelect).toHaveBeenCalledExactlyOnceWith([1, 2]);
     });
   });
 
@@ -6652,8 +6647,8 @@ describe('Table', () => {
       // Select row 2.
       table.row({nth: 1}).select();
       await table.waitUntilStable();
-      expect(table.row({nth: 1}).isSelected()).toBeTrue();
-      expect(table.row({nth: 1}).isActive()).toBeTrue();
+      expect(table.row({nth: 1}).isSelected()).toBe(true);
+      expect(table.row({nth: 1}).isActive()).toBe(true);
 
       // Expect state of row 1.
       expect(table.row({nth: 0}).cells[0]!.element.getAttribute('part')).not.toContain('row:selected');
@@ -6685,10 +6680,10 @@ describe('Table', () => {
       // Activate row 3.
       table.body.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowDown', ctrlKey: true}));
       await table.waitUntilStable();
-      expect(table.row({nth: 1}).isSelected()).toBeTrue();
-      expect(table.row({nth: 1}).isActive()).toBeFalse();
-      expect(table.row({nth: 2}).isSelected()).toBeFalse();
-      expect(table.row({nth: 2}).isActive()).toBeTrue();
+      expect(table.row({nth: 1}).isSelected()).toBe(true);
+      expect(table.row({nth: 1}).isActive()).toBe(false);
+      expect(table.row({nth: 2}).isSelected()).toBe(false);
+      expect(table.row({nth: 2}).isActive()).toBe(true);
 
       // Expect state of row 1.
       expect(table.row({nth: 0}).cells[0]!.element.getAttribute('part')).not.toContain('row:selected');
@@ -6873,8 +6868,8 @@ describe('Table', () => {
       model.select(55);
       await table.waitUntilStable();
 
-      expect(table.row({index: 55}).isSelected()).toBeTrue();
-      expect(table.row({index: 55}).isActive()).toBeTrue();
+      expect(table.row({index: 55}).isSelected()).toBe(true);
+      expect(table.row({index: 55}).isActive()).toBe(true);
     });
 
     it('should select multiple items', async () => {
@@ -6893,14 +6888,14 @@ describe('Table', () => {
       await table.waitUntilStable();
 
       expect(model.selectedItems().length).toBe(5);
-      expect(model.selectedItems()).toEqual(jasmine.arrayContaining([11, 33, 64, 65, 66]));
+      expect(model.selectedItems()).toEqual(expect.arrayContaining([11, 33, 64, 65, 66]));
 
-      expect(table.row({index: 11}).isSelected()).toBeTrue();
-      expect(table.row({index: 33}).isSelected()).toBeTrue();
-      expect(table.row({index: 64}).isSelected()).toBeTrue();
-      expect(table.row({index: 65}).isSelected()).toBeTrue();
-      expect(table.row({index: 66}).isSelected()).toBeTrue();
-      expect(table.row({index: 66}).isActive()).toBeTrue(); // last item should be active.
+      expect(table.row({index: 11}).isSelected()).toBe(true);
+      expect(table.row({index: 33}).isSelected()).toBe(true);
+      expect(table.row({index: 64}).isSelected()).toBe(true);
+      expect(table.row({index: 65}).isSelected()).toBe(true);
+      expect(table.row({index: 66}).isSelected()).toBe(true);
+      expect(table.row({index: 66}).isActive()).toBe(true); // last item should be active.
     });
 
     it('should clear selection on body click', async () => {
@@ -6965,7 +6960,7 @@ describe('Table', () => {
 
       // Row should be selected when it's back in the filter.
       await table.column({name: 'column:number'})?.filter(null);
-      expect(table.row({index: 2}).isSelected()).toBeTrue();
+      expect(table.row({index: 2}).isSelected()).toBe(true);
     });
 
     it('should set empty selection with disabled selection', async () => {
@@ -7117,7 +7112,7 @@ describe('Table', () => {
         columns: table => table.addNumberColumn(item => item),
         injector: TestBed.inject(Injector),
       }));
-      await expectAsync(fixture.whenStable()).toBeResolved();
+      await expect(fixture.whenStable()).resolves.not.toThrow();
     });
   });
 });

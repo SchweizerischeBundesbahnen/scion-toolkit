@@ -8,41 +8,26 @@
  * SPDX-License-Identifier: EPL-2.0
  */
 
-import CustomMatcherResult = jasmine.CustomMatcherResult;
-import CustomAsyncMatcher = jasmine.CustomAsyncMatcher;
+import type {MatcherResult} from 'vitest';
 import {retryOnError} from '@scion/toolkit/testing';
 import {Arrays} from '@scion/toolkit/util';
 import {MenubarItemPO, MenubarPO} from '../../../menubar/menubar.po';
 import {ExpectedSciMenuItem} from './custom-matcher.model';
 
 /**
- * Provides the implementation of {@link CustomAsyncMatcherFactories#toEqualMenubar}.
+ * Provides the implementation of {@link Assertion.toEqualMenubar}.
  */
-export const toEqualMenubarCustomMatcher: jasmine.CustomAsyncMatcherFactories = {
-  toEqualMenubar: (): CustomAsyncMatcher => {
-    return {
-      async compare(actual: MenubarPO, expected: ExpectedSciMenuItem[], failOutput: string | undefined): Promise<CustomMatcherResult> {
-        try {
-          await retryOnError(() => {
-            assertMenubar(expected, actual);
-          });
-          return pass();
-        }
-        catch (error) {
-          return fail(error instanceof Error ? error.message : `${error}`);
-        }
-
-        function pass(): CustomMatcherResult {
-          return {pass: true};
-        }
-
-        function fail(message: string): CustomMatcherResult {
-          return {pass: false, message: message.concat(failOutput ? ` (${failOutput})` : '')};
-        }
-      },
-    };
-  },
-};
+export async function toEqualMenubar(actual: unknown, expected: ExpectedSciMenuItem[]): Promise<Awaited<MatcherResult>> {
+  try {
+    await retryOnError(() => {
+      assertMenubar(expected, actual as MenubarPO);
+    });
+    return {pass: true, message: () => 'Expected menubar not to match.'};
+  }
+  catch (error) {
+    return {pass: false, message: () => error instanceof Error ? error.message : `${error}`};
+  }
+}
 
 export function assertMenubar(expected: ExpectedSciMenuItem[], menubar: MenubarPO): void {
   assertMenubarItems(expected, menubar.items());
@@ -76,7 +61,7 @@ function assertMenubarItem(expected: ExpectedSciMenuItem, actual: MenubarItemPO)
   if (expected.attributes !== undefined) {
     Object.entries(expected.attributes).forEach(([key, value]) => {
       if (actual.debugElement.attributes[key] !== value) {
-        throw Error(`[DOMAssertError] Attributes of menubar item do not not match [expected={key=${key}, value=${value}}, actual=${[Object.entries(actual.debugElement.attributes).map((key, value) => `${key}="${value}"`).join(' ')]}]`);
+        throw Error(`[DOMAssertError] Attributes of menubar item do not not match [expected={key=${key}, value=${value}}, actual=${[Object.entries(actual.debugElement.attributes).map((k, v) => `${k}="${v}"`).join(' ')]}]`);
       }
     });
   }

@@ -44,3 +44,8 @@ testem.log
 # System files
 .DS_Store
 Thumbs.db
+
+# vitest
+__screenshots__
+.vitest
+.vitest-attachments

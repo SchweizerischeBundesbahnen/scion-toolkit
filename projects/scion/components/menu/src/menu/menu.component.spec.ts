@@ -10,28 +10,19 @@
 
 import {Component, DestroyRef, inject, Injector, signal} from '@angular/core';
 import {ComponentFixtureAutoDetect, TestBed} from '@angular/core/testing';
-import {SUB_MENU_VERTICAL_OFFSET, toHaveMenuPositionCustomMatcher} from '../testing/jasmine/matcher/to-have-menu-position.matcher';
+import {SUB_MENU_VERTICAL_OFFSET} from '../testing/vitest/matcher/to-have-menu-position.matcher';
 import {MenuPO} from './menu.po';
 import {SciMenuService} from '../menu.service';
 import {contributeMenu} from '../menu-contribution';
 import {installMenuAccelerators} from '../menu-accelerators';
 import {SciMenuFactoryFn} from '../menu-contribution.model';
-import {toBeAttachedCustomMatcher} from '../testing/jasmine/matcher/to-be-attached.matcher';
-import {toBeVisibleCustomMatcher} from '../testing/jasmine/matcher/to-be-visible.matcher';
 import {By} from '@angular/platform-browser';
 import {provideMenuAcceleratorTargetProvider, provideMenuContextProvider} from '../menu-environment/menu-environment.provider';
-import {toEqualMenuCustomMatcher} from '../testing/jasmine/matcher/to-equal-menu.matcher';
 import {noop} from 'rxjs';
-import {NO_ITEMS_FOUND} from '../testing/jasmine/matcher/custom-matcher.model';
+import {NO_ITEMS_FOUND} from '../testing/vitest/matcher/custom-matcher.model';
+import {ctrlKeySymbol} from './accelerator-format.pipe';
 
 describe('Menu', () => {
-
-  beforeEach(() => {
-    jasmine.addAsyncMatchers(toEqualMenuCustomMatcher);
-    jasmine.addAsyncMatchers(toBeAttachedCustomMatcher);
-    jasmine.addAsyncMatchers(toBeVisibleCustomMatcher);
-    jasmine.addAsyncMatchers(toHaveMenuPositionCustomMatcher);
-  });
 
   it('should contribute to menu', async () => {
     TestBed.configureTestingModule({
@@ -53,7 +44,7 @@ describe('Menu', () => {
     const menu = new MenuPO(fixture);
 
     // Expect menu.
-    await expectAsync(menu).toEqualMenu([
+    await expect(menu).toEqualMenu([
       {type: 'menu-item', label: 'testee-1'},
     ]);
 
@@ -64,7 +55,7 @@ describe('Menu', () => {
     await fixture.whenStable();
 
     // Expect menu.
-    await expectAsync(menu).toEqualMenu([
+    await expect(menu).toEqualMenu([
       {type: 'menu-item', label: 'testee-1'},
       {type: 'menu-item', label: 'testee-2'},
     ]);
@@ -91,7 +82,7 @@ describe('Menu', () => {
     const menu = new MenuPO(fixture);
 
     // Expect menu.
-    await expectAsync(menu).toEqualMenu([
+    await expect(menu).toEqualMenu([
       {type: 'menu-item', label: 'label-1'},
     ]);
 
@@ -102,7 +93,7 @@ describe('Menu', () => {
     await fixture.whenStable();
 
     // Expect menu.
-    await expectAsync(menu).toEqualMenu([
+    await expect(menu).toEqualMenu([
       {
         type: 'menu-item',
         label: 'label-1',
@@ -149,7 +140,7 @@ describe('Menu', () => {
     const menu = new MenuPO(fixture);
 
     // Expect menu.
-    await expectAsync(menu).toEqualMenu([
+    await expect(menu).toEqualMenu([
       {
         type: 'menu-item',
         label: 'label-1',
@@ -201,7 +192,7 @@ describe('Menu', () => {
     await menu.openSubMenu({cssClass: 'submenu-3'});
 
     // Expect menu.
-    await expectAsync(menu).toEqualMenu([
+    await expect(menu).toEqualMenu([
       {
         type: 'menu-item',
         label: 'label-1',
@@ -276,13 +267,13 @@ describe('Menu', () => {
     itemVisible.set(true);
 
     // Expect menu.
-    await expectAsync(menu).toEqualMenu([{type: 'menu-item', label: 'label'}]);
+    await expect(menu).toEqualMenu([{type: 'menu-item', label: 'label'}]);
 
     // Hide menu item.
     itemVisible.set(false);
 
     // Expect menu.
-    await expectAsync(menu).toEqualMenu([]);
+    await expect(menu).toEqualMenu([]);
   });
 
   it('should call menu factory function only when tracked signal changes', async () => {
@@ -317,7 +308,7 @@ describe('Menu', () => {
     // Expect menu.
     expect(contribution1.callCount).toBe(1);
     expect(contribution2.callCount).toBe(0);
-    await expectAsync(menu).toEqualMenu([
+    await expect(menu).toEqualMenu([
       {type: 'menu-item', label: 'label-1'},
     ]);
 
@@ -332,7 +323,7 @@ describe('Menu', () => {
     // Expect menu.
     expect(contribution1.callCount).toBe(1);
     expect(contribution2.callCount).toBe(1);
-    await expectAsync(menu).toEqualMenu([
+    await expect(menu).toEqualMenu([
       {type: 'menu-item', label: 'label-1'},
       {type: 'menu-item', label: 'label-2'},
     ]);
@@ -378,7 +369,7 @@ describe('Menu', () => {
 
     // Expect menu.
     expect(menuFactoryFunctionCallCount).toBe(1);
-    await expectAsync(menu).toEqualMenu([
+    await expect(menu).toEqualMenu([
       {type: 'menu-item', label: 'label'},
     ]);
 
@@ -387,7 +378,7 @@ describe('Menu', () => {
     await fixture.whenStable();
 
     // Expect menu.
-    await expectAsync(menu).toEqualMenu([]);
+    await expect(menu).toEqualMenu([]);
     expect(menuFactoryFunctionCallCount).toBe(1);
   });
 
@@ -410,7 +401,7 @@ describe('Menu', () => {
     const menu = new MenuPO(fixture);
 
     // Expect menu.
-    await expectAsync(menu).toEqualMenu([
+    await expect(menu).toEqualMenu([
       {type: 'menu-item', label: 'label-1'},
       {type: 'menu-item', label: 'label-2'},
     ]);
@@ -420,7 +411,7 @@ describe('Menu', () => {
     await fixture.whenStable();
 
     // Expect menu.
-    await expectAsync(menu).toEqualMenu([
+    await expect(menu).toEqualMenu([
       {type: 'menu-item', label: 'label-2'},
     ]);
 
@@ -428,7 +419,7 @@ describe('Menu', () => {
     menuContribution2.dispose();
 
     // Expect menu.
-    await expectAsync(menu).toEqualMenu([]);
+    await expect(menu).toEqualMenu([]);
   });
 
   it('should destroy injector when closing menu', async () => {
@@ -453,14 +444,14 @@ describe('Menu', () => {
     await fixture.whenStable();
 
     // Expect injector not to be destroyed.
-    expect(destroyed).toBeFalse();
+    expect(destroyed).toBe(false);
 
     // Close menu.
     menuRef.close();
     await fixture.whenStable();
 
     // Expect injector to be destroyed.
-    expect(destroyed).toBeTrue();
+    expect(destroyed).toBe(true);
   });
 
   it('should not federate contributions again', async () => {
@@ -507,7 +498,7 @@ describe('Menu', () => {
     await submenu1.openSubMenu({cssClass: 'submenu-2'});
 
     // Expect menu.
-    await expectAsync(menu).toEqualMenu([
+    await expect(menu).toEqualMenu([
       {
         type: 'menu',
         label: 'submenu-1',
@@ -588,7 +579,7 @@ describe('Menu', () => {
     await fixture.whenStable();
 
     // Expect submenu not to be attached.
-    await expectAsync(() => subMenu.debugElement).not.toBeAttached();
+    await expect.poll(() => subMenu.debugElement).not.toBeAttached();
   });
 
   it('should not open submenu when hovering disabled menu item', async () => {
@@ -617,7 +608,7 @@ describe('Menu', () => {
 
     // Expect submenu not to be visible.
     const subMenu = new MenuPO(fixture, {selector: 'sci-menu sci-menu'});
-    await expectAsync(() => subMenu.debugElement).not.toBeVisible();
+    await expect.poll(() => subMenu.debugElement).not.toBeLayoutVisible();
   });
 
   it('should not display empty submenu', async () => {
@@ -642,7 +633,7 @@ describe('Menu', () => {
     // Expect empty submenus not to show.
     TestBed.inject(SciMenuService).open('menu:testee', {anchor: {x: 0, y: 0}});
     const menu = new MenuPO(fixture);
-    await expectAsync(menu).toEqualMenu([
+    await expect(menu).toEqualMenu([
       {type: 'menu-item', label: 'label-1'},
     ]);
   });
@@ -675,7 +666,7 @@ describe('Menu', () => {
     // Expect empty groups not to show.
     TestBed.inject(SciMenuService).open('menu:testee', {anchor: {x: 0, y: 0}});
     const menu = new MenuPO(fixture);
-    await expectAsync(menu).toEqualMenu([
+    await expect(menu).toEqualMenu([
       {type: 'menu-item', label: 'label-1'},
     ]);
   });
@@ -720,17 +711,17 @@ describe('Menu', () => {
 
         // Open menu with context A.
         TestBed.inject(SciMenuService).open('menu:testee', {context: new Map().set('context', 'A'), anchor: {x: 0, y: 0}});
-        await expectAsync(menu).toEqualMenu([{type: 'menu-item', label: 'A'}]);
+        await expect(menu).toEqualMenu([{type: 'menu-item', label: 'A'}]);
 
         // Set parent context to B.
         parentContributionContext.set(new Map().set('context', 'B'));
         await fixture.whenStable();
-        await expectAsync(menu).toEqualMenu([]);
+        await expect(menu).toEqualMenu([]);
 
         // Set child context to A.
         childContributionContext.set(new Map().set('context', 'A'));
         await fixture.whenStable();
-        await expectAsync(menu).toEqualMenu([{type: 'menu-item', label: 'A'}]);
+        await expect(menu).toEqualMenu([{type: 'menu-item', label: 'A'}]);
 
         // Dispose contribution 1.
         contribution1.dispose();
@@ -740,12 +731,12 @@ describe('Menu', () => {
           menu.addMenuItem({label: `${context.get('context')}`, onSelect: noop});
         }, {requiredContext: new Map().set('context', 'C'), injector: childContributionInjector});
         await fixture.whenStable();
-        await expectAsync(menu).toEqualMenu([]);
+        await expect(menu).toEqualMenu([]);
 
         // Open menu with context C.
         TestBed.inject(SciMenuService).open('menu:testee', {context: new Map().set('context', 'C'), anchor: {x: 0, y: 0}});
         await fixture.whenStable();
-        await expectAsync(menu).toEqualMenu([{type: 'menu-item', label: 'C'}]);
+        await expect(menu).toEqualMenu([{type: 'menu-item', label: 'C'}]);
 
         // Dispose contribution 2.
         contribution2.dispose();
@@ -755,7 +746,7 @@ describe('Menu', () => {
           menu.addMenuItem({label: `${context.get('context')}`, onSelect: noop});
         }, {requiredContext: new Map().set('context', undefined), injector: childContributionInjector});
         await fixture.whenStable();
-        await expectAsync(menu).toEqualMenu([{type: 'menu-item', label: 'C'}]);
+        await expect(menu).toEqualMenu([{type: 'menu-item', label: 'C'}]);
       });
 
       it('should require any context value (*)', async () => {
@@ -777,27 +768,27 @@ describe('Menu', () => {
 
         // Open menu with empty context.
         TestBed.inject(SciMenuService).open('menu:testee', {context: new Map(), anchor: {x: 0, y: 0}});
-        await expectAsync(menu).toEqualMenu([]);
+        await expect(menu).toEqualMenu([]);
 
         // Open menu with context A.
         TestBed.inject(SciMenuService).open('menu:testee', {context: new Map().set('context', 'A'), anchor: {x: 0, y: 0}});
         await fixture.whenStable();
-        await expectAsync(menu).toEqualMenu([{type: 'menu-item', label: 'A'}]);
+        await expect(menu).toEqualMenu([{type: 'menu-item', label: 'A'}]);
 
         // Open menu with context B.
         TestBed.inject(SciMenuService).open('menu:testee', {context: new Map().set('context', 'B'), anchor: {x: 0, y: 0}});
         await fixture.whenStable();
-        await expectAsync(menu).toEqualMenu([{type: 'menu-item', label: 'B'}]);
+        await expect(menu).toEqualMenu([{type: 'menu-item', label: 'B'}]);
 
         // Open menu with context undefined.
         TestBed.inject(SciMenuService).open('menu:testee', {context: new Map().set('context', undefined), anchor: {x: 0, y: 0}});
         await fixture.whenStable();
-        await expectAsync(menu).toEqualMenu([]);
+        await expect(menu).toEqualMenu([]);
 
         // Open menu with empty context.
         TestBed.inject(SciMenuService).open('menu:testee', {context: new Map(), anchor: {x: 0, y: 0}});
         await fixture.whenStable();
-        await expectAsync(menu).toEqualMenu([]);
+        await expect(menu).toEqualMenu([]);
       });
     });
 
@@ -829,7 +820,7 @@ describe('Menu', () => {
         const acceleratorTarget2 = document.querySelector('div#accelerator-target-2')!;
 
         // Spy console.
-        const spy = spyOn(console, 'log').and.callThrough();
+        const spy = vi.spyOn(console, 'log');
 
         // Contribute to menu.
         contributeMenu('menu:testee', menu => menu
@@ -843,7 +834,7 @@ describe('Menu', () => {
         // Press alt-1 on document.
         document.dispatchEvent(new KeyboardEvent('keydown', {key: '1', altKey: true}));
         expect(console.log).toHaveBeenCalledWith('onSelect item');
-        spy.calls.reset();
+        spy.mockClear();
 
         // Set accelerator target 1.
         rootAcceleratorTargets.set([acceleratorTarget1]);
@@ -852,12 +843,12 @@ describe('Menu', () => {
         // Press alt-1 on accelerator target 1.
         acceleratorTarget1.dispatchEvent(new KeyboardEvent('keydown', {key: '1', altKey: true}));
         expect(console.log).toHaveBeenCalledWith('onSelect item');
-        spy.calls.reset();
+        spy.mockClear();
 
         // Press alt-1 on document.
         document.dispatchEvent(new KeyboardEvent('keydown', {key: '1', altKey: true}));
         expect(console.log).not.toHaveBeenCalledWith('onSelect item');
-        spy.calls.reset();
+        spy.mockClear();
 
         // Set accelerator target 1 and target 2.
         rootAcceleratorTargets.set([acceleratorTarget1, acceleratorTarget2]);
@@ -866,21 +857,21 @@ describe('Menu', () => {
         // Press alt-1 on accelerator target 1.
         acceleratorTarget1.dispatchEvent(new KeyboardEvent('keydown', {key: '1', altKey: true}));
         expect(console.log).toHaveBeenCalledWith('onSelect item');
-        spy.calls.reset();
+        spy.mockClear();
 
         // Press alt-1 on accelerator target 2.
         acceleratorTarget2.dispatchEvent(new KeyboardEvent('keydown', {key: '1', altKey: true}));
         expect(console.log).toHaveBeenCalledWith('onSelect item');
-        spy.calls.reset();
+        spy.mockClear();
 
         // Press alt-1 on document.
         document.dispatchEvent(new KeyboardEvent('keydown', {key: '1', altKey: true}));
         expect(console.log).not.toHaveBeenCalledWith('onSelect item');
-        spy.calls.reset();
+        spy.mockClear();
       });
 
       it('should not install listener on empty accelerator targets', async () => {
-        const onSelect = jasmine.createSpy();
+        const onSelect = vi.fn();
 
         @Component({
           selector: 'spec-testee',
@@ -927,7 +918,7 @@ describe('Menu', () => {
       const fixture = TestBed.createComponent(SpecRootComponent);
 
       // Spy console.
-      spyOn(console, 'log').and.callThrough();
+      vi.spyOn(console, 'log');
 
       // Contribute to menu.
       contributeMenu('menu:testee', menu => menu
@@ -963,7 +954,7 @@ describe('Menu', () => {
 
       const fixture = TestBed.createComponent(SpecTesteeComponent);
       const host = fixture.nativeElement as HTMLElement;
-      const onSelect = jasmine.createSpy('onSelect');
+      const onSelect = vi.fn().mockName('onSelect');
 
       contributeMenu('menu:testee', menu => menu
         .addMenuItem({label: 'Test', accelerator: {key: 'Delete'}, onSelect}), {injector: TestBed.inject(Injector)});
@@ -996,7 +987,7 @@ describe('Menu', () => {
       const fixture = TestBed.createComponent(SpecRootComponent);
 
       // Spy console.
-      spyOn(console, 'log').and.callThrough();
+      vi.spyOn(console, 'log');
 
       // Contribute to menu.
       contributeMenu('menu:testee', menu => menu
@@ -1035,7 +1026,7 @@ describe('Menu', () => {
       await fixture.whenStable();
 
       // Spy console.
-      const spyLog = spyOn(console, 'log').and.callThrough();
+      const spyLog = vi.spyOn(console, 'log');
 
       // Install accelerators.
       installMenuAccelerators('menu:testee', {injector: TestBed.inject(Injector)});
@@ -1053,7 +1044,7 @@ describe('Menu', () => {
       // Press alt-2.
       document.dispatchEvent(new KeyboardEvent('keydown', {altKey: true, key: '2', bubbles: true}));
       expect(console.log).toHaveBeenCalledWith('onSelect item 2');
-      spyLog.calls.reset();
+      spyLog.mockClear();
 
       // Open submenu
       await menu.openSubMenu({cssClass: 'submenu'});
@@ -1088,7 +1079,7 @@ describe('Menu', () => {
       await fixture.whenStable();
 
       // Spy console.
-      spyOn(console, 'log').and.callThrough();
+      vi.spyOn(console, 'log');
 
       // Install accelerators.
       installMenuAccelerators('menu:testee-1', {injector: TestBed.inject(Injector)});
@@ -1135,7 +1126,7 @@ describe('Menu', () => {
       const menu = new MenuPO(fixture);
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu-item',
           label: 'testee-1',
@@ -1152,7 +1143,7 @@ describe('Menu', () => {
 
       // Update label.
       label.set('TESTEE-2');
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu-item',
           label: 'testee-1',
@@ -1191,7 +1182,7 @@ describe('Menu', () => {
       const menu = new MenuPO(fixture);
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu-item',
           icon: 'testee-1',
@@ -1208,7 +1199,7 @@ describe('Menu', () => {
 
       // Update icon.
       icon.set('TESTEE-2');
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu-item',
           icon: 'testee-1',
@@ -1255,7 +1246,7 @@ describe('Menu', () => {
       const menu = new MenuPO(fixture);
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu-item',
           tooltip: 'testee',
@@ -1278,7 +1269,7 @@ describe('Menu', () => {
         },
         {
           type: 'menu-item',
-          tooltip: 'testee (Ctrl+3)',
+          tooltip: `testee (${ctrlKeySymbol}+3)`,
         },
         {
           type: 'menu-item',
@@ -1286,25 +1277,25 @@ describe('Menu', () => {
         },
         {
           type: 'menu-item',
-          tooltip: 'testee (Ctrl+Shift+5)',
+          tooltip: `testee (${ctrlKeySymbol}+Shift+5)`,
         },
         {
           type: 'menu-item',
-          tooltip: 'testee (Ctrl+Alt+6)',
+          tooltip: `testee (${ctrlKeySymbol}+Alt+6)`,
         },
         {
           type: 'menu-item',
-          tooltip: 'testee (Ctrl+Shift+Alt+7)',
+          tooltip: `testee (${ctrlKeySymbol}+Shift+Alt+7)`,
         },
         {
           type: 'menu-item',
-          tooltip: 'testee (Ctrl+Space)',
+          tooltip: `testee (${ctrlKeySymbol}+Space)`,
         },
       ]);
 
       // Update tooltip.
       tooltip.set('TESTEE-1');
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu-item',
           tooltip: 'testee',
@@ -1327,7 +1318,7 @@ describe('Menu', () => {
         },
         {
           type: 'menu-item',
-          tooltip: 'testee (Ctrl+3)',
+          tooltip: `testee (${ctrlKeySymbol}+3)`,
         },
         {
           type: 'menu-item',
@@ -1335,19 +1326,19 @@ describe('Menu', () => {
         },
         {
           type: 'menu-item',
-          tooltip: 'testee (Ctrl+Shift+5)',
+          tooltip: `testee (${ctrlKeySymbol}+Shift+5)`,
         },
         {
           type: 'menu-item',
-          tooltip: 'testee (Ctrl+Alt+6)',
+          tooltip: `testee (${ctrlKeySymbol}+Alt+6)`,
         },
         {
           type: 'menu-item',
-          tooltip: 'testee (Ctrl+Shift+Alt+7)',
+          tooltip: `testee (${ctrlKeySymbol}+Shift+Alt+7)`,
         },
         {
           type: 'menu-item',
-          tooltip: 'testee (Ctrl+Space)',
+          tooltip: `testee (${ctrlKeySymbol}+Space)`,
         },
       ]);
     });
@@ -1376,7 +1367,7 @@ describe('Menu', () => {
       const menu = new MenuPO(fixture);
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu-item',
           disabled: false,
@@ -1397,7 +1388,7 @@ describe('Menu', () => {
 
       // Update disabled.
       disabled.set(false);
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu-item',
           disabled: false,
@@ -1441,7 +1432,7 @@ describe('Menu', () => {
       const menu = new MenuPO(fixture);
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu-item',
           checked: false,
@@ -1462,7 +1453,7 @@ describe('Menu', () => {
 
       // Update checked.
       checked.set(false);
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu-item',
           checked: false,
@@ -1504,7 +1495,7 @@ describe('Menu', () => {
       const menu = new MenuPO(fixture);
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu-item',
           checked: true,
@@ -1514,7 +1505,7 @@ describe('Menu', () => {
 
       // Update checked.
       checked.set(false);
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu-item',
           checked: false,
@@ -1524,7 +1515,7 @@ describe('Menu', () => {
 
       // Update icon.
       icon.set('icon-2');
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu-item',
           checked: false,
@@ -1534,7 +1525,7 @@ describe('Menu', () => {
 
       // Update checked.
       checked.set(true);
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu-item',
           checked: true,
@@ -1567,7 +1558,7 @@ describe('Menu', () => {
       const menu = new MenuPO(fixture);
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu-item',
           active: false,
@@ -1588,7 +1579,7 @@ describe('Menu', () => {
 
       // Update active.
       active.set(false);
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu-item',
           active: false,
@@ -1625,7 +1616,7 @@ describe('Menu', () => {
       await fixture.whenStable();
 
       // Spy console.
-      spyOn(console, 'log').and.callThrough();
+      vi.spyOn(console, 'log');
 
       // Open menu.
       TestBed.inject(SciMenuService).open('menu:testee', {anchor: {x: 0, y: 0}});
@@ -1672,7 +1663,7 @@ describe('Menu', () => {
       await fixture.whenStable();
 
       // Expect menu not to be attached.
-      await expectAsync(() => menu.debugElement).not.toBeAttached();
+      await expect.poll(() => menu.debugElement).not.toBeAttached();
     });
 
     it('should close menu on click (onSelect => true)', async () => {
@@ -1700,7 +1691,7 @@ describe('Menu', () => {
       menu.item({cssClass: 'testee'}).nativeElement.click();
 
       // Expect menu not to be attached.
-      await expectAsync(() => menu.debugElement).not.toBeAttached();
+      await expect.poll(() => menu.debugElement).not.toBeAttached();
     });
 
     it('should not close menu on click (onSelect => false)', async () => {
@@ -1729,7 +1720,7 @@ describe('Menu', () => {
       await fixture.whenStable();
 
       // Expect menu to be visible.
-      await expectAsync(() => menu.debugElement).toBeVisible();
+      await expect.poll(() => menu.debugElement).toBeLayoutVisible();
     });
 
     it('should close menu on submenu item click (onSelect => void)', async () => {
@@ -1763,8 +1754,8 @@ describe('Menu', () => {
       await fixture.whenStable();
 
       // Expect menu not to be attached.
-      await expectAsync(() => menu.debugElement).not.toBeAttached();
-      await expectAsync(() => subMenu.debugElement).not.toBeAttached();
+      await expect.poll(() => menu.debugElement).not.toBeAttached();
+      await expect.poll(() => subMenu.debugElement).not.toBeAttached();
     });
 
     it('should close menu on submenu item click (onSelect => true)', async () => {
@@ -1796,8 +1787,8 @@ describe('Menu', () => {
       await fixture.whenStable();
 
       // Expect menu not to be attached.
-      await expectAsync(() => menu.debugElement).not.toBeAttached();
-      await expectAsync(() => subMenu.debugElement).not.toBeAttached();
+      await expect.poll(() => menu.debugElement).not.toBeAttached();
+      await expect.poll(() => subMenu.debugElement).not.toBeAttached();
     });
 
     it('should not close menu on submenu item click (onSelect => false)', async () => {
@@ -1829,8 +1820,8 @@ describe('Menu', () => {
       await fixture.whenStable();
 
       // Expect menu to be visible.
-      await expectAsync(() => menu.debugElement).toBeVisible();
-      await expectAsync(() => subMenu.debugElement).toBeVisible();
+      await expect.poll(() => menu.debugElement).toBeLayoutVisible();
+      await expect.poll(() => subMenu.debugElement).toBeLayoutVisible();
     });
 
     it('should provide attributes', async () => {
@@ -1853,7 +1844,7 @@ describe('Menu', () => {
       const menu = new MenuPO(fixture);
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {type: 'menu-item', attributes: {attr1: 'testee-1', attr2: 'testee-2'}},
       ]);
     });
@@ -1878,7 +1869,7 @@ describe('Menu', () => {
       const menu = new MenuPO(fixture);
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {type: 'menu-item', cssClass: ['testee-1', 'testee-2']},
       ]);
     });
@@ -1909,7 +1900,7 @@ describe('Menu', () => {
         const menu = new MenuPO(fixture);
 
         // Expect menu.
-        await expectAsync(menu).toEqualMenu([
+        await expect(menu).toEqualMenu([
           {
             type: 'menu-item',
             label: 'label',
@@ -1954,7 +1945,7 @@ describe('Menu', () => {
 
         // Expect actions to be visible.
         const actions = menu.item({cssClass: 'testee-menu-item'}).actions;
-        await expectAsync(() => actions.debugElement).toBeVisible();
+        await expect.poll(() => actions.debugElement).toBeLayoutVisible();
       });
 
       it('should not show actions if menu item is checked', async () => {
@@ -1984,7 +1975,7 @@ describe('Menu', () => {
 
         // Expect actions not to be visible.
         const actions = menu.item({cssClass: 'testee-menu-item'}).actions;
-        await expectAsync(() => actions.debugElement).not.toBeVisible();
+        await expect.poll(() => actions.debugElement).not.toBeLayoutVisible();
       });
 
       it('should close menu on action click (onSelect => void)', async () => {
@@ -2015,7 +2006,7 @@ describe('Menu', () => {
         await fixture.whenStable();
 
         // Expect menu to be visible.
-        await expectAsync(() => menu.debugElement).toBeVisible();
+        await expect.poll(() => menu.debugElement).toBeLayoutVisible();
 
         // Click action.
         const menuItem = menu.item({cssClass: 'testee-menu-item'});
@@ -2024,7 +2015,7 @@ describe('Menu', () => {
         await fixture.whenStable();
 
         // Expect menu not to be attached.
-        await expectAsync(() => menu.debugElement).not.toBeAttached();
+        await expect.poll(() => menu.debugElement).not.toBeAttached();
       });
 
       it('should close menu on action click (onSelect => true)', async () => {
@@ -2051,7 +2042,7 @@ describe('Menu', () => {
         await fixture.whenStable();
 
         // Expect menu to be visible.
-        await expectAsync(() => menu.debugElement).toBeVisible();
+        await expect.poll(() => menu.debugElement).toBeLayoutVisible();
 
         // Click action.
         const menuItem = menu.item({cssClass: 'testee-menu-item'});
@@ -2060,7 +2051,7 @@ describe('Menu', () => {
         await fixture.whenStable();
 
         // Expect menu not to be attached.
-        await expectAsync(() => menu.debugElement).not.toBeAttached();
+        await expect.poll(() => menu.debugElement).not.toBeAttached();
       });
 
       it('should not close menu on action click (onSelect => false)', async () => {
@@ -2087,7 +2078,7 @@ describe('Menu', () => {
         await fixture.whenStable();
 
         // Expect menu to be visible.
-        await expectAsync(() => menu.debugElement).toBeVisible();
+        await expect.poll(() => menu.debugElement).toBeLayoutVisible();
 
         // Click action.
         const menuItem = menu.item({cssClass: 'testee-menu-item'});
@@ -2096,7 +2087,7 @@ describe('Menu', () => {
         await fixture.whenStable();
 
         // Expect menu to be visible.
-        await expectAsync(() => menu.debugElement).toBeVisible();
+        await expect.poll(() => menu.debugElement).toBeLayoutVisible();
       });
     });
   });
@@ -2126,7 +2117,7 @@ describe('Menu', () => {
       const menu = new MenuPO(fixture);
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu',
           label: 'testee-1',
@@ -2143,7 +2134,7 @@ describe('Menu', () => {
 
       // Update label.
       label.set('TESTEE-2');
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu',
           label: 'testee-1',
@@ -2182,7 +2173,7 @@ describe('Menu', () => {
       const menu = new MenuPO(fixture);
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu',
           icon: 'testee-1',
@@ -2199,7 +2190,7 @@ describe('Menu', () => {
 
       // Update icon.
       icon.set('TESTEE-2');
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu',
           icon: 'testee-1',
@@ -2239,7 +2230,7 @@ describe('Menu', () => {
       const menu = new MenuPO(fixture);
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu',
           disabled: false,
@@ -2260,7 +2251,7 @@ describe('Menu', () => {
 
       // Update disabled.
       disabled.set(false);
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu',
           disabled: false,
@@ -2300,7 +2291,7 @@ describe('Menu', () => {
       const menu = new MenuPO(fixture);
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {type: 'menu', cssClass: ['testee-1', 'testee-2']},
       ]);
     });
@@ -2325,7 +2316,7 @@ describe('Menu', () => {
       const menu = new MenuPO(fixture);
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {type: 'menu', attributes: {attr1: 'testee-1', attr2: 'testee-2'}},
       ]);
     });
@@ -2357,19 +2348,19 @@ describe('Menu', () => {
         const submenu1 = await menu.openSubMenu({cssClass: 'testee-1'});
 
         // Expect filter field not to be attached.
-        await expectAsync(() => submenu1.filterInputElement).not.toBeAttached();
+        await expect.poll(() => submenu1.filterInputElement).not.toBeAttached();
 
         // Open submenu 2 (filter=false).
         const submenu2 = await menu.openSubMenu({cssClass: 'testee-2'});
 
         // Expect filter field not to be attached.
-        await expectAsync(() => submenu2.filterInputElement).not.toBeAttached();
+        await expect.poll(() => submenu2.filterInputElement).not.toBeAttached();
 
         // Open submenu 3 (filter=true).
         const submenu3 = await menu.openSubMenu({cssClass: 'testee-2'});
 
         // Expect filter field to be visible.
-        await expectAsync(() => submenu3.filterInputElement).not.toBeAttached();
+        await expect.poll(() => submenu3.filterInputElement).not.toBeAttached();
       });
 
       it('should provide filter placeholder', async () => {
@@ -2395,7 +2386,7 @@ describe('Menu', () => {
         const submenu = await menu.openSubMenu({cssClass: 'testee'});
 
         // Expect placeholder to match.
-        await expectAsync(() => submenu.filterInputElement).toBeAttached();
+        await expect.poll(() => submenu.filterInputElement).toBeAttached();
         expect(submenu.filterInputElement!.nativeElement.placeholder).toEqual('testee-placeholder');
       });
 
@@ -2562,7 +2553,7 @@ describe('Menu', () => {
         expect(submenu.viewport!.nativeElement.getBoundingClientRect().height).toEqual(200);
 
         // Expect submenu.
-        await expectAsync(submenu).toEqualMenu([
+        await expect(submenu).toEqualMenu([
           {type: 'menu-item', label: 'label'},
           {type: 'menu-item', label: 'label'},
           {type: 'menu-item', label: 'label'},
@@ -2679,7 +2670,7 @@ describe('Menu', () => {
         await fixture.whenStable();
 
         // Expect viewport not to be attached in submenu 1.
-        await expectAsync(() => submenu1.viewport).not.toBeAttached();
+        await expect.poll(() => submenu1.viewport).not.toBeAttached();
 
         // Open submenu 2.
         const submenu2 = await menu.openSubMenu({cssClass: 'testee-2'});
@@ -2719,13 +2710,13 @@ describe('Menu', () => {
       const menu = new MenuPO(fixture);
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([]);
+      await expect(menu).toEqualMenu([]);
 
       // Show menu item.
       itemVisible.set(true);
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'group',
           children: [
@@ -2738,7 +2729,7 @@ describe('Menu', () => {
       itemVisible.set(false);
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([]);
+      await expect(menu).toEqualMenu([]);
     });
 
     it('should call menu factory function only when tracked signal changes', async () => {
@@ -2774,7 +2765,7 @@ describe('Menu', () => {
       // Expect menu.
       expect(contribution1.callCount).toBe(1);
       expect(contribution2.callCount).toBe(0);
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {type: 'menu-item', label: 'label-1'},
       ]);
 
@@ -2789,7 +2780,7 @@ describe('Menu', () => {
       // Expect menu.
       expect(contribution1.callCount).toBe(1);
       expect(contribution2.callCount).toBe(1);
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {type: 'menu-item', label: 'label-1'},
         {
           type: 'group',
@@ -2848,7 +2839,7 @@ describe('Menu', () => {
 
       // Expect menu.
       expect(contribution1.callCount).toBe(1);
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {type: 'menu-item', label: 'label-1'},
       ]);
 
@@ -2862,7 +2853,7 @@ describe('Menu', () => {
       // Expect menu.
       expect(contribution1.callCount).toBe(1);
       expect(contribution2.callCount).toBe(1);
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {type: 'menu-item', label: 'label-1'},
         {
           type: 'group',
@@ -2879,7 +2870,7 @@ describe('Menu', () => {
       // Expect factory function not to be called again.
       expect(contribution1.callCount).toBe(1);
       expect(contribution2.callCount).toBe(1);
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {type: 'menu-item', label: 'label-1a'},
         {
           type: 'group',
@@ -2896,7 +2887,7 @@ describe('Menu', () => {
       // Expect factory function not to be called again.
       expect(contribution1.callCount).toBe(1);
       expect(contribution2.callCount).toBe(1);
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {type: 'menu-item', label: 'label-1a'},
         {
           type: 'group',
@@ -2930,7 +2921,7 @@ describe('Menu', () => {
       const menu = new MenuPO(fixture);
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'group',
           label: '',
@@ -2947,7 +2938,7 @@ describe('Menu', () => {
 
       // Update label.
       label.set('TESTEE-2');
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'group',
           label: '',
@@ -2987,7 +2978,7 @@ describe('Menu', () => {
       const menu = new MenuPO(fixture);
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'group',
           children: [
@@ -3028,7 +3019,7 @@ describe('Menu', () => {
 
       // Update disabled.
       disabled.set(false);
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'group',
           children: [
@@ -3087,7 +3078,7 @@ describe('Menu', () => {
       const menu = new MenuPO(fixture);
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'group',
           cssClass: ['testee-1', 'testee-2'],
@@ -3120,7 +3111,7 @@ describe('Menu', () => {
       const menu = new MenuPO(fixture);
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'group',
           actions: [
@@ -3158,7 +3149,7 @@ describe('Menu', () => {
       const menu = new MenuPO(fixture);
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'group',
           collapsible: {collapsed: false},
@@ -3206,7 +3197,7 @@ describe('Menu', () => {
       const menu = new MenuPO(fixture);
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'group',
           collapsible: {collapsed: false},
@@ -3225,7 +3216,7 @@ describe('Menu', () => {
       await fixture.whenStable();
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'group',
           collapsible: {collapsed: true},
@@ -3267,7 +3258,7 @@ describe('Menu', () => {
         const submenu = await menu.openSubMenu({cssClass: 'submenu-1'});
 
         // Expect menu.
-        await expectAsync(menu).toHaveMenuPosition({
+        await expect(menu).toHaveMenuPosition({
           anchor: anchor,
           menuX: 'left',
           menuY: 'top',
@@ -3275,7 +3266,7 @@ describe('Menu', () => {
 
         // Expect submenu.
         const subMenuAnchor = menu.item({cssClass: 'submenu-1'}).nativeElement;
-        await expectAsync(submenu).toHaveMenuPosition({
+        await expect(submenu).toHaveMenuPosition({
           anchor: subMenuAnchor,
           anchorX: 'right',
           anchorY: 'top',
@@ -3313,7 +3304,7 @@ describe('Menu', () => {
         const submenu = await menu.openSubMenu({cssClass: 'submenu-1'});
 
         // Expect menu.
-        await expectAsync(menu).toHaveMenuPosition({
+        await expect(menu).toHaveMenuPosition({
           anchor: anchor,
           menuX: 'right',
           menuY: 'top',
@@ -3321,7 +3312,7 @@ describe('Menu', () => {
 
         // Expect submenu.
         const subMenuAnchor = menu.item({cssClass: 'submenu-1'}).nativeElement;
-        await expectAsync(submenu).toHaveMenuPosition({
+        await expect(submenu).toHaveMenuPosition({
           anchor: subMenuAnchor,
           anchorX: 'left',
           anchorY: 'top',
@@ -3359,7 +3350,7 @@ describe('Menu', () => {
         const submenu = await menu.openSubMenu({cssClass: 'submenu-1'});
 
         // Expect menu.
-        await expectAsync(menu).toHaveMenuPosition({
+        await expect(menu).toHaveMenuPosition({
           anchor: anchor,
           menuX: 'right',
           menuY: 'top',
@@ -3367,7 +3358,7 @@ describe('Menu', () => {
 
         // Expect submenu.
         const subMenuAnchor = menu.item({cssClass: 'submenu-1'}).nativeElement;
-        await expectAsync(submenu).toHaveMenuPosition({
+        await expect(submenu).toHaveMenuPosition({
           anchor: subMenuAnchor,
           anchorX: 'left',
           anchorY: 'top',
@@ -3405,7 +3396,7 @@ describe('Menu', () => {
         const submenu = await menu.openSubMenu({cssClass: 'submenu-1'});
 
         // Expect menu.
-        await expectAsync(menu).toHaveMenuPosition({
+        await expect(menu).toHaveMenuPosition({
           anchor: anchor,
           menuX: 'right',
           menuY: 'bottom',
@@ -3413,7 +3404,7 @@ describe('Menu', () => {
 
         // Expect submenu.
         const subMenuAnchor = menu.item({cssClass: 'submenu-1'}).nativeElement;
-        await expectAsync(submenu).toHaveMenuPosition({
+        await expect(submenu).toHaveMenuPosition({
           anchor: subMenuAnchor,
           anchorX: 'left',
           anchorY: 'bottom',
@@ -3451,7 +3442,7 @@ describe('Menu', () => {
         const submenu = await menu.openSubMenu({cssClass: 'submenu-1'});
 
         // Expect menu.
-        await expectAsync(menu).toHaveMenuPosition({
+        await expect(menu).toHaveMenuPosition({
           anchor: anchor,
           menuX: 'left',
           menuY: 'top',
@@ -3459,7 +3450,7 @@ describe('Menu', () => {
 
         // Expect submenu.
         const subMenuAnchor = menu.item({cssClass: 'submenu-1'}).nativeElement;
-        await expectAsync(submenu).toHaveMenuPosition({
+        await expect(submenu).toHaveMenuPosition({
           anchor: subMenuAnchor,
           anchorX: 'right',
           anchorY: 'top',
@@ -3497,7 +3488,7 @@ describe('Menu', () => {
         const submenu = await menu.openSubMenu({cssClass: 'submenu-1'});
 
         // Expect menu.
-        await expectAsync(menu).toHaveMenuPosition({
+        await expect(menu).toHaveMenuPosition({
           anchor: anchor,
           menuX: 'left',
           menuY: 'top',
@@ -3505,7 +3496,7 @@ describe('Menu', () => {
 
         // Expect submenu.
         const subMenuAnchor = menu.item({cssClass: 'submenu-1'}).nativeElement;
-        await expectAsync(submenu).toHaveMenuPosition({
+        await expect(submenu).toHaveMenuPosition({
           anchor: subMenuAnchor,
           anchorX: 'right',
           anchorY: 'top',
@@ -3543,7 +3534,7 @@ describe('Menu', () => {
         const submenu = await menu.openSubMenu({cssClass: 'submenu-1'});
 
         // Expect menu.
-        await expectAsync(menu).toHaveMenuPosition({
+        await expect(menu).toHaveMenuPosition({
           anchor: anchor,
           menuX: 'left',
           menuY: 'bottom',
@@ -3551,7 +3542,7 @@ describe('Menu', () => {
 
         // Expect submenu.
         const subMenuAnchor = menu.item({cssClass: 'submenu-1'}).nativeElement;
-        await expectAsync(submenu).toHaveMenuPosition({
+        await expect(submenu).toHaveMenuPosition({
           anchor: subMenuAnchor,
           anchorX: 'right',
           anchorY: 'bottom',
@@ -3589,7 +3580,7 @@ describe('Menu', () => {
         const submenu = await menu.openSubMenu({cssClass: 'submenu-1'});
 
         // Expect menu.
-        await expectAsync(menu).toHaveMenuPosition({
+        await expect(menu).toHaveMenuPosition({
           anchor: anchor,
           menuX: 'left',
           menuY: 'top',
@@ -3597,7 +3588,7 @@ describe('Menu', () => {
 
         // Expect submenu.
         const subMenuAnchor = menu.item({cssClass: 'submenu-1'}).nativeElement;
-        await expectAsync(submenu).toHaveMenuPosition({
+        await expect(submenu).toHaveMenuPosition({
           anchor: subMenuAnchor,
           menuX: 'left',
           menuY: 'top',
@@ -3635,7 +3626,7 @@ describe('Menu', () => {
         const submenu = await menu.openSubMenu({cssClass: 'submenu-1'});
 
         // Expect menu.
-        await expectAsync(menu).toHaveMenuPosition({
+        await expect(menu).toHaveMenuPosition({
           anchor: anchor,
           menuX: 'left',
           menuY: 'bottom',
@@ -3643,7 +3634,7 @@ describe('Menu', () => {
 
         // Expect submenu.
         const subMenuAnchor = menu.item({cssClass: 'submenu-1'}).nativeElement;
-        await expectAsync(submenu).toHaveMenuPosition({
+        await expect(submenu).toHaveMenuPosition({
           anchor: subMenuAnchor,
           anchorX: 'right',
           anchorY: 'bottom',
@@ -3680,7 +3671,7 @@ describe('Menu', () => {
         const submenu = await menu.openSubMenu({cssClass: 'submenu-1'});
 
         // Expect menu.
-        await expectAsync(menu).toHaveMenuPosition({
+        await expect(menu).toHaveMenuPosition({
           anchor: anchor,
           menuX: 'center',
           menuY: 'center',
@@ -3688,7 +3679,7 @@ describe('Menu', () => {
 
         // Expect submenu.
         const subMenuAnchor = menu.item({cssClass: 'submenu-1'}).nativeElement;
-        await expectAsync(submenu).toHaveMenuPosition({
+        await expect(submenu).toHaveMenuPosition({
           anchor: subMenuAnchor,
           menuX: 'left',
           menuY: 'top',
@@ -3726,7 +3717,7 @@ describe('Menu', () => {
         const submenu = await menu.openSubMenu({cssClass: 'submenu-1'});
 
         // Expect menu.
-        await expectAsync(menu).toHaveMenuPosition({
+        await expect(menu).toHaveMenuPosition({
           anchor: anchor,
           menuX: 'left',
           menuY: 'top',
@@ -3734,7 +3725,7 @@ describe('Menu', () => {
 
         // Expect submenu.
         const subMenuAnchor = menu.item({cssClass: 'submenu-1'}).nativeElement;
-        await expectAsync(submenu).toHaveMenuPosition({
+        await expect(submenu).toHaveMenuPosition({
           anchor: subMenuAnchor,
           anchorX: 'right',
           anchorY: 'top',
@@ -3772,7 +3763,7 @@ describe('Menu', () => {
         const submenu = await menu.openSubMenu({cssClass: 'submenu-1'});
 
         // Expect menu.
-        await expectAsync(menu).toHaveMenuPosition({
+        await expect(menu).toHaveMenuPosition({
           anchor: anchor,
           menuX: 'right',
           menuY: 'bottom',
@@ -3780,7 +3771,7 @@ describe('Menu', () => {
 
         // Expect submenu.
         const subMenuAnchor = menu.item({cssClass: 'submenu-1'}).nativeElement;
-        await expectAsync(submenu).toHaveMenuPosition({
+        await expect(submenu).toHaveMenuPosition({
           anchor: subMenuAnchor,
           anchorX: 'left',
           anchorY: 'bottom',
@@ -3829,7 +3820,7 @@ describe('Menu', () => {
         const submenu = await menu.openSubMenu({cssClass: 'submenu-1'});
 
         // Expect menu.
-        await expectAsync(menu).toHaveMenuPosition({
+        await expect(menu).toHaveMenuPosition({
           anchor: anchor,
           anchorX: 'left',
           anchorY: 'bottom',
@@ -3839,7 +3830,7 @@ describe('Menu', () => {
 
         // Expect submenu.
         const subMenuAnchor = menu.item({cssClass: 'submenu-1'}).nativeElement;
-        await expectAsync(submenu).toHaveMenuPosition({
+        await expect(submenu).toHaveMenuPosition({
           anchor: subMenuAnchor,
           anchorX: 'right',
           anchorY: 'top',
@@ -3885,7 +3876,7 @@ describe('Menu', () => {
         const submenu = await menu.openSubMenu({cssClass: 'submenu-1'});
 
         // Expect menu.
-        await expectAsync(menu).toHaveMenuPosition({
+        await expect(menu).toHaveMenuPosition({
           anchor: anchor,
           anchorX: 'right',
           anchorY: 'bottom',
@@ -3895,7 +3886,7 @@ describe('Menu', () => {
 
         // Expect submenu.
         const subMenuAnchor = menu.item({cssClass: 'submenu-1'}).nativeElement;
-        await expectAsync(submenu).toHaveMenuPosition({
+        await expect(submenu).toHaveMenuPosition({
           anchor: subMenuAnchor,
           anchorX: 'left',
           anchorY: 'top',
@@ -3941,7 +3932,7 @@ describe('Menu', () => {
         const submenu = await menu.openSubMenu({cssClass: 'submenu-1'});
 
         // Expect menu.
-        await expectAsync(menu).toHaveMenuPosition({
+        await expect(menu).toHaveMenuPosition({
           anchor: anchor,
           anchorX: 'right',
           anchorY: 'bottom',
@@ -3952,7 +3943,7 @@ describe('Menu', () => {
 
         // Expect submenu.
         const subMenuAnchor = menu.item({cssClass: 'submenu-1'}).nativeElement;
-        await expectAsync(submenu).toHaveMenuPosition({
+        await expect(submenu).toHaveMenuPosition({
           anchor: subMenuAnchor,
           anchorX: 'left',
           anchorY: 'top',
@@ -3998,7 +3989,7 @@ describe('Menu', () => {
         const submenu = await menu.openSubMenu({cssClass: 'submenu-1'});
 
         // Expect menu.
-        await expectAsync(menu).toHaveMenuPosition({
+        await expect(menu).toHaveMenuPosition({
           anchor: anchor,
           anchorX: 'right',
           anchorY: 'bottom',
@@ -4008,7 +3999,7 @@ describe('Menu', () => {
 
         // Expect submenu.
         const subMenuAnchor = menu.item({cssClass: 'submenu-1'}).nativeElement;
-        await expectAsync(submenu).toHaveMenuPosition({
+        await expect(submenu).toHaveMenuPosition({
           anchor: subMenuAnchor,
           anchorX: 'left',
           anchorY: 'top',
@@ -4054,7 +4045,7 @@ describe('Menu', () => {
         const submenu = await menu.openSubMenu({cssClass: 'submenu-1'});
 
         // Expect menu.
-        await expectAsync(menu).toHaveMenuPosition({
+        await expect(menu).toHaveMenuPosition({
           anchor: anchor,
           anchorX: 'right',
           anchorY: 'bottom',
@@ -4065,7 +4056,7 @@ describe('Menu', () => {
 
         // Expect submenu.
         const subMenuAnchor = menu.item({cssClass: 'submenu-1'}).nativeElement;
-        await expectAsync(submenu).toHaveMenuPosition({
+        await expect(submenu).toHaveMenuPosition({
           anchor: subMenuAnchor,
           anchorX: 'left',
           anchorY: 'top',
@@ -4111,7 +4102,7 @@ describe('Menu', () => {
         const submenu = await menu.openSubMenu({cssClass: 'submenu-1'});
 
         // Expect menu.
-        await expectAsync(menu).toHaveMenuPosition({
+        await expect(menu).toHaveMenuPosition({
           anchor: anchor,
           anchorX: 'right',
           anchorY: 'top',
@@ -4121,7 +4112,7 @@ describe('Menu', () => {
 
         // Expect submenu.
         const subMenuAnchor = menu.item({cssClass: 'submenu-1'}).nativeElement;
-        await expectAsync(submenu).toHaveMenuPosition({
+        await expect(submenu).toHaveMenuPosition({
           anchor: subMenuAnchor,
           anchorX: 'left',
           anchorY: 'bottom',
@@ -4167,7 +4158,7 @@ describe('Menu', () => {
         const submenu = await menu.openSubMenu({cssClass: 'submenu-1'});
 
         // Expect menu.
-        await expectAsync(menu).toHaveMenuPosition({
+        await expect(menu).toHaveMenuPosition({
           anchor: anchor,
           anchorX: 'right',
           anchorY: 'top',
@@ -4178,7 +4169,7 @@ describe('Menu', () => {
 
         // Expect submenu.
         const subMenuAnchor = menu.item({cssClass: 'submenu-1'}).nativeElement;
-        await expectAsync(submenu).toHaveMenuPosition({
+        await expect(submenu).toHaveMenuPosition({
           anchor: subMenuAnchor,
           anchorX: 'left',
           anchorY: 'top',
@@ -4224,7 +4215,7 @@ describe('Menu', () => {
         const submenu = await menu.openSubMenu({cssClass: 'submenu-1'});
 
         // Expect menu.
-        await expectAsync(menu).toHaveMenuPosition({
+        await expect(menu).toHaveMenuPosition({
           anchor: anchor,
           anchorX: 'left',
           anchorY: 'bottom',
@@ -4234,7 +4225,7 @@ describe('Menu', () => {
 
         // Expect submenu.
         const subMenuAnchor = menu.item({cssClass: 'submenu-1'}).nativeElement;
-        await expectAsync(submenu).toHaveMenuPosition({
+        await expect(submenu).toHaveMenuPosition({
           anchor: subMenuAnchor,
           anchorX: 'right',
           anchorY: 'top',
@@ -4280,7 +4271,7 @@ describe('Menu', () => {
         const submenu = await menu.openSubMenu({cssClass: 'submenu-1'});
 
         // Expect menu.
-        await expectAsync(menu).toHaveMenuPosition({
+        await expect(menu).toHaveMenuPosition({
           anchor: anchor,
           anchorX: 'left',
           anchorY: 'bottom',
@@ -4290,7 +4281,7 @@ describe('Menu', () => {
 
         // Expect submenu.
         const subMenuAnchor = menu.item({cssClass: 'submenu-1'}).nativeElement;
-        await expectAsync(submenu).toHaveMenuPosition({
+        await expect(submenu).toHaveMenuPosition({
           anchor: subMenuAnchor,
           anchorX: 'right',
           anchorY: 'top',
@@ -4336,7 +4327,7 @@ describe('Menu', () => {
         const submenu = await menu.openSubMenu({cssClass: 'submenu-1'});
 
         // Expect menu.
-        await expectAsync(menu).toHaveMenuPosition({
+        await expect(menu).toHaveMenuPosition({
           anchor: anchor,
           anchorX: 'left',
           anchorY: 'bottom',
@@ -4346,7 +4337,7 @@ describe('Menu', () => {
 
         // Expect submenu.
         const subMenuAnchor = menu.item({cssClass: 'submenu-1'}).nativeElement;
-        await expectAsync(submenu).toHaveMenuPosition({
+        await expect(submenu).toHaveMenuPosition({
           anchor: subMenuAnchor,
           anchorX: 'right',
           anchorY: 'top',
@@ -4392,7 +4383,7 @@ describe('Menu', () => {
         const submenu = await menu.openSubMenu({cssClass: 'submenu-1'});
 
         // Expect menu.
-        await expectAsync(menu).toHaveMenuPosition({
+        await expect(menu).toHaveMenuPosition({
           anchor: anchor,
           anchorX: 'left',
           anchorY: 'top',
@@ -4402,7 +4393,7 @@ describe('Menu', () => {
 
         // Expect submenu.
         const subMenuAnchor = menu.item({cssClass: 'submenu-1'}).nativeElement;
-        await expectAsync(submenu).toHaveMenuPosition({
+        await expect(submenu).toHaveMenuPosition({
           anchor: subMenuAnchor,
           anchorX: 'right',
           anchorY: 'bottom',
@@ -4448,7 +4439,7 @@ describe('Menu', () => {
         const submenu = await menu.openSubMenu({cssClass: 'submenu-1'});
 
         // Expect menu.
-        await expectAsync(menu).toHaveMenuPosition({
+        await expect(menu).toHaveMenuPosition({
           anchor: anchor,
           anchorX: 'left',
           anchorY: 'top',
@@ -4458,7 +4449,7 @@ describe('Menu', () => {
 
         // Expect submenu.
         const subMenuAnchor = menu.item({cssClass: 'submenu-1'}).nativeElement;
-        await expectAsync(submenu).toHaveMenuPosition({
+        await expect(submenu).toHaveMenuPosition({
           anchor: subMenuAnchor,
           anchorX: 'right',
           anchorY: 'top',
@@ -4504,7 +4495,7 @@ describe('Menu', () => {
         const submenu = await menu.openSubMenu({cssClass: 'submenu-1'});
 
         // Expect menu.
-        await expectAsync(menu).toHaveMenuPosition({
+        await expect(menu).toHaveMenuPosition({
           anchor: anchor,
           anchorX: 'left',
           anchorY: 'bottom',
@@ -4514,7 +4505,7 @@ describe('Menu', () => {
 
         // Expect submenu.
         const subMenuAnchor = menu.item({cssClass: 'submenu-1'}).nativeElement;
-        await expectAsync(submenu).toHaveMenuPosition({
+        await expect(submenu).toHaveMenuPosition({
           anchor: subMenuAnchor,
           anchorX: 'right',
           anchorY: 'top',
@@ -4560,7 +4551,7 @@ describe('Menu', () => {
         const submenu = await menu.openSubMenu({cssClass: 'submenu-1'});
 
         // Expect menu.
-        await expectAsync(menu).toHaveMenuPosition({
+        await expect(menu).toHaveMenuPosition({
           anchor: anchor,
           anchorX: 'left',
           anchorY: 'top',
@@ -4570,7 +4561,7 @@ describe('Menu', () => {
 
         // Expect submenu.
         const subMenuAnchor = menu.item({cssClass: 'submenu-1'}).nativeElement;
-        await expectAsync(submenu).toHaveMenuPosition({
+        await expect(submenu).toHaveMenuPosition({
           anchor: subMenuAnchor,
           anchorX: 'right',
           anchorY: 'bottom',
@@ -4616,7 +4607,7 @@ describe('Menu', () => {
         const submenu = await menu.openSubMenu({cssClass: 'submenu-1'});
 
         // Expect menu.
-        await expectAsync(menu).toHaveMenuPosition({
+        await expect(menu).toHaveMenuPosition({
           anchor: anchor,
           anchorX: 'center',
           anchorY: 'center',
@@ -4626,7 +4617,7 @@ describe('Menu', () => {
 
         // Expect submenu.
         const subMenuAnchor = menu.item({cssClass: 'submenu-1'}).nativeElement;
-        await expectAsync(submenu).toHaveMenuPosition({
+        await expect(submenu).toHaveMenuPosition({
           anchor: subMenuAnchor,
           anchorX: 'right',
           anchorY: 'top',
@@ -4672,7 +4663,7 @@ describe('Menu', () => {
         const submenu = await menu.openSubMenu({cssClass: 'submenu-1'});
 
         // Expect menu.
-        await expectAsync(menu).toHaveMenuPosition({
+        await expect(menu).toHaveMenuPosition({
           anchor: anchor,
           anchorX: 'left',
           anchorY: 'top',
@@ -4682,7 +4673,7 @@ describe('Menu', () => {
 
         // Expect submenu.
         const subMenuAnchor = menu.item({cssClass: 'submenu-1'}).nativeElement;
-        await expectAsync(submenu).toHaveMenuPosition({
+        await expect(submenu).toHaveMenuPosition({
           anchor: subMenuAnchor,
           anchorX: 'right',
           anchorY: 'top',
@@ -4728,7 +4719,7 @@ describe('Menu', () => {
         const submenu = await menu.openSubMenu({cssClass: 'submenu-1'});
 
         // Expect menu.
-        await expectAsync(menu).toHaveMenuPosition({
+        await expect(menu).toHaveMenuPosition({
           anchor: anchor,
           anchorX: 'right',
           anchorY: 'bottom',
@@ -4738,7 +4729,7 @@ describe('Menu', () => {
 
         // Expect submenu.
         const subMenuAnchor = menu.item({cssClass: 'submenu-1'}).nativeElement;
-        await expectAsync(submenu).toHaveMenuPosition({
+        await expect(submenu).toHaveMenuPosition({
           anchor: subMenuAnchor,
           anchorX: 'left',
           anchorY: 'bottom',
@@ -4877,7 +4868,7 @@ describe('Menu', () => {
       menu.filterMenuItems('open');
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu-item',
           label: 'Open',
@@ -4905,7 +4896,7 @@ describe('Menu', () => {
       await fileMenu.openSubMenu({cssClass: 'recent'});
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu-item',
           label: 'Open',
@@ -4950,7 +4941,7 @@ describe('Menu', () => {
       await branchesMenu.openSubMenu({cssClass: 'remote'});
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu-item',
           label: 'Open',
@@ -5013,7 +5004,7 @@ describe('Menu', () => {
       menu.filterMenuItems('fil');
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu-item',
           label: 'Open File',
@@ -5032,7 +5023,7 @@ describe('Menu', () => {
       await menu.openSubMenu({cssClass: 'file'});
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu-item',
           label: 'Open File',
@@ -5061,7 +5052,7 @@ describe('Menu', () => {
       await menu.openSubMenu({cssClass: 'search'});
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu-item',
           label: 'Open File',
@@ -5104,7 +5095,7 @@ describe('Menu', () => {
       menu.filterMenuItems('ALPHA');
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu',
           label: 'File',
@@ -5120,7 +5111,7 @@ describe('Menu', () => {
       await fileMenu.openSubMenu({cssClass: 'recent'});
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu',
           label: 'File',
@@ -5148,7 +5139,7 @@ describe('Menu', () => {
       await mixedCaseMenu.openSubMenu({cssClass: 'alpha'});
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu',
           label: 'File',
@@ -5213,7 +5204,7 @@ describe('Menu', () => {
       menu.filterMenuItems('alpha');
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu',
           label: 'File',
@@ -5229,7 +5220,7 @@ describe('Menu', () => {
       await fileMenu.openSubMenu({cssClass: 'recent'});
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu',
           label: 'File',
@@ -5257,7 +5248,7 @@ describe('Menu', () => {
       await mixedCaseMenu.openSubMenu({cssClass: 'alpha'});
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu',
           label: 'File',
@@ -5371,7 +5362,7 @@ describe('Menu', () => {
       const menu = new MenuPO(fixture);
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'group',
           collapsible: {collapsed: true},
@@ -5383,7 +5374,7 @@ describe('Menu', () => {
       menu.filterMenuItems('label');
 
       // Expect group not to be collapsed.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'group',
           collapsible: {collapsed: false},
@@ -5427,7 +5418,7 @@ describe('Menu', () => {
       submenu.filterMenuItems('close');
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu',
           label: 'File',
@@ -5474,7 +5465,7 @@ describe('Menu', () => {
       submenu.filterMenuItems('close');
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu',
           label: 'File',
@@ -5514,7 +5505,7 @@ describe('Menu', () => {
       menu.filterMenuItems('filter-token');
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu-item',
           label: 'New File',
@@ -5525,7 +5516,7 @@ describe('Menu', () => {
       menu.filterMenuItems('FILTER-TOKEN');
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu-item',
           label: 'Save As',
@@ -5560,7 +5551,7 @@ describe('Menu', () => {
       const menu = new MenuPO(fixture);
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu-item',
           label: 'label-testee',
@@ -5604,7 +5595,7 @@ describe('Menu', () => {
       const menu = new MenuPO(fixture);
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu-item',
           label: 'label-1',
@@ -5648,7 +5639,7 @@ describe('Menu', () => {
       const menu = new MenuPO(fixture);
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu-item',
           label: 'label-1',
@@ -5692,7 +5683,7 @@ describe('Menu', () => {
       const menu = new MenuPO(fixture);
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu-item',
           label: 'label-1',
@@ -5737,7 +5728,7 @@ describe('Menu', () => {
       const menu = new MenuPO(fixture);
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu-item',
           label: 'label-1',
@@ -5782,7 +5773,7 @@ describe('Menu', () => {
       const menu = new MenuPO(fixture);
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu-item',
           label: 'label-1',
@@ -5827,7 +5818,7 @@ describe('Menu', () => {
       const menu = new MenuPO(fixture);
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu-item',
           label: 'label-1',
@@ -5877,7 +5868,7 @@ describe('Menu', () => {
       const menu = new MenuPO(fixture);
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu-item',
           label: 'label-1',
@@ -6009,7 +6000,7 @@ describe('Menu', () => {
       expect(menu.viewport!.nativeElement.getBoundingClientRect().height).toEqual(200);
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {type: 'menu-item', label: 'label'},
         {type: 'menu-item', label: 'label'},
         {type: 'menu-item', label: 'label'},
@@ -6052,15 +6043,15 @@ describe('Menu', () => {
 
       // Open menu (omit filter option).
       TestBed.inject(SciMenuService).open('menu:testee', {anchor: {x: 0, y: 0}});
-      await expectAsync(() => menu.filterInputElement).not.toBeAttached();
+      await expect.poll(() => menu.filterInputElement).not.toBeAttached();
 
       // Open menu (filter=false).
       TestBed.inject(SciMenuService).open('menu:testee', {filter: false, anchor: {x: 0, y: 0}});
-      await expectAsync(() => menu.filterInputElement).not.toBeAttached();
+      await expect.poll(() => menu.filterInputElement).not.toBeAttached();
 
       // Open menu (filter=true).
       TestBed.inject(SciMenuService).open('menu:testee', {filter: true, anchor: {x: 0, y: 0}});
-      await expectAsync(() => menu.filterInputElement).toBeAttached();
+      await expect.poll(() => menu.filterInputElement).toBeAttached();
     });
 
     it('should provide filter placeholder', async () => {
@@ -6081,7 +6072,7 @@ describe('Menu', () => {
       const menu = new MenuPO(fixture);
 
       // Expect placeholder to match.
-      await expectAsync(() => menu.filterInputElement).toBeAttached();
+      await expect.poll(() => menu.filterInputElement).toBeAttached();
       expect(menu.filterInputElement!.nativeElement.placeholder).toEqual('testee-placeholder');
     });
 

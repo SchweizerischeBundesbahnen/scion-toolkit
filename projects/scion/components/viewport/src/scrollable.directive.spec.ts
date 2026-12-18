@@ -32,7 +32,7 @@ describe('SciScrollableDirective', () => {
     nativeScrollbarTrackSizeProvider.trackSize.set({hScrollbarTrackHeight: 17, vScrollbarTrackWidth: 17});
     await fixture.whenRenderingDone();
 
-    expect(fixture.componentInstance.sciScrollableDirective().isNativeScrollbarCropped()).toBeTrue();
+    expect(fixture.componentInstance.sciScrollableDirective().isNativeScrollbarCropped()).toBe(true);
     expect(fixture.debugElement.query(By.css('sci-scrollbar'))).not.toBeNull();
     expect(fixture.debugElement.query(By.css('div.viewport-internal')).styles['width']).toEqual('calc(100% + 17px)');
     expect(fixture.debugElement.query(By.css('div.viewport-internal')).styles['height']).toEqual('calc(100% + 17px)');
@@ -42,7 +42,7 @@ describe('SciScrollableDirective', () => {
     nativeScrollbarTrackSizeProvider.trackSize.set({hScrollbarTrackHeight: 45, vScrollbarTrackWidth: 45});
     await fixture.whenRenderingDone();
 
-    expect(fixture.componentInstance.sciScrollableDirective().isNativeScrollbarCropped()).toBeTrue();
+    expect(fixture.componentInstance.sciScrollableDirective().isNativeScrollbarCropped()).toBe(true);
     expect(fixture.debugElement.query(By.css('sci-scrollbar'))).not.toBeNull();
     expect(fixture.debugElement.query(By.css('div.viewport-internal')).styles['width']).toEqual('calc(100% + 45px)');
     expect(fixture.debugElement.query(By.css('div.viewport-internal')).styles['height']).toEqual('calc(100% + 45px)');
@@ -52,7 +52,7 @@ describe('SciScrollableDirective', () => {
     nativeScrollbarTrackSizeProvider.trackSize.set(null);
     await fixture.whenRenderingDone();
 
-    expect(fixture.componentInstance.sciScrollableDirective().isNativeScrollbarCropped()).toBeFalse();
+    expect(fixture.componentInstance.sciScrollableDirective().isNativeScrollbarCropped()).toBe(false);
     expect(fixture.debugElement.query(By.css('sci-scrollbar'))).toBeNull();
     expect(fixture.debugElement.query(By.css('div.viewport-internal')).styles['width']).toEqual('100%');
     expect(fixture.debugElement.query(By.css('div.viewport-internal')).styles['height']).toEqual('100%');
@@ -74,7 +74,7 @@ describe('SciScrollableDirective', () => {
     nativeScrollbarTrackSizeProvider.trackSize.set(null);
     await fixture.whenRenderingDone();
 
-    expect(fixture.componentInstance.sciScrollableDirective().isNativeScrollbarCropped()).toBeFalse();
+    expect(fixture.componentInstance.sciScrollableDirective().isNativeScrollbarCropped()).toBe(false);
     expect(fixture.debugElement.query(By.css('sci-scrollbar'))).toBeNull();
     expect(fixture.debugElement.query(By.css('div.viewport-internal')).styles['width']).toEqual('100%');
     expect(fixture.debugElement.query(By.css('div.viewport-internal')).styles['height']).toEqual('100%');
@@ -100,7 +100,7 @@ describe('SciScrollableDirective', () => {
     nativeScrollbarTrackSizeProvider.trackSize.set({hScrollbarTrackHeight: 17, vScrollbarTrackWidth: 17});
     await fixture.whenRenderingDone();
 
-    expect(fixture.componentInstance.sciScrollableDirective().isNativeScrollbarCropped()).toBeFalse();
+    expect(fixture.componentInstance.sciScrollableDirective().isNativeScrollbarCropped()).toBe(false);
     expect(fixture.debugElement.query(By.css('sci-scrollbar'))).toBeNull();
     expect(fixture.debugElement.query(By.css('div.viewport-internal')).styles['width']).toEqual('100%');
     expect(fixture.debugElement.query(By.css('div.viewport-internal')).styles['height']).toEqual('100%');
@@ -110,7 +110,7 @@ describe('SciScrollableDirective', () => {
     nativeScrollbarTrackSizeProvider.trackSize.set(null);
     await fixture.whenRenderingDone();
 
-    expect(fixture.componentInstance.sciScrollableDirective().isNativeScrollbarCropped()).toBeFalse();
+    expect(fixture.componentInstance.sciScrollableDirective().isNativeScrollbarCropped()).toBe(false);
     expect(fixture.debugElement.query(By.css('sci-scrollbar'))).toBeNull();
     expect(fixture.debugElement.query(By.css('div.viewport-internal')).styles['width']).toEqual('100%');
     expect(fixture.debugElement.query(By.css('div.viewport-internal')).styles['height']).toEqual('100%');
@@ -174,7 +174,7 @@ class NativeScrollbarTrackSizeProviderMock implements SciNativeScrollbarTrackSiz
 })
 class SpecRootComponent {
 
-  public readonly displayNativeScrollbar = input<boolean>();
+  public readonly displayNativeScrollbar = input<boolean>(false);
 
   public readonly sciScrollableDirective = viewChild.required(SciScrollableDirective);
 }

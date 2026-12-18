@@ -43,9 +43,9 @@ describe('Tree', () => {
       const tree = new TablePO(fixture, 'sci-tree');
       await tree.waitUntilStable();
 
-      expect(tree.columns).toHaveSize(1);
+      expect(tree.columns).toHaveLength(1);
       expect(await tree.column({index: 0})!.values()).toEqual(['Alpha', 'Beta']);
-      expect(tree.column({index: 0})!.sortable).toBeFalse();
+      expect(tree.column({index: 0})!.sortable).toBe(false);
       expect(tree.header.element).toBeNull();
     });
 
@@ -55,7 +55,7 @@ describe('Tree', () => {
         'key2': signal('Text 2'),
       };
 
-      const textProviderFn = jasmine.createSpy<SciTextProviderFn>().and.callFake(key => {
+      const textProviderFn = vi.fn<SciTextProviderFn>(key => {
         return texts[key as keyof typeof texts];
       });
 
@@ -157,8 +157,8 @@ describe('Tree', () => {
       expect(await tree.column({index: 0})!.values()).toEqual(['Parent', 'Child']);
       expect(model.selectedItems()).toEqual(['child']);
       expect(model.activeItem()).toBe('child');
-      expect(tree.row({index: 1}).isSelected()).toBeTrue();
-      expect(tree.row({index: 1}).isActive()).toBeTrue();
+      expect(tree.row({index: 1}).isSelected()).toBe(true);
+      expect(tree.row({index: 1}).isActive()).toBe(true);
     });
 
     it('should select multiple IDs', async () => {
@@ -191,7 +191,7 @@ describe('Tree', () => {
       tree.row({index: 0}).select();
 
       await tree.waitUntilStable();
-      expect(tree.row({index: 0}).isSelected()).toBeFalse();
+      expect(tree.row({index: 0}).isSelected()).toBe(false);
       expect(model.selectedItems()).toEqual([]);
     });
 
@@ -249,7 +249,7 @@ describe('Tree', () => {
       const tree = new TablePO(fixture, 'sci-tree');
       await tree.waitUntilStable();
 
-      expect(tree.column({index: 0})!.filterable).toBeFalse();
+      expect(tree.column({index: 0})!.filterable).toBe(false);
 
       model.filter('Alpha');
       await tree.waitUntilStable();
@@ -267,7 +267,7 @@ describe('Tree', () => {
     it('should pass the item and label to the tree filter matcher', async () => {
       const alpha = {name: 'Alpha'};
       const beta = {name: 'Beta'};
-      const matcher = jasmine.createSpy().and.callFake((text: string, context: {value?: string}) => context.value === text);
+      const matcher = vi.fn((text: string, context: {value?: string | void}) => context.value === text);
       const {fixture, model} = createSciTreeComponent(sciTree<{name: string}>({
         datasource: provideTreeDatasource(signal([alpha, beta]), () => []),
         label: item => item.name,
@@ -281,12 +281,12 @@ describe('Tree', () => {
       model.filter('Beta');
       await tree.waitUntilStable();
 
-      expect(matcher).toHaveBeenCalledWith('Beta', jasmine.objectContaining({item: beta, value: 'Beta'}));
+      expect(matcher).toHaveBeenCalledWith('Beta', expect.objectContaining({item: beta, value: 'Beta'}));
       expect(tree.rows.map(row => row.cells[0]!.value)).toEqual(['Beta']);
     });
 
     it('should apply node actions', async () => {
-      const onSelect = jasmine.createSpy();
+      const onSelect = vi.fn();
       const {fixture} = createSciTreeComponent(sciTree<string>({
         datasource: provideTreeDatasource(signal(['Alpha', 'Beta']), () => []),
         label: item => item,
@@ -307,14 +307,14 @@ describe('Tree', () => {
       tree.row({index: 1}).rowAction({cssClass: 'spec-node-action'}).click();
       await tree.waitUntilStable();
 
-      expect(onSelect).toHaveBeenCalledOnceWith('Beta');
+      expect(onSelect).toHaveBeenCalledExactlyOnceWith('Beta');
     });
 
     it('should apply context-menu', async () => {
       // Synthetic contextmenu events don't register an active browser pointer.
-      spyOn(Element.prototype, 'setPointerCapture').and.stub();
+      vi.spyOn(Element.prototype, 'setPointerCapture').mockReturnValue(undefined);
 
-      const onSelect = jasmine.createSpy();
+      const onSelect = vi.fn();
       const {fixture} = createSciTreeComponent(sciTree<string>({
         datasource: provideTreeDatasource(signal(['Alpha', 'Beta']), () => []),
         label: item => item,
@@ -333,7 +333,7 @@ describe('Tree', () => {
       tree.row({index: 1}).cells[0]!.element.dispatchEvent(new PointerEvent('contextmenu', {button: 2, buttons: 0, clientX: 100, clientY: 150, bubbles: true}));
       const menu = document.querySelector('sci-menu');
       menu!.querySelector<HTMLButtonElement>('button.testee')!.click();
-      expect(onSelect).toHaveBeenCalledOnceWith(['Beta']);
+      expect(onSelect).toHaveBeenCalledExactlyOnceWith(['Beta']);
     });
 
     it('should apply node bindings', async () => {
@@ -378,8 +378,8 @@ describe('Tree', () => {
     });
 
     it('should translate column and global filters into the tree IDs request', async () => {
-      const getTreeNodes = jasmine.createSpy().and.returnValue([{id: 'parent'}, {id: 'child', parentId: 'parent'}] satisfies SciTreeNode<string>[]);
-      const getItems = jasmine.createSpy().and.callFake((ids: string[]) => ids);
+      const getTreeNodes = vi.fn().mockReturnValue([{id: 'parent'}, {id: 'child', parentId: 'parent'}] satisfies SciTreeNode<string>[]);
+      const getItems = vi.fn((ids: string[]) => ids);
       const {fixture, model} = createSciTreeComponent(sciTree<string>({
         datasource: ɵprovideTreeDatasource({getTreeNodes, getItems}),
         label: item => item,
@@ -388,14 +388,14 @@ describe('Tree', () => {
 
       const tree = new TablePO(fixture, 'sci-tree');
       await tree.waitUntilStable();
-      expect(getTreeNodes).toHaveBeenCalledOnceWith({filter: undefined});
-      expect(getItems).toHaveBeenCalledOnceWith(['parent']);
-      getTreeNodes.calls.reset();
+      expect(getTreeNodes).toHaveBeenCalledExactlyOnceWith({filter: undefined});
+      expect(getItems).toHaveBeenCalledExactlyOnceWith(['parent']);
+      getTreeNodes.mockClear();
 
       model.filter('global');
       await tree.waitUntilStable();
-      expect(getTreeNodes).toHaveBeenCalledOnceWith({filter: 'global'});
-      getTreeNodes.calls.reset();
+      expect(getTreeNodes).toHaveBeenCalledExactlyOnceWith({filter: 'global'});
+      getTreeNodes.mockClear();
 
       model.filter(null);
       await tree.waitUntilStable();
@@ -425,7 +425,7 @@ describe('Tree', () => {
     });
 
     it('should use pageSize, bufferSize and nodeHeight', async () => {
-      const getItems = jasmine.createSpy().and.callFake((ids: string[]) => ids);
+      const getItems = vi.fn((ids: string[]) => ids);
 
       const {fixture, model} = createSciTreeComponent(sciTree<string>({
         datasource: ɵprovideTreeDatasource({
@@ -442,7 +442,7 @@ describe('Tree', () => {
       await tree.waitUntilStable();
       expect(getItems).toHaveBeenCalledTimes(1);
       expect(getItems).toHaveBeenCalledWith(['parent', 'sibling1']);
-      getItems.calls.reset();
+      getItems.mockClear();
 
       model.expandAll();
       await tree.waitUntilStable();
@@ -465,18 +465,18 @@ describe('Tree', () => {
         label: item => item.id,
         injector: TestBed.inject(Injector),
       }));
-      const onPrimaryAction = jasmine.createSpy();
+      const onPrimaryAction = vi.fn();
       fixture.componentInstance.primaryAction.subscribe(onPrimaryAction);
       const tree = new TablePO(fixture, 'sci-tree');
       await tree.waitUntilStable();
 
       tree.row({index: 0}).dblClick();
 
-      expect(onPrimaryAction).toHaveBeenCalledOnceWith(jasmine.objectContaining({items: [item], sourceEvent: jasmine.any(MouseEvent)}));
+      expect(onPrimaryAction).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({items: [item], sourceEvent: expect.any(MouseEvent) as MouseEvent}));
     });
 
     it('should destroy the attached table and node components when the tree is destroyed', async () => {
-      const onDestroy = jasmine.createSpy();
+      const onDestroy = vi.fn();
       const {fixture} = createSciTreeComponent(sciTree({
         datasource: provideTreeDatasource(signal(['Alpha']), () => new Array<string>()),
         label: {

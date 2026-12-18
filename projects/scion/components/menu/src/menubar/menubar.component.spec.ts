@@ -10,23 +10,14 @@
 
 import {Component, DestroyRef, forwardRef, inject, InjectionToken, Injector, signal} from '@angular/core';
 import {ComponentFixtureAutoDetect, TestBed} from '@angular/core/testing';
-import {toEqualMenuCustomMatcher} from '../testing/jasmine/matcher/to-equal-menu.matcher';
 import {contributeMenu} from '../menu-contribution';
-import {toBeAttachedCustomMatcher} from '../testing/jasmine/matcher/to-be-attached.matcher';
 import {SciMenubarComponent} from './menubar.component';
 import {MenubarPO} from './menubar.po';
-import {toEqualMenubarCustomMatcher} from '../testing/jasmine/matcher/to-equal-menubar.matcher';
 import {MenuPO} from '../menu/menu.po';
 import {By} from '@angular/platform-browser';
 import {provideMenuAcceleratorTargetProvider, provideMenuContextProvider, provideMenuInjectionContextProvider} from '../menu-environment/menu-environment.provider';
 
 describe('Menubar', () => {
-
-  beforeEach(() => {
-    jasmine.addAsyncMatchers(toEqualMenubarCustomMatcher);
-    jasmine.addAsyncMatchers(toEqualMenuCustomMatcher);
-    jasmine.addAsyncMatchers(toBeAttachedCustomMatcher);
-  });
 
   it('should contribute to menubar', async () => {
     TestBed.configureTestingModule({
@@ -45,7 +36,7 @@ describe('Menubar', () => {
 
     // Expect menubar.
     const menubar = new MenubarPO(fixture, {cssClass: 'testee'});
-    await expectAsync(menubar).toEqualMenubar([
+    await expect(menubar).toEqualMenubar([
       {type: 'menu-item', label: 'label-1'},
     ]);
 
@@ -56,7 +47,7 @@ describe('Menubar', () => {
     await fixture.whenStable();
 
     // Expect menubar.
-    await expectAsync(menubar).toEqualMenubar([
+    await expect(menubar).toEqualMenubar([
       {type: 'menu-item', label: 'label-1'},
       {type: 'menu-item', label: 'label-2'},
     ]);
@@ -81,19 +72,19 @@ describe('Menubar', () => {
 
     // Expect menubar.
     const menubar = new MenubarPO(fixture, {cssClass: 'testee'});
-    await expectAsync(menubar).toEqualMenubar([]);
+    await expect(menubar).toEqualMenubar([]);
 
     // Show menubar item.
     itemVisible.set(true);
 
     // Expect menubar.
-    await expectAsync(menubar).toEqualMenubar([{type: 'menu-item', label: 'label'}]);
+    await expect(menubar).toEqualMenubar([{type: 'menu-item', label: 'label'}]);
 
     // Hide menubar item.
     itemVisible.set(false);
 
     // Expect menubar.
-    await expectAsync(menubar).toEqualMenubar([]);
+    await expect(menubar).toEqualMenubar([]);
   });
 
   it('should call menubar factory function only when tracked signal changes', async () => {
@@ -136,8 +127,8 @@ describe('Menubar', () => {
     const menubar1 = new MenubarPO(fixture, {cssClass: 'testee-1'});
     const menubar2 = new MenubarPO(fixture, {cssClass: 'testee-2'});
     expect(contribution1.callCount).toBe(1);
-    await expectAsync(menubar1).toEqualMenubar([{type: 'menu-item', icon: 'icon-1'}]);
-    await expectAsync(menubar2).toEqualMenubar([{type: 'menu-item', icon: 'icon-1'}]);
+    await expect(menubar1).toEqualMenubar([{type: 'menu-item', icon: 'icon-1'}]);
+    await expect(menubar2).toEqualMenubar([{type: 'menu-item', icon: 'icon-1'}]);
 
     // Contribute to menubar again.
     contributeMenu('menubar:testee', menubar => {
@@ -150,11 +141,11 @@ describe('Menubar', () => {
     // Expect menubar.
     expect(contribution1.callCount).toBe(1);
     expect(contribution2.callCount).toBe(1);
-    await expectAsync(menubar1).toEqualMenubar([
+    await expect(menubar1).toEqualMenubar([
       {type: 'menu-item', icon: 'icon-1'},
       {type: 'menu-item', icon: 'icon-2'},
     ]);
-    await expectAsync(menubar2).toEqualMenubar([
+    await expect(menubar2).toEqualMenubar([
       {type: 'menu-item', icon: 'icon-1'},
       {type: 'menu-item', icon: 'icon-2'},
     ]);
@@ -209,16 +200,16 @@ describe('Menubar', () => {
     expect(menubarFactoryFunctionCallCount).toBe(1);
     const menubar1 = new MenubarPO(fixture, {cssClass: 'testee-1'});
     const menubar2 = new MenubarPO(fixture, {cssClass: 'testee-2'});
-    await expectAsync(menubar1).toEqualMenubar([{type: 'menu-item', icon: 'icon'}]);
-    await expectAsync(menubar2).toEqualMenubar([{type: 'menu-item', icon: 'icon'}]);
+    await expect(menubar1).toEqualMenubar([{type: 'menu-item', icon: 'icon'}]);
+    await expect(menubar2).toEqualMenubar([{type: 'menu-item', icon: 'icon'}]);
 
     // Change signal.
     visible.set(false);
     await fixture.whenStable();
 
     // Expect menubar.
-    await expectAsync(menubar1).toEqualMenubar([]);
-    await expectAsync(menubar2).toEqualMenubar([]);
+    await expect(menubar1).toEqualMenubar([]);
+    await expect(menubar2).toEqualMenubar([]);
     expect(menubarFactoryFunctionCallCount).toBe(1);
   });
 
@@ -237,7 +228,7 @@ describe('Menubar', () => {
 
     // Expect menubar.
     const menubar = new MenubarPO(fixture, {cssClass: 'testee'});
-    await expectAsync(menubar).toEqualMenubar([
+    await expect(menubar).toEqualMenubar([
       {
         type: 'menu-item',
         label: 'label-1',
@@ -252,7 +243,7 @@ describe('Menubar', () => {
     menubarContribution1.dispose();
 
     // Expect menubar.
-    await expectAsync(menubar).toEqualMenubar([
+    await expect(menubar).toEqualMenubar([
       {
         type: 'menu-item',
         label: 'label-2',
@@ -263,7 +254,7 @@ describe('Menubar', () => {
     menubarContribution2.dispose();
 
     // Expect menubar.
-    await expectAsync(menubar).toEqualMenubar([]);
+    await expect(menubar).toEqualMenubar([]);
   });
 
   it('should destroy injector when menubar is removed', async () => {
@@ -301,21 +292,21 @@ describe('Menubar', () => {
     await fixture.whenStable();
 
     // Expect injector not to be destroyed.
-    expect(destroyed).toBeFalse();
+    expect(destroyed).toBe(false);
 
     // Remove menubar 1.
     fixture.componentInstance.menubar1Visible.set(false);
     await fixture.whenStable();
 
     // Expect injector not to be destroyed.
-    expect(destroyed).toBeFalse();
+    expect(destroyed).toBe(false);
 
     // Remove menubar 2.
     fixture.componentInstance.menubar2Visible.set(false);
     await fixture.whenStable();
 
     // Expect injector to be destroyed.
-    expect(destroyed).toBeTrue();
+    expect(destroyed).toBe(true);
   });
 
   it('should change menubar name', async () => {
@@ -365,7 +356,7 @@ describe('Menubar', () => {
     // Expect menubar.
     expect(menubarFactoryFunction1CallCount).toBe(1);
     expect(menubarFactoryFunction2CallCount).toBe(0);
-    await expectAsync(menubar).toEqualMenubar([
+    await expect(menubar).toEqualMenubar([
       {
         type: 'menu-item',
         label: 'label-1',
@@ -379,7 +370,7 @@ describe('Menubar', () => {
     // Expect menubar.
     expect(menubarFactoryFunction1CallCount).toBe(1);
     expect(menubarFactoryFunction2CallCount).toBe(1);
-    await expectAsync(menubar).toEqualMenubar([
+    await expect(menubar).toEqualMenubar([
       {
         type: 'menu-item',
         label: 'label-2',
@@ -393,7 +384,7 @@ describe('Menubar', () => {
     // Expect menubar.
     expect(menubarFactoryFunction1CallCount).toBe(1);
     expect(menubarFactoryFunction2CallCount).toBe(1);
-    await expectAsync(menubar).toEqualMenubar([
+    await expect(menubar).toEqualMenubar([
       {
         type: 'menu-item',
         label: 'label-1',
@@ -422,7 +413,7 @@ describe('Menubar', () => {
 
     // Expect menubar.
     const menubar = new MenubarPO(fixture, {cssClass: 'testee'});
-    await expectAsync(menubar).toEqualMenubar([]);
+    await expect(menubar).toEqualMenubar([]);
   });
 
   it('should open menu on hover if another menu is already open', async () => {
@@ -449,14 +440,14 @@ describe('Menubar', () => {
 
     // Expect menu 1 not to open.
     const menu1 = new MenuPO(fixture, {cssClass: 'testee-1'});
-    await expectAsync(() => menu1.debugElement).not.toBeAttached();
+    await expect.poll(() => menu1.debugElement).not.toBeAttached();
 
     // Click item 1.
     item1.click();
     await fixture.whenStable();
 
     // Expect menu 1 to open.
-    await expectAsync(() => menu1.debugElement).toBeAttached();
+    await expect.poll(() => menu1.debugElement).toBeAttached();
 
     // Hover item 2.
     const item2 = menubar.item({cssClass: 'testee-2'}).nativeElement;
@@ -465,8 +456,8 @@ describe('Menubar', () => {
 
     // Expect menu 2 to open.
     const menu2 = new MenuPO(fixture, {cssClass: 'testee-2'});
-    await expectAsync(() => menu2.debugElement).toBeAttached();
-    await expectAsync(() => menu1.debugElement).not.toBeAttached();
+    await expect.poll(() => menu2.debugElement).toBeAttached();
+    await expect.poll(() => menu1.debugElement).not.toBeAttached();
   });
 
   it('should close menu when clicking menubar item again', async () => {
@@ -489,7 +480,7 @@ describe('Menubar', () => {
 
     // Expect menu.
     const menu = new MenuPO(fixture);
-    await expectAsync(menu).toEqualMenu([
+    await expect(menu).toEqualMenu([
       {
         type: 'menu-item',
         label: 'label',
@@ -500,7 +491,7 @@ describe('Menubar', () => {
     menubar.item({cssClass: 'testee'}).nativeElement.click();
 
     // Expect menu to be closed.
-    await expectAsync(() => menu.debugElement).not.toBeAttached();
+    await expect.poll(() => menu.debugElement).not.toBeAttached();
   });
 
   it('should provide label', async () => {
@@ -522,7 +513,7 @@ describe('Menubar', () => {
 
     // Expect menubar.
     const menubar = new MenubarPO(fixture, {cssClass: 'testee'});
-    await expectAsync(menubar).toEqualMenubar([
+    await expect(menubar).toEqualMenubar([
       {
         type: 'menu-item',
         label: 'testee-1',
@@ -535,7 +526,7 @@ describe('Menubar', () => {
 
     // Update label.
     label.set('TESTEE-2');
-    await expectAsync(menubar).toEqualMenubar([
+    await expect(menubar).toEqualMenubar([
       {
         type: 'menu-item',
         label: 'testee-1',
@@ -571,7 +562,7 @@ describe('Menubar', () => {
 
     // Expect menubar.
     const menubar = new MenubarPO(fixture, {cssClass: 'testee'});
-    await expectAsync(menubar).toEqualMenubar([
+    await expect(menubar).toEqualMenubar([
       {
         type: 'menu-item',
         label: 'label-1',
@@ -596,7 +587,7 @@ describe('Menubar', () => {
 
     // Update visible.
     visible.set(false);
-    await expectAsync(menubar).toEqualMenubar([
+    await expect(menubar).toEqualMenubar([
       {
         type: 'menu-item',
         label: 'label-1',
@@ -627,7 +618,7 @@ describe('Menubar', () => {
 
     // Expect menubar.
     const menubar = new MenubarPO(fixture, {cssClass: 'testee'});
-    await expectAsync(menubar).toEqualMenubar([
+    await expect(menubar).toEqualMenubar([
       {
         type: 'menu-item',
         cssClass: ['testee-1', 'testee-2'],
@@ -651,7 +642,7 @@ describe('Menubar', () => {
 
     // Expect menubar.
     const menubar = new MenubarPO(fixture, {cssClass: 'testee'});
-    await expectAsync(menubar).toEqualMenubar([
+    await expect(menubar).toEqualMenubar([
       {
         type: 'menu-item',
         attributes: {attr1: 'testee-1', attr2: 'testee-2'},
@@ -779,7 +770,7 @@ describe('Menubar', () => {
     expect(menu.viewport!.nativeElement.getBoundingClientRect().height).toEqual(200);
 
     // Expect menu.
-    await expectAsync(menu).toEqualMenu([
+    await expect(menu).toEqualMenu([
       {type: 'menu-item', label: 'label'},
       {type: 'menu-item', label: 'label'},
       {type: 'menu-item', label: 'label'},
@@ -848,12 +839,12 @@ describe('Menubar', () => {
         // Click button in menu 1.
         menu.item({cssClass: 'testee-2'}).nativeElement.click();
         await fixture.whenStable();
-        await expectAsync(menu).toEqualMenu([{type: 'menu-item', checked: true}]);
+        await expect(menu).toEqualMenu([{type: 'menu-item', checked: true}]);
 
         // Open menu 2.
         menubar2.item({cssClass: 'testee-1'}).nativeElement.click();
         await fixture.whenStable();
-        await expectAsync(menu).toEqualMenu([{type: 'menu-item', checked: true}]);
+        await expect(menu).toEqualMenu([{type: 'menu-item', checked: true}]);
 
         // Set context on menubar 1.
         fixture.componentInstance.contextMenubar1.set(new Map().set('context', 'A'));
@@ -862,13 +853,13 @@ describe('Menubar', () => {
         // Open menu 1.
         menubar1.item({cssClass: 'testee-1'}).nativeElement.click();
         await fixture.whenStable();
-        await expectAsync(menu).toEqualMenu([{type: 'menu-item', checked: false}]);
+        await expect(menu).toEqualMenu([{type: 'menu-item', checked: false}]);
 
         // Open menu 2.
         await new Promise<void>(resolve => requestIdleCallback(() => resolve()));
         menubar2.item({cssClass: 'testee-1'}).nativeElement.click();
         await fixture.whenStable();
-        await expectAsync(menu).toEqualMenu([{type: 'menu-item', checked: true}]);
+        await expect(menu).toEqualMenu([{type: 'menu-item', checked: true}]);
 
         // Set context on menubar 2.
         fixture.componentInstance.contextMenubar2.set(new Map().set('context', 'B'));
@@ -877,12 +868,12 @@ describe('Menubar', () => {
         // Open menu 1.
         menubar1.item({cssClass: 'testee-1'}).nativeElement.click();
         await fixture.whenStable();
-        await expectAsync(menu).toEqualMenu([{type: 'menu-item', checked: false}]);
+        await expect(menu).toEqualMenu([{type: 'menu-item', checked: false}]);
 
         // Open menu 2.
         menubar2.item({cssClass: 'testee-1'}).nativeElement.click();
         await fixture.whenStable();
-        await expectAsync(menu).toEqualMenu([{type: 'menu-item', checked: false}]);
+        await expect(menu).toEqualMenu([{type: 'menu-item', checked: false}]);
 
         // Open menu 1.
         await new Promise<void>(resolve => requestIdleCallback(() => resolve()));
@@ -892,23 +883,23 @@ describe('Menubar', () => {
         // Click button in menu 1.
         menu.item({cssClass: 'testee-2'}).nativeElement.click();
         await fixture.whenStable();
-        await expectAsync(menu).toEqualMenu([{type: 'menu-item', checked: true}]);
+        await expect(menu).toEqualMenu([{type: 'menu-item', checked: true}]);
 
         // Open menu 2.
         await new Promise<void>(resolve => requestIdleCallback(() => resolve()));
         menubar2.item({cssClass: 'testee-1'}).nativeElement.click();
         await fixture.whenStable();
-        await expectAsync(menu).toEqualMenu([{type: 'menu-item', checked: false}]);
+        await expect(menu).toEqualMenu([{type: 'menu-item', checked: false}]);
 
         // Click button in menu 2.
         menu.item({cssClass: 'testee-2'}).nativeElement.click();
         await fixture.whenStable();
-        await expectAsync(menu).toEqualMenu([{type: 'menu-item', checked: true}]);
+        await expect(menu).toEqualMenu([{type: 'menu-item', checked: true}]);
 
         // Open menu 1.
         menubar1.item({cssClass: 'testee-1'}).nativeElement.click();
         await fixture.whenStable();
-        await expectAsync(menu).toEqualMenu([{type: 'menu-item', checked: true}]);
+        await expect(menu).toEqualMenu([{type: 'menu-item', checked: true}]);
       });
 
       it('should inherit context from environment', async () => {
@@ -952,37 +943,37 @@ describe('Menubar', () => {
         const menubar = new MenubarPO(fixture, {selector: 'sci-menubar'});
 
         // Expect menubar.
-        await expectAsync(menubar).toEqualMenubar([]);
+        await expect(menubar).toEqualMenubar([]);
 
         // Set root context to A.
         rootContext.set(new Map().set('context', 'A'));
         await fixture.whenStable();
-        await expectAsync(menubar).toEqualMenubar([{type: 'menu-item', label: 'A'}]);
+        await expect(menubar).toEqualMenubar([{type: 'menu-item', label: 'A'}]);
 
         // Set component context to B.
         componentContext.set(new Map().set('context', 'B'));
         await fixture.whenStable();
-        await expectAsync(menubar).toEqualMenubar([{type: 'menu-item', label: 'B'}]);
+        await expect(menubar).toEqualMenubar([{type: 'menu-item', label: 'B'}]);
 
         // Clear component context.
         componentContext.set(new Map());
         await fixture.whenStable();
-        await expectAsync(menubar).toEqualMenubar([{type: 'menu-item', label: 'A'}]);
+        await expect(menubar).toEqualMenubar([{type: 'menu-item', label: 'A'}]);
 
         // Set context on menubar to B.
         fixture.componentInstance.context.set(new Map().set('context', 'B'));
         await fixture.whenStable();
-        await expectAsync(menubar).toEqualMenubar([{type: 'menu-item', label: 'B'}]);
+        await expect(menubar).toEqualMenubar([{type: 'menu-item', label: 'B'}]);
 
         // Set context on menubar to C.
         fixture.componentInstance.context.set(new Map().set('context', 'C'));
         await fixture.whenStable();
-        await expectAsync(menubar).toEqualMenubar([]);
+        await expect(menubar).toEqualMenubar([]);
 
         // Set context on menubar to undefined.
         fixture.componentInstance.context.set(new Map().set('context', undefined));
         await fixture.whenStable();
-        await expectAsync(menubar).toEqualMenubar([]);
+        await expect(menubar).toEqualMenubar([]);
       });
     });
 
@@ -1037,17 +1028,17 @@ describe('Menubar', () => {
         const menubar = new MenubarPO(fixture, {selector: 'sci-menubar'});
 
         // Expect menubar.
-        await expectAsync(menubar).toEqualMenubar([{type: 'menu-item', icon: 'A'}]);
+        await expect(menubar).toEqualMenubar([{type: 'menu-item', icon: 'A'}]);
 
         // Set parent context to B.
         parentContributionContext.set(new Map().set('context', 'B'));
         await fixture.whenStable();
-        await expectAsync(menubar).toEqualMenubar([]);
+        await expect(menubar).toEqualMenubar([]);
 
         // Set child context to A.
         childContributionContext.set(new Map().set('context', 'A'));
         await fixture.whenStable();
-        await expectAsync(menubar).toEqualMenubar([{type: 'menu-item', icon: 'A'}]);
+        await expect(menubar).toEqualMenubar([{type: 'menu-item', icon: 'A'}]);
 
         // Dispose contribution 1.
         contribution1.dispose();
@@ -1057,12 +1048,12 @@ describe('Menubar', () => {
           menubar.addMenu({label: `${context.get('context')}`}, menu => menu.addMenuItem({label: 'label', onSelect: noop}));
         }, {requiredContext: new Map().set('context', 'C'), injector: childContributionInjector});
         await fixture.whenStable();
-        await expectAsync(menubar).toEqualMenubar([]);
+        await expect(menubar).toEqualMenubar([]);
 
         // Set context on menubar to C.
         fixture.componentInstance.context.set(new Map().set('context', 'C'));
         await fixture.whenStable();
-        await expectAsync(menubar).toEqualMenubar([{type: 'menu-item', icon: 'C'}]);
+        await expect(menubar).toEqualMenubar([{type: 'menu-item', icon: 'C'}]);
 
         // Dispose contribution 2.
         contribution2.dispose();
@@ -1072,7 +1063,7 @@ describe('Menubar', () => {
           menubar.addMenu({label: `${context.get('context')}`}, menu => menu.addMenuItem({label: 'label', onSelect: noop}));
         }, {requiredContext: new Map().set('context', undefined), injector: childContributionInjector});
         await fixture.whenStable();
-        await expectAsync(menubar).toEqualMenubar([{type: 'menu-item', icon: 'C'}]);
+        await expect(menubar).toEqualMenubar([{type: 'menu-item', icon: 'C'}]);
       });
 
       it('should inherit injection tokens from environment', async () => {
@@ -1136,7 +1127,7 @@ describe('Menubar', () => {
         const menubar = new MenubarPO(fixture, {selector: 'sci-menubar'});
 
         // Expect menubar.
-        await expectAsync(menubar).toEqualMenubar([{type: 'menu-item', label: '[PARENT_PROVIDER=parent, CHILD_PROVIDER=child, TOKEN=level-2-A]'}]);
+        await expect(menubar).toEqualMenubar([{type: 'menu-item', label: '[PARENT_PROVIDER=parent, CHILD_PROVIDER=child, TOKEN=level-2-A]'}]);
       });
 
       it('should require any context value (*)', async () => {
@@ -1168,27 +1159,27 @@ describe('Menubar', () => {
         const menubar = new MenubarPO(fixture, {selector: 'sci-menubar'});
 
         // Expect menubar.
-        await expectAsync(menubar).toEqualMenubar([]);
+        await expect(menubar).toEqualMenubar([]);
 
         // Set context on menubar to A.
         fixture.componentInstance.context.set(new Map().set('context', 'A'));
         await fixture.whenStable();
-        await expectAsync(menubar).toEqualMenubar([{type: 'menu-item', icon: 'A'}]);
+        await expect(menubar).toEqualMenubar([{type: 'menu-item', icon: 'A'}]);
 
         // Set context on menubar to B.
         fixture.componentInstance.context.set(new Map().set('context', 'B'));
         await fixture.whenStable();
-        await expectAsync(menubar).toEqualMenubar([{type: 'menu-item', icon: 'B'}]);
+        await expect(menubar).toEqualMenubar([{type: 'menu-item', icon: 'B'}]);
 
         // Set context on menubar to undefined.
         fixture.componentInstance.context.set(new Map().set('context', undefined));
         await fixture.whenStable();
-        await expectAsync(menubar).toEqualMenubar([]);
+        await expect(menubar).toEqualMenubar([]);
 
         // Clear context on menubar.
         fixture.componentInstance.context.set(new Map());
         await fixture.whenStable();
-        await expectAsync(menubar).toEqualMenubar([]);
+        await expect(menubar).toEqualMenubar([]);
       });
     });
 
@@ -1213,7 +1204,7 @@ describe('Menubar', () => {
           ],
         })
         class SpecTesteeComponent {
-          public acceleratorTargets = signal<Element[] | null>(null);
+          public acceleratorTargets = signal<Element[] | undefined>(undefined);
         }
 
         TestBed.configureTestingModule({
@@ -1231,7 +1222,7 @@ describe('Menubar', () => {
         const acceleratorTarget4 = document.querySelector('div#accelerator-target-4')!;
 
         // Spy console.
-        const spy = spyOn(console, 'log').and.callThrough();
+        const spy = vi.spyOn(console, 'log');
 
         // Contribute to menubar.
         contributeMenu('menubar:testee', menubar => {
@@ -1240,12 +1231,12 @@ describe('Menubar', () => {
         await fixture.whenStable();
 
         const menubar = new MenubarPO(fixture, {selector: 'sci-menubar'});
-        await expectAsync(menubar).toEqualMenubar([{type: 'menu-item', label: 'label'}]);
+        await expect(menubar).toEqualMenubar([{type: 'menu-item', label: 'label'}]);
 
         // Press alt-1 on document.
         document.dispatchEvent(new KeyboardEvent('keydown', {key: '1', altKey: true}));
         expect(console.log).toHaveBeenCalledWith('onSelect item');
-        spy.calls.reset();
+        spy.mockClear();
 
         // Set accelerator target 1 on root.
         rootAcceleratorTargets.set([acceleratorTarget1]);
@@ -1254,12 +1245,12 @@ describe('Menubar', () => {
         // Press alt-1 on accelerator target 1.
         acceleratorTarget1.dispatchEvent(new KeyboardEvent('keydown', {key: '1', altKey: true}));
         expect(console.log).toHaveBeenCalledWith('onSelect item');
-        spy.calls.reset();
+        spy.mockClear();
 
         // Press alt-1 on document.
         document.dispatchEvent(new KeyboardEvent('keydown', {key: '1', altKey: true}));
         expect(console.log).not.toHaveBeenCalledWith('onSelect item');
-        spy.calls.reset();
+        spy.mockClear();
 
         // Set accelerator target 2 on child.
         childAcceleratorTargets.set([acceleratorTarget2]);
@@ -1268,17 +1259,17 @@ describe('Menubar', () => {
         // Press alt-1 on accelerator target 1.
         acceleratorTarget1.dispatchEvent(new KeyboardEvent('keydown', {key: '1', altKey: true}));
         expect(console.log).toHaveBeenCalledWith('onSelect item');
-        spy.calls.reset();
+        spy.mockClear();
 
         // Press alt-1 on accelerator target 2.
         acceleratorTarget2.dispatchEvent(new KeyboardEvent('keydown', {key: '1', altKey: true}));
         expect(console.log).toHaveBeenCalledWith('onSelect item');
-        spy.calls.reset();
+        spy.mockClear();
 
         // Press alt-1 on document.
         document.dispatchEvent(new KeyboardEvent('keydown', {key: '1', altKey: true}));
         expect(console.log).not.toHaveBeenCalledWith('onSelect item');
-        spy.calls.reset();
+        spy.mockClear();
 
         // Set accelerator target 1 and target 3 on root.
         rootAcceleratorTargets.set([acceleratorTarget1, acceleratorTarget3]);
@@ -1287,22 +1278,22 @@ describe('Menubar', () => {
         // Press alt-1 on accelerator target 1.
         acceleratorTarget1.dispatchEvent(new KeyboardEvent('keydown', {key: '1', altKey: true}));
         expect(console.log).toHaveBeenCalledWith('onSelect item');
-        spy.calls.reset();
+        spy.mockClear();
 
         // Press alt-1 on accelerator target 2.
         acceleratorTarget2.dispatchEvent(new KeyboardEvent('keydown', {key: '1', altKey: true}));
         expect(console.log).toHaveBeenCalledWith('onSelect item');
-        spy.calls.reset();
+        spy.mockClear();
 
         // Press alt-1 on accelerator target 3.
         acceleratorTarget3.dispatchEvent(new KeyboardEvent('keydown', {key: '1', altKey: true}));
         expect(console.log).toHaveBeenCalledWith('onSelect item');
-        spy.calls.reset();
+        spy.mockClear();
 
         // Press alt-1 on document.
         document.dispatchEvent(new KeyboardEvent('keydown', {key: '1', altKey: true}));
         expect(console.log).not.toHaveBeenCalledWith('onSelect item');
-        spy.calls.reset();
+        spy.mockClear();
 
         // Set accelerator target 4 on menubar.
         fixture.componentInstance.acceleratorTargets.set([acceleratorTarget4]);
@@ -1311,27 +1302,27 @@ describe('Menubar', () => {
         // Press alt-1 on accelerator target 1.
         acceleratorTarget1.dispatchEvent(new KeyboardEvent('keydown', {key: '1', altKey: true}));
         expect(console.log).not.toHaveBeenCalledWith('onSelect item');
-        spy.calls.reset();
+        spy.mockClear();
 
         // Press alt-1 on accelerator target 2.
         acceleratorTarget2.dispatchEvent(new KeyboardEvent('keydown', {key: '1', altKey: true}));
         expect(console.log).not.toHaveBeenCalledWith('onSelect item');
-        spy.calls.reset();
+        spy.mockClear();
 
         // Press alt-1 on accelerator target 3.
         acceleratorTarget3.dispatchEvent(new KeyboardEvent('keydown', {key: '1', altKey: true}));
         expect(console.log).not.toHaveBeenCalledWith('onSelect item');
-        spy.calls.reset();
+        spy.mockClear();
 
         // Press alt-1 on accelerator target 4.
         acceleratorTarget4.dispatchEvent(new KeyboardEvent('keydown', {key: '1', altKey: true}));
         expect(console.log).toHaveBeenCalledWith('onSelect item');
-        spy.calls.reset();
+        spy.mockClear();
 
         // Press alt-1 on document.
         document.dispatchEvent(new KeyboardEvent('keydown', {key: '1', altKey: true}));
         expect(console.log).not.toHaveBeenCalledWith('onSelect item');
-        spy.calls.reset();
+        spy.mockClear();
       });
     });
   });

@@ -8,8 +8,7 @@
  * SPDX-License-Identifier: EPL-2.0
  */
 
-import CustomMatcherResult = jasmine.CustomMatcherResult;
-import CustomAsyncMatcher = jasmine.CustomAsyncMatcher;
+import type {MatcherResult} from 'vitest';
 import {MenuGroupPO, MenuItemPO, MenuPO} from '../../../menu/menu.po';
 import {assertToolbarItems} from './to-equal-toolbar.matcher';
 import {retryOnError} from '@scion/toolkit/testing';
@@ -17,31 +16,17 @@ import {Arrays} from '@scion/toolkit/util';
 import {ExpectedSciMenu, ExpectedSciMenuGroup, ExpectedSciMenuItem, ExpectedSciMenuItemLike} from './custom-matcher.model';
 
 /**
- * Provides the implementation of {@link CustomAsyncMatcherFactories#toEqualMenu}.
+ * Provides the implementation of {@link Assertion.toEqualMenu}.
  */
-export const toEqualMenuCustomMatcher: jasmine.CustomAsyncMatcherFactories = {
-  toEqualMenu: (): CustomAsyncMatcher => {
-    return {
-      async compare(actual: MenuPO, expected: ExpectedSciMenuItemLike[], failOutput: string | undefined): Promise<CustomMatcherResult> {
-        try {
-          await retryOnError(() => assertMenuItems(expected, actual.items()));
-          return pass();
-        }
-        catch (error) {
-          return fail(error instanceof Error ? error.message : `${error}`);
-        }
-
-        function pass(): CustomMatcherResult {
-          return {pass: true};
-        }
-
-        function fail(message: string): CustomMatcherResult {
-          return {pass: false, message: message.concat(failOutput ? ` (${failOutput})` : '')};
-        }
-      },
-    };
-  },
-};
+export async function toEqualMenu(actual: unknown, expected: ExpectedSciMenuItemLike[]): Promise<Awaited<MatcherResult>> {
+  try {
+    await retryOnError(() => assertMenuItems(expected, (actual as MenuPO).items()));
+    return {pass: true, message: () => 'Expected menu not to match.'};
+  }
+  catch (error) {
+    return {pass: false, message: () => error instanceof Error ? error.message : `${error}`};
+  }
+}
 
 function assertMenuItems(expected: ExpectedSciMenuItemLike[], items: Array<MenuItemPO | MenuGroupPO>): void {
   if (items.length !== expected.length) {
@@ -128,7 +113,7 @@ function assertMenuItem(expected: ExpectedSciMenuItem, actual: MenuItemPO): void
   if (expected.attributes !== undefined) {
     Object.entries(expected.attributes).forEach(([key, value]) => {
       if (actual.debugElement.attributes[key] !== value) {
-        throw Error(`[DOMAssertError] Attributes of menu item do not not match [expected={key=${key}, value=${value}}, actual=${[Object.entries(actual.debugElement.attributes).map((key, value) => `${key}=${value}`).join(' ')]}]`);
+        throw Error(`[DOMAssertError] Attributes of menu item do not not match [expected={key=${key}, value=${value}}, actual=${[Object.entries(actual.debugElement.attributes).map((k, v) => `${k}=${v}`).join(' ')]}]`);
       }
     });
   }

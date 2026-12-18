@@ -13,7 +13,10 @@ import {BeanDecorator, Beans, Initializer, PreDestroy} from './bean-manager';
 describe('BeanManager', () => {
 
   beforeEach(() => Beans.destroy());
-  afterEach(() => Beans.destroy());
+  afterEach(() => {
+    Beans.destroy();
+    vi.useRealTimers();
+  });
 
   it('should allow looking up a bean', () => {
     class Bean {
@@ -36,7 +39,7 @@ describe('BeanManager', () => {
   });
 
   it('should throw when looking up a bean not present in the bean manager', () => {
-    expect(() => Beans.get(Symbol())).toThrowError(/NullBeanError/);
+    expect(() => Beans.get(Symbol())).toThrow(/NullBeanError/);
   });
 
   it('should return \'undefined\' when looking up an optional bean not present in the bean manager', () => {
@@ -81,7 +84,7 @@ describe('BeanManager', () => {
     Beans.register(Bean, {useValue: bean2, multi: true});
     Beans.register(Bean, {useValue: bean3, multi: true});
 
-    expect(() => Beans.get(Bean)).toThrowError(/MultiBeanError/);
+    expect(() => Beans.get(Bean)).toThrow(/MultiBeanError/);
     expect(Beans.all(Bean)).toEqual([bean1, bean2, bean3]);
   });
 
@@ -90,7 +93,7 @@ describe('BeanManager', () => {
     }
 
     Beans.register(Bean, {useValue: new Bean()});
-    expect(() => Beans.register(Bean, {useValue: new Bean(), multi: true})).toThrowError(/BeanRegisterError/);
+    expect(() => Beans.register(Bean, {useValue: new Bean(), multi: true})).toThrow(/BeanRegisterError/);
   });
 
   it('should throw when registering a bean on a symbol that has already registered a \'multi-bean\'', () => {
@@ -98,7 +101,7 @@ describe('BeanManager', () => {
     }
 
     Beans.register(Bean, {useValue: new Bean(), multi: true});
-    expect(() => Beans.register(Bean, {useValue: new Bean(), multi: false})).toThrowError(/BeanRegisterError/);
+    expect(() => Beans.register(Bean, {useValue: new Bean(), multi: false})).toThrow(/BeanRegisterError/);
   });
 
   it('should construct beans as a singleton', () => {
@@ -122,9 +125,9 @@ describe('BeanManager', () => {
 
     Beans.register(Bean);
 
-    expect(constructed).toBeFalse();
+    expect(constructed).toBe(false);
     Beans.get(Bean);
-    expect(constructed).toBeTrue();
+    expect(constructed).toBe(true);
   });
 
   it('should allow initializers to look up beans', async () => {
@@ -155,7 +158,7 @@ describe('BeanManager', () => {
 
     Beans.register(Bean, {eager: false});
 
-    expect(constructed).toBeFalse();
+    expect(constructed).toBe(false);
     expect(Beans.get(Bean)).toBeInstanceOf(Bean);
   });
 
@@ -226,7 +229,7 @@ describe('BeanManager', () => {
     // replace the bean
     Beans.register(symbol, {useClass: Bean2});
     expect(Beans.get(symbol)).toBeInstanceOf(Bean2);
-    expect(bean1Destroyed).toBeTrue();
+    expect(bean1Destroyed).toBe(true);
   });
 
   it('should allow looking up other beans in a bean constructor', () => {
@@ -257,14 +260,14 @@ describe('BeanManager', () => {
     Beans.register(Bean2);
     Beans.register(Bean3);
 
-    expect(bean1Constructed).toBeFalse();
-    expect(bean2Constructed).toBeFalse();
-    expect(bean3Constructed).toBeFalse();
+    expect(bean1Constructed).toBe(false);
+    expect(bean2Constructed).toBe(false);
+    expect(bean3Constructed).toBe(false);
 
     Beans.get(Bean1);
-    expect(bean1Constructed).toBeTrue();
-    expect(bean2Constructed).toBeTrue();
-    expect(bean3Constructed).toBeFalse();
+    expect(bean1Constructed).toBe(true);
+    expect(bean2Constructed).toBe(true);
+    expect(bean3Constructed).toBe(false);
   });
 
   it('should throw when looking up a bean which causes a circular construction cycle', () => {
@@ -290,7 +293,7 @@ describe('BeanManager', () => {
     Beans.register(Bean2);
     Beans.register(Bean3);
 
-    expect(() => Beans.get(Bean1)).toThrowError(/BeanConstructError/);
+    expect(() => Beans.get(Bean1)).toThrow(/BeanConstructError/);
   });
 
   it('should allow registering a bean under another symbol', () => {
@@ -308,8 +311,8 @@ describe('BeanManager', () => {
     Beans.register(SomeSymbol, {useClass: Bean});
 
     Beans.get(SomeSymbol);
-    expect(constructed).toBeTrue();
-    expect(() => Beans.get(Bean)).toThrowError(/NullBeanError/);
+    expect(constructed).toBe(true);
+    expect(() => Beans.get(Bean)).toThrow(/NullBeanError/);
   });
 
   it('should allow registering some arbitrary object as a bean', () => {
@@ -332,14 +335,14 @@ describe('BeanManager', () => {
     Beans.register(TrueValueBean, {useValue: true});
     Beans.register(FalseValueBean, {useValue: false});
 
-    expect(Beans.get(TrueValueBean)).toBeTrue();
-    expect(Beans.get(FalseValueBean)).toBeFalse();
+    expect(Beans.get(TrueValueBean)).toBe(true);
+    expect(Beans.get(FalseValueBean)).toBe(false);
   });
 
   it('should allow registering a bean with `false` as its value (falsy value)', () => {
     const symbol = Symbol();
     Beans.register(symbol, {useValue: false});
-    expect(Beans.get(symbol)).toBeFalse();
+    expect(Beans.get(symbol)).toBe(false);
   });
 
   it('should allow registering a bean with `0` as its value (falsy value)', () => {
@@ -362,8 +365,8 @@ describe('BeanManager', () => {
 
   it('should not allow registering a bean with `undefined` as its value', () => {
     const symbol = Symbol();
-    expect(() => Beans.register(symbol, {useValue: undefined})).toThrowError(/\[BeanRegisterError] Passing `undefined` as bean value is not supported/);
-    expect(() => Beans.get(symbol)).toThrowError(/NullBeanError/);
+    expect(() => Beans.register(symbol, {useValue: undefined})).toThrow(/\[BeanRegisterError] Passing `undefined` as bean value is not supported/);
+    expect(() => Beans.get(symbol)).toThrow(/NullBeanError/);
   });
 
   it('should allow registering a bean using a factory construction function', () => {
@@ -557,7 +560,7 @@ describe('BeanManager', () => {
 
     await Beans.start();
     Beans.destroy();
-    expect(constructed).toBeFalse();
+    expect(constructed).toBe(false);
   });
 
   it('should destroy a bean when unregistering it', () => {
@@ -567,7 +570,7 @@ describe('BeanManager', () => {
     const registration = Beans.register(Bean);
     expect(Beans.get(Bean)).toBeDefined();
     registration.unregister();
-    expect(() => Beans.get(Bean)).toThrowError(/NullBeanError/);
+    expect(() => Beans.get(Bean)).toThrow(/NullBeanError/);
   });
 
   it('should allow decorating a bean with multiple decorators invoked in the order as registered', () => {
@@ -634,7 +637,7 @@ describe('BeanManager', () => {
     Beans.destroy();
     await Beans.start();
 
-    expect(() => Beans.get(Bean)).toThrowError(/NullBeanError/);
+    expect(() => Beans.get(Bean)).toThrow(/NullBeanError/);
   });
 
   it('should allow registering an alias for an existing bean [useExisting]', () => {
@@ -678,8 +681,8 @@ describe('BeanManager', () => {
     Beans.register(Alias, {useValue: 'some-other-bean'});
 
     expect(Beans.get(Bean)).toBe(actualBean);
-    expect(beanDestroyed).toBeFalse();
-    expect(Beans.get(Alias)).toEqual('some-other-bean' as Alias);
+    expect(beanDestroyed).toBe(false);
+    expect(Beans.get(Alias)).toEqual('some-other-bean');
   });
 
   it('should not invoke \'preDestroy\' on value bean', () => {
@@ -696,7 +699,7 @@ describe('BeanManager', () => {
     expect(Beans.get(VALUE_BEAN)).toBe(value);
 
     Beans.destroy();
-    expect(destroyed).toBeFalse();
+    expect(destroyed).toBe(false);
   });
 
   it('should invoke \'preDestroy\' on class bean', () => {
@@ -712,7 +715,7 @@ describe('BeanManager', () => {
     expect(Beans.get(Bean)).toBeInstanceOf(Bean);
 
     Beans.destroy();
-    expect(destroyed).toBeTrue();
+    expect(destroyed).toBe(true);
   });
 
   it('should invoke \'preDestroy\' on factory bean', () => {
@@ -728,12 +731,11 @@ describe('BeanManager', () => {
     expect(Beans.get(Bean)).toBeInstanceOf(Bean);
 
     Beans.destroy();
-    expect(destroyed).toBeTrue();
+    expect(destroyed).toBe(true);
   });
 
   it('should execute initializers with a lower runlevel before initializers with a higher runlevel', async () => {
-    jasmine.clock().install();
-    jasmine.clock().mockDate();
+    vi.useFakeTimers();
     const log: string[] = [];
 
     // Register initializers which resolve after 100ms.
@@ -808,23 +810,20 @@ describe('BeanManager', () => {
     void Beans.start();
 
     // after 100ms
-    jasmine.clock().tick(100);
-    await waitUntilIdle();
+    await vi.advanceTimersByTimeAsync(100);
     expect(log).toEqual([
       'initializer [100ms, runlevel 0]',
     ]);
 
     // after 200ms
-    jasmine.clock().tick(100);
-    await waitUntilIdle();
+    await vi.advanceTimersByTimeAsync(100);
     expect(log).toEqual([
       'initializer [100ms, runlevel 0]',
       'initializer [200ms, runlevel 0]',
     ]);
 
     // after 600ms
-    jasmine.clock().tick(400);
-    await waitUntilIdle();
+    await vi.advanceTimersByTimeAsync(400);
     expect(log).toEqual([
       'initializer [100ms, runlevel 0]',
       'initializer [200ms, runlevel 0]',
@@ -832,8 +831,7 @@ describe('BeanManager', () => {
     ]);
 
     // after 700ms
-    jasmine.clock().tick(100);
-    await waitUntilIdle();
+    await vi.advanceTimersByTimeAsync(100);
     expect(log).toEqual([
       'initializer [100ms, runlevel 0]',
       'initializer [200ms, runlevel 0]',
@@ -842,8 +840,7 @@ describe('BeanManager', () => {
     ]);
 
     // after 800ms
-    jasmine.clock().tick(100);
-    await waitUntilIdle();
+    await vi.advanceTimersByTimeAsync(100);
     expect(log).toEqual([
       'initializer [100ms, runlevel 0]',
       'initializer [200ms, runlevel 0]',
@@ -853,8 +850,7 @@ describe('BeanManager', () => {
     ]);
 
     // after 1200ms
-    jasmine.clock().tick(400);
-    await waitUntilIdle();
+    await vi.advanceTimersByTimeAsync(400);
     expect(log).toEqual([
       'initializer [100ms, runlevel 0]',
       'initializer [200ms, runlevel 0]',
@@ -865,8 +861,7 @@ describe('BeanManager', () => {
     ]);
 
     // after 1300ms
-    jasmine.clock().tick(100);
-    await waitUntilIdle();
+    await vi.advanceTimersByTimeAsync(100);
     expect(log).toEqual([
       'initializer [100ms, runlevel 0]',
       'initializer [200ms, runlevel 0]',
@@ -878,8 +873,7 @@ describe('BeanManager', () => {
     ]);
 
     // after 1400ms
-    jasmine.clock().tick(100);
-    await waitUntilIdle();
+    await vi.advanceTimersByTimeAsync(100);
     expect(log).toEqual([
       'initializer [100ms, runlevel 0]',
       'initializer [200ms, runlevel 0]',
@@ -892,8 +886,7 @@ describe('BeanManager', () => {
     ]);
 
     // after 1800ms
-    jasmine.clock().tick(400);
-    await waitUntilIdle();
+    await vi.advanceTimersByTimeAsync(400);
     expect(log).toEqual([
       'initializer [100ms, runlevel 0]',
       'initializer [200ms, runlevel 0]',
@@ -905,7 +898,6 @@ describe('BeanManager', () => {
       'initializer [200ms, runlevel 2]',
       'initializer [600ms, runlevel 2]',
     ]);
-    jasmine.clock().uninstall();
   });
 
   it('should register initializers in the configured runlevel (only if not specified by the initializer)', async () => {
@@ -977,7 +969,7 @@ describe('BeanManager', () => {
       runlevel: 3,
     });
 
-    await expectAsync(Beans.start()).toBeRejectedWithError(/InitializerError/);
+    await expect(Beans.start()).rejects.toThrow(/InitializerError/);
     expect(log).toEqual([
       'initializer [runlevel 1]',
       'initializer [runlevel 2]',
@@ -1042,12 +1034,12 @@ describe('BeanManager', () => {
     // Start the bean manager.
     await Beans.start();
 
-    expect(bean1Constructed).toBeFalse();
-    expect(bean2Constructed).toBeTrue();
-    expect(bean3Constructed).toBeFalse();
-    expect(bean4Constructed).toBeTrue();
-    expect(bean5Constructed).toBeFalse();
-    expect(bean6Constructed).toBeFalse();
+    expect(bean1Constructed).toBe(false);
+    expect(bean2Constructed).toBe(true);
+    expect(bean3Constructed).toBe(false);
+    expect(bean4Constructed).toBe(true);
+    expect(bean5Constructed).toBe(false);
+    expect(bean6Constructed).toBe(false);
   });
 
   it('should immediately construct eager beans when registered after started the bean manager', async () => {
@@ -1107,12 +1099,12 @@ describe('BeanManager', () => {
     Beans.register(Bean5, {eager: false});
     Beans.register(Bean6);
 
-    expect(bean1Constructed).toBeFalse();
-    expect(bean2Constructed).toBeTrue();
-    expect(bean3Constructed).toBeFalse();
-    expect(bean4Constructed).toBeTrue();
-    expect(bean5Constructed).toBeFalse();
-    expect(bean6Constructed).toBeFalse();
+    expect(bean1Constructed).toBe(false);
+    expect(bean2Constructed).toBe(true);
+    expect(bean3Constructed).toBe(false);
+    expect(bean4Constructed).toBe(true);
+    expect(bean5Constructed).toBe(false);
+    expect(bean6Constructed).toBe(false);
   });
 
   it('should immediately construct eager bean when registered in an initializer that is bound to a higher runlevel than the "eager bean construction runlevel"', async () => {
@@ -1154,9 +1146,9 @@ describe('BeanManager', () => {
     });
 
     await Beans.start({eagerBeanConstructRunlevel});
-    expect(bean1Constructed).toBeTrue();
-    expect(bean2Constructed).toBeTrue();
-    expect(bean3Constructed).toBeTrue();
+    expect(bean1Constructed).toBe(true);
+    expect(bean2Constructed).toBe(true);
+    expect(bean3Constructed).toBe(true);
   });
 
   it('should not construct lazy beans when starting the bean manager', async () => {
@@ -1179,8 +1171,8 @@ describe('BeanManager', () => {
     Beans.register(Bean2, {eager: false});
     await Beans.start();
 
-    expect(bean1Constructed).toBeFalse();
-    expect(bean2Constructed).toBeFalse();
+    expect(bean1Constructed).toBe(false);
+    expect(bean2Constructed).toBe(false);
   });
 
   it('should not construct eager beans when an initializer rejects', async () => {
@@ -1195,8 +1187,8 @@ describe('BeanManager', () => {
     Beans.register(Bean, {eager: true});
     Beans.registerInitializer(() => Promise.reject(Error('initializer rejected')));
 
-    await expectAsync(Beans.start()).toBeRejectedWithError(/InitializerError/);
-    expect(constructed).toBeFalse();
+    await expect(Beans.start()).rejects.toThrow(/InitializerError/);
+    expect(constructed).toBe(false);
   });
 
   it('should construct eager beans after running all initializers', async () => {
@@ -1313,17 +1305,17 @@ describe('BeanManager', () => {
       }
     }
 
-    expect(() => Beans.registerDecorator(symbol, {useClass: Decorator})).toThrowError(/BeanManagerLifecycleError/);
+    expect(() => Beans.registerDecorator(symbol, {useClass: Decorator})).toThrow(/BeanManagerLifecycleError/);
   });
 
   it('should throw when trying to register an initializer after the bean manager started', async () => {
     await Beans.start();
-    expect(() => Beans.registerInitializer(() => Promise.resolve())).toThrowError(/BeanManagerLifecycleError/);
+    expect(() => Beans.registerInitializer(() => Promise.resolve())).toThrow(/BeanManagerLifecycleError/);
   });
 
   it('should throw when trying to start the bean manager multiple times', async () => {
     await Beans.start();
-    await expectAsync(Beans.start()).toBeRejectedWithError(/BeanManagerLifecycleError/);
+    await expect(Beans.start()).rejects.toThrow(/BeanManagerLifecycleError/);
   });
 
   it('should unregister initializers when destroying the bean manager', async () => {
@@ -1333,7 +1325,7 @@ describe('BeanManager', () => {
     });
 
     await Beans.start();
-    expect(initializerInvoked).toBeTrue();
+    expect(initializerInvoked).toBe(true);
 
     // Destroy the bean manager
     Beans.destroy();
@@ -1341,13 +1333,13 @@ describe('BeanManager', () => {
     // Start the bean manager anew
     initializerInvoked = false;
     await Beans.start();
-    expect(initializerInvoked).toBeFalse();
+    expect(initializerInvoked).toBe(false);
   });
 
   it('should allow starting the bean manager after destroying it', async () => {
     await Beans.start();
     Beans.destroy();
-    await expectAsync(Beans.start()).toBeResolved();
+    await expect(Beans.start()).resolves.not.toThrow();
   });
 
   it('should resolve the \'start\' Promise when all initializers resolve', async () => {
@@ -1355,7 +1347,7 @@ describe('BeanManager', () => {
     Beans.registerInitializer(() => Promise.resolve());
     Beans.registerInitializer(() => Promise.resolve());
 
-    await expectAsync(Beans.start()).toBeResolved();
+    await expect(Beans.start()).resolves.not.toThrow();
   });
 
   it('should reject the \'start\' Promise when an initializer rejects', async () => {
@@ -1363,7 +1355,7 @@ describe('BeanManager', () => {
     Beans.registerInitializer(() => Promise.reject(Error()));
     Beans.registerInitializer(() => Promise.resolve());
 
-    await expectAsync(Beans.start()).toBeRejectedWithError(/InitializerError/);
+    await expect(Beans.start()).rejects.toThrow(/InitializerError/);
   });
 
   it('should allow registration of a function initializer', async () => {
@@ -1374,7 +1366,7 @@ describe('BeanManager', () => {
     });
     await Beans.start();
 
-    expect(initializerInvoked).toBeTrue();
+    expect(initializerInvoked).toBe(true);
   });
 
   it('should allow registration of a function initializer (useFunction)', async () => {
@@ -1387,7 +1379,7 @@ describe('BeanManager', () => {
     });
     await Beans.start();
 
-    expect(initializerInvoked).toBeTrue();
+    expect(initializerInvoked).toBe(true);
   });
 
   it('should allow registration of a class initializer (useClass)', async () => {
@@ -1403,8 +1395,8 @@ describe('BeanManager', () => {
     Beans.registerInitializer({useClass: InitializerClass});
     await Beans.start();
 
-    expect(() => Beans.get(InitializerClass)).toThrowError(/NullBeanError/);
-    expect(initializerInvoked).toBeTrue();
+    expect(() => Beans.get(InitializerClass)).toThrow(/NullBeanError/);
+    expect(initializerInvoked).toBe(true);
   });
 
   it('should allow using an existing bean as initializer (useExisting)', async () => {
@@ -1428,7 +1420,7 @@ describe('BeanManager', () => {
     await Beans.start();
 
     expect(new Set([Beans.get(Bean)])).toEqual(beanInstances);
-    expect(Beans.get(Bean).initInvoked).toBeTrue();
+    expect(Beans.get(Bean).initInvoked).toBe(true);
   });
 
   it('should error if not registered the bean specified as initializer (useExisting)', async () => {
@@ -1439,7 +1431,7 @@ describe('BeanManager', () => {
     }
 
     Beans.registerInitializer({useExisting: Bean});
-    await expectAsync(Beans.start()).toBeRejectedWithError(/InitializerError/);
+    await expect(Beans.start()).rejects.toThrow(/InitializerError/);
   });
 
   /**
@@ -1449,10 +1441,4 @@ describe('BeanManager', () => {
     return new Promise(resolve => setTimeout(resolve, millis));
   }
 
-  /**
-   * Waits until all previously scheduled microtasks, for example those from promises, are executed.
-   */
-  async function waitUntilIdle(): Promise<void> {
-    await new Promise<void>(resolve => requestIdleCallback(() => resolve()));
-  }
 });

@@ -63,4 +63,4 @@ function formatKey(accelerator: SciKeyboardAccelerator): string {
  *
  * Resolves to `⌘` on macOS and `Ctrl` on other operating systems.
  */
-const ctrlKeySymbol = navigator.platform.startsWith('Mac') ? '⌘' : 'Ctrl';
+export const ctrlKeySymbol = navigator.platform.startsWith('Mac') ? '⌘' : 'Ctrl';

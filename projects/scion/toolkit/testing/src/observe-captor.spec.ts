@@ -18,8 +18,8 @@ describe('ObserveCaptor', () => {
     subject$.next('value 3');
 
     expect(captor.getValues()).toEqual(['value 1', 'value 2', 'value 3']);
-    expect(captor.hasErrored()).toBeFalse();
-    expect(captor.hasCompleted()).toBeFalse();
+    expect(captor.hasErrored()).toBe(false);
+    expect(captor.hasCompleted()).toBe(false);
   });
 
   it('should capture the last emission', () => {
@@ -33,8 +33,8 @@ describe('ObserveCaptor', () => {
     subject$.next('value 3');
 
     expect(captor.getLastValue()).toEqual('value 3');
-    expect(captor.hasErrored()).toBeFalse();
-    expect(captor.hasCompleted()).toBeFalse();
+    expect(captor.hasErrored()).toBe(false);
+    expect(captor.hasCompleted()).toBe(false);
   });
 
   it('should capture an error', () => {
@@ -51,8 +51,8 @@ describe('ObserveCaptor', () => {
     expect(captor.getValues()).toEqual(['value 1', 'value 2']);
     expect(captor.getLastValue()).toEqual('value 2');
     expect(captor.getError()).toBe(error);
-    expect(captor.hasErrored()).toBeTrue();
-    expect(captor.hasCompleted()).toBeFalse();
+    expect(captor.hasErrored()).toBe(true);
+    expect(captor.hasCompleted()).toBe(false);
   });
 
   it('should capture completion', () => {
@@ -67,8 +67,8 @@ describe('ObserveCaptor', () => {
 
     expect(captor.getValues()).toEqual(['value 1', 'value 2']);
     expect(captor.getLastValue()).toEqual('value 2');
-    expect(captor.hasErrored()).toBeFalse();
-    expect(captor.hasCompleted()).toBeTrue();
+    expect(captor.hasErrored()).toBe(false);
+    expect(captor.hasCompleted()).toBe(true);
   });
 
   it('should wait until a given number of emissions', async () => {
@@ -88,9 +88,9 @@ describe('ObserveCaptor', () => {
 
     await captor.waitUntilEmitCount(3);
 
-    expect(captor.getValues()).toEqual(jasmine.arrayContaining(['value 1', 'value 2', 'value 3']));
-    expect(captor.hasErrored()).toBeFalse();
-    expect(captor.hasCompleted()).toBeFalse();
+    expect(captor.getValues()).toEqual(expect.arrayContaining(['value 1', 'value 2', 'value 3']));
+    expect(captor.hasErrored()).toBe(false);
+    expect(captor.hasCompleted()).toBe(false);
   });
 
   it('should time out if not emitted expected emissions [actual: 0, expected: 3]', async () => {
@@ -99,7 +99,7 @@ describe('ObserveCaptor', () => {
     const captor = new ObserveCaptor<string>();
     subject$.subscribe(captor);
 
-    await expectAsync(captor.waitUntilEmitCount(3, 500)).toBeRejectedWithError(/\[CaptorTimeoutError/);
+    await expect(captor.waitUntilEmitCount(3, 500)).rejects.toThrow(/\[CaptorTimeoutError/);
   });
 
   it('should time out if not emitted expected emissions [actual: 2, expected: 3]', async () => {
@@ -111,7 +111,7 @@ describe('ObserveCaptor', () => {
     subject$.next('value 1');
     const waitUntilEmitCount = captor.waitUntilEmitCount(3, 500);
     subject$.next('value 2');
-    await expectAsync(waitUntilEmitCount).toBeRejectedWithError(/\[CaptorTimeoutError/);
+    await expect(waitUntilEmitCount).rejects.toThrow(/\[CaptorTimeoutError/);
   });
 
   it('should wait until completion', async () => {
@@ -133,8 +133,8 @@ describe('ObserveCaptor', () => {
     await captor.waitUntilCompletedOrErrored();
 
     expect(captor.getValues()).toEqual(['value 1', 'value 2', 'value 3', 'value 4', 'value 5', 'value 6']);
-    expect(captor.hasErrored()).toBeFalse();
-    expect(captor.hasCompleted()).toBeTrue();
+    expect(captor.hasErrored()).toBe(false);
+    expect(captor.hasCompleted()).toBe(true);
   });
 
   it('should allow the projection of captured values', () => {
@@ -164,7 +164,7 @@ describe('ObserveCaptor', () => {
     subject$.next('value 5');
     subject$.next('value 6');
 
-    await expectAsync(captor.waitUntilEmitCount(6, 50)).toBeResolved();
+    await expect(captor.waitUntilEmitCount(6, 50)).resolves.not.toThrow();
     expect(captor.getValues()).toEqual(['value 4', 'value 5', 'value 6']);
   });
 
@@ -182,8 +182,8 @@ describe('ObserveCaptor', () => {
     subject$.next('value 5');
     subject$.next('value 6');
 
-    await expectAsync(captor.waitUntilEmitCount(3, 50)).toBeResolved();
-    await expectAsync(captor.waitUntilEmitCount(6, 50)).toBeRejected();
+    await expect(captor.waitUntilEmitCount(3, 50)).resolves.not.toThrow();
+    await expect(captor.waitUntilEmitCount(6, 50)).rejects.toThrow();
     expect(captor.getValues()).toEqual(['value 1', 'value 2', 'value 3', 'value 4', 'value 5', 'value 6']);
   });
 
@@ -201,8 +201,8 @@ describe('ObserveCaptor', () => {
     subject$.next('value 5');
     subject$.next('value 6');
 
-    await expectAsync(captor.waitUntilEmitCount(3, 50)).toBeResolved();
-    await expectAsync(captor.waitUntilEmitCount(6, 50)).toBeRejected();
+    await expect(captor.waitUntilEmitCount(3, 50)).resolves.not.toThrow();
+    await expect(captor.waitUntilEmitCount(6, 50)).rejects.toThrow();
     expect(captor.getValues()).toEqual(['value 4', 'value 5', 'value 6']);
   });
 
@@ -214,7 +214,7 @@ describe('ObserveCaptor', () => {
     const untilEmitCountPromise = captor.waitUntilEmitCount(3);
     captor.reset();
 
-    await expectAsync(untilEmitCountPromise).toBeRejectedWith(jasmine.stringMatching(/CaptorError/));
+    await expect(untilEmitCountPromise).rejects.toThrow(/CaptorError/);
   });
 
   it('should error when waiting for a specific emit count but the timeout elapses', async () => {
@@ -223,7 +223,7 @@ describe('ObserveCaptor', () => {
     const captor = new ObserveCaptor<string>();
     subject$.subscribe(captor);
     const untilEmitCountPromise = captor.waitUntilEmitCount(3, 10);
-    await expectAsync(untilEmitCountPromise).toBeRejectedWith(jasmine.stringMatching(/CaptorTimeoutError/));
+    await expect(untilEmitCountPromise).rejects.toThrow(/CaptorTimeoutError/);
   });
 
   it('should indicate that an Observable errored', () => {
@@ -232,7 +232,7 @@ describe('ObserveCaptor', () => {
     const captor = new ObserveCaptor<string>();
     subject$.subscribe(captor);
     subject$.error(Error('error'));
-    expect(captor.hasErrored()).toBeTrue();
+    expect(captor.hasErrored()).toBe(true);
     expect(captor.getError()).toEqual(Error('error'));
   });
 
@@ -242,7 +242,7 @@ describe('ObserveCaptor', () => {
     const captor = new ObserveCaptor<string>();
     subject$.subscribe(captor);
     subject$.error(undefined);
-    expect(captor.hasErrored()).toBeTrue();
+    expect(captor.hasErrored()).toBe(true);
     expect(captor.getError()).toBeUndefined();
   });
 });

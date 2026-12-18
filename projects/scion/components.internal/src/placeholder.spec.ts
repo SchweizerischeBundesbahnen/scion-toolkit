@@ -11,6 +11,6 @@
 describe('__PLACEHOLDER_SPEC__', () => {
 
   it('should always be true', () => {
-    expect(true).toBeTrue();
+    expect(true).toBe(true);
   });
 });

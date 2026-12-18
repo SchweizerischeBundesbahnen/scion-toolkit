@@ -15,7 +15,7 @@ describe('UUID', () => {
   it('should generate an UUID with 36 characters', () => {
     const uuid = randomUUID();
     expect(uuid).not.toBeNull();
-    expect(uuid.length === 36).toBeTrue();
+    expect(uuid.length === 36).toBe(true);
   });
 
   it('should generate 500_000 unique UUIDs', () => {
@@ -23,7 +23,7 @@ describe('UUID', () => {
     const uuids = new Set();
     for (let i = 0; i < 500_000; i++) {
       const uuid = randomUUID();
-      expect(uuids.has(uuid)).toBeFalse();
+      expect(uuids.has(uuid)).toBe(false);
       uuids.add(uuid);
     }
   });

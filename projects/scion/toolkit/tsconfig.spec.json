@@ -5,10 +5,12 @@
   "compilerOptions": {
     "outDir": "../../../out-tsc/toolkit.spec",
     "types": [
-      "jasmine"
+      "vitest/globals"
     ]
   },
   "include": [
-    "**/*.ts"
+    "**/*.ts",
+    "vitest.config.mts",
+    "vitest.zone.config.mts"
   ]
 }

@@ -253,7 +253,7 @@ describe('injectMenuInjectionContextProviders', () => {
   });
 
   it('should pass context to provider function', async () => {
-    const providerFn = jasmine.createSpy<SciMenuInjectionContextProviderFn>('SciMenuEnvironmentInjectionContextProviderFn');
+    const providerFn = vi.fn<SciMenuInjectionContextProviderFn>().mockName('SciMenuEnvironmentInjectionContextProviderFn');
     TestBed.configureTestingModule({
       providers: [
         provideMenuInjectionContextProvider(providerFn),
@@ -261,7 +261,7 @@ describe('injectMenuInjectionContextProviders', () => {
     });
 
     injectMenuInjectionContextProviders(new Map([['a', 'A'], ['b', 'B']]), {injector: TestBed.inject(Injector)});
-    expect(providerFn).toHaveBeenCalledOnceWith(new Map([['a', 'A'], ['b', 'B']]));
+    expect(providerFn).toHaveBeenCalledExactlyOnceWith(new Map([['a', 'A'], ['b', 'B']]));
   });
 
   it('should inject menu injection context', async () => {
@@ -544,7 +544,7 @@ describe('injectMenuAcceleratorTargets', () => {
     const elementRef4 = new ElementRef(Symbol('ELEMENT_REF_4') as unknown as Element);
 
     const targets = injectMenuAcceleratorTargets({injector: TestBed.inject(Injector)});
-    expect(targets()).toEqual(jasmine.arrayWithExactContents([
+    expect(targets()).toEqual(expect.arrayWithExactContents([
       element1, element2, element3, element4, elementRef1.nativeElement, elementRef2.nativeElement, elementRef3.nativeElement, elementRef4.nativeElement,
     ]));
   });
@@ -563,17 +563,17 @@ describe('injectMenuAcceleratorTargets', () => {
     const element2 = signal<Element | undefined>(undefined);
 
     const targets = injectMenuAcceleratorTargets({injector: TestBed.inject(Injector)});
-    expect(targets()).toEqual(jasmine.arrayWithExactContents([element1]));
+    expect(targets()).toEqual(expect.arrayWithExactContents([element1]));
 
     // Change target in provider 2.
     const element2a = Symbol('ELEMENT_2a') as unknown as Element;
     element2.set(element2a);
-    expect(targets()).toEqual(jasmine.arrayWithExactContents([element1, element2a]));
+    expect(targets()).toEqual(expect.arrayWithExactContents([element1, element2a]));
 
     // Change target in provider 2.
     const element2b = Symbol('ELEMENT_2b') as unknown as Element;
     element2.set(element2b);
-    expect(targets()).toEqual(jasmine.arrayWithExactContents([element1, element2b]));
+    expect(targets()).toEqual(expect.arrayWithExactContents([element1, element2b]));
   });
 
   it('should inject accelerator targets from multiple providers registered at different injector tree levels', async () => {
@@ -612,21 +612,21 @@ describe('injectMenuAcceleratorTargets', () => {
     // Assert child injector 1.
     {
       const targets = injectMenuAcceleratorTargets({injector: childInjector1});
-      expect(targets()).toEqual(jasmine.arrayWithExactContents([
+      expect(targets()).toEqual(expect.arrayWithExactContents([
         element1, element2, element3, element4,
       ]));
     }
     // Assert child injector 2.
     {
       const targets = injectMenuAcceleratorTargets({injector: childInjector2});
-      expect(targets()).toEqual(jasmine.arrayWithExactContents([
+      expect(targets()).toEqual(expect.arrayWithExactContents([
         element1, element2, element3, element4,
       ]));
     }
     // Assert child injector 3.
     {
       const targets = injectMenuAcceleratorTargets({injector: childInjector3});
-      expect(targets()).toEqual(jasmine.arrayWithExactContents([
+      expect(targets()).toEqual(expect.arrayWithExactContents([
         element1, element2, element3, element4, element5,
       ]));
     }
@@ -662,17 +662,17 @@ describe('injectMenuAcceleratorTargets', () => {
     // Assert root injector.
     {
       const targets = injectMenuAcceleratorTargets({injector: TestBed.inject(Injector)});
-      expect(targets()).toEqual(jasmine.arrayWithExactContents([elementLevel1]));
+      expect(targets()).toEqual(expect.arrayWithExactContents([elementLevel1]));
     }
     // Assert child injector 1.
     {
       const targets = injectMenuAcceleratorTargets({injector: childInjector1});
-      expect(targets()).toEqual(jasmine.arrayWithExactContents([elementLevel1, elementLevel2]));
+      expect(targets()).toEqual(expect.arrayWithExactContents([elementLevel1, elementLevel2]));
     }
     // Assert child injector 2.
     {
       const targets = injectMenuAcceleratorTargets({injector: childInjector2});
-      expect(targets()).toEqual(jasmine.arrayWithExactContents([elementLevel1, elementLevel2, elementLevel3]));
+      expect(targets()).toEqual(expect.arrayWithExactContents([elementLevel1, elementLevel2, elementLevel3]));
     }
   });
 
@@ -706,17 +706,17 @@ describe('injectMenuAcceleratorTargets', () => {
     // Assert root injector.
     {
       const targets = injectMenuAcceleratorTargets({injector: TestBed.inject(Injector)});
-      expect(targets()).toEqual(jasmine.arrayWithExactContents([elementLevel1]));
+      expect(targets()).toEqual(expect.arrayWithExactContents([elementLevel1]));
     }
     // Assert child injector 1.
     {
       const targets = injectMenuAcceleratorTargets({injector: childInjector1});
-      expect(targets()).toEqual(jasmine.arrayWithExactContents([elementLevel2, elementLevel2]));
+      expect(targets()).toEqual(expect.arrayWithExactContents([elementLevel2, elementLevel2]));
     }
     // Assert child injector 2.
     {
       const targets = injectMenuAcceleratorTargets({injector: childInjector2});
-      expect(targets()).toEqual(jasmine.arrayWithExactContents([elementLevel3, elementLevel3, elementLevel3]));
+      expect(targets()).toEqual(expect.arrayWithExactContents([elementLevel3, elementLevel3, elementLevel3]));
     }
   });
 });

@@ -29,71 +29,71 @@ describe('fromBoundingClientRect$', () => {
 
     const {x, y} = testee.getBoundingClientRect();
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y}));
 
     // Move element to the right.
     await waitUntilIdle();
     testee.style.transform = 'translate(1px, 0)';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 1, y}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 1, y}));
 
     await waitUntilIdle();
     testee.style.transform = 'translate(2px, 0)';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 2, y}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 2, y}));
 
     await waitUntilIdle();
     testee.style.transform = 'translate(3px, 0)';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 3, y}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 3, y}));
 
     // Move element to the bottom.
     await waitUntilIdle();
     testee.style.transform = 'translate(3px, 1px)';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 3, y: y + 1}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 3, y: y + 1}));
 
     await waitUntilIdle();
     testee.style.transform = 'translate(3px, 2px)';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 3, y: y + 2}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 3, y: y + 2}));
 
     await waitUntilIdle();
     testee.style.transform = 'translate(3px, 3px)';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 3, y: y + 3}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 3, y: y + 3}));
 
     // Move element to the left.
     await waitUntilIdle();
     testee.style.transform = 'translate(2px, 3px)';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 2, y: y + 3}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 2, y: y + 3}));
 
     await waitUntilIdle();
     testee.style.transform = 'translate(1px, 3px)';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 1, y: y + 3}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 1, y: y + 3}));
 
     await waitUntilIdle();
     testee.style.transform = 'translate(0, 3px)';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x, y: y + 3}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x, y: y + 3}));
 
     // Move element to the top.
     await waitUntilIdle();
     testee.style.transform = 'translate(0, 2px)';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x, y: y + 2}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x, y: y + 2}));
 
     await waitUntilIdle();
     testee.style.transform = 'translate(0, 1px)';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x, y: y + 1}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x, y: y + 1}));
 
     await waitUntilIdle();
     testee.style.transform = 'translate(0, 0px)';
     await emitCaptor.waitUntilEmitCount(++emissionCount); // eslint-disable-line no-useless-assignment
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x, y: y}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x, y: y}));
   });
 
   it('should detect position change (element contained in fixed positioned parent)', async () => {
@@ -114,71 +114,71 @@ describe('fromBoundingClientRect$', () => {
 
     const {x, y} = testee.getBoundingClientRect();
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y}));
 
     // Move element to the right.
     await waitUntilIdle();
     testee.style.transform = 'translate(1px, 0)';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 1, y}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 1, y}));
 
     await waitUntilIdle();
     testee.style.transform = 'translate(2px, 0)';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 2, y}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 2, y}));
 
     await waitUntilIdle();
     testee.style.transform = 'translate(3px, 0)';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 3, y}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 3, y}));
 
     // Move element to the bottom.
     await waitUntilIdle();
     testee.style.transform = 'translate(3px, 1px)';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 3, y: y + 1}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 3, y: y + 1}));
 
     await waitUntilIdle();
     testee.style.transform = 'translate(3px, 2px)';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 3, y: y + 2}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 3, y: y + 2}));
 
     await waitUntilIdle();
     testee.style.transform = 'translate(3px, 3px)';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 3, y: y + 3}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 3, y: y + 3}));
 
     // Move element to the left.
     await waitUntilIdle();
     testee.style.transform = 'translate(2px, 3px)';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 2, y: y + 3}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 2, y: y + 3}));
 
     await waitUntilIdle();
     testee.style.transform = 'translate(1px, 3px)';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 1, y: y + 3}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 1, y: y + 3}));
 
     await waitUntilIdle();
     testee.style.transform = 'translate(0, 3px)';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x, y: y + 3}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x, y: y + 3}));
 
     // Move element to the top.
     await waitUntilIdle();
     testee.style.transform = 'translate(0, 2px)';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x, y: y + 2}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x, y: y + 2}));
 
     await waitUntilIdle();
     testee.style.transform = 'translate(0, 1px)';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x, y: y + 1}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x, y: y + 1}));
 
     await waitUntilIdle();
     testee.style.transform = 'translate(0, 0px)';
     await emitCaptor.waitUntilEmitCount(++emissionCount); // eslint-disable-line no-useless-assignment
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x, y: y}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x, y: y}));
   });
 
   it('should detect position change (element has border)', async () => {
@@ -194,71 +194,71 @@ describe('fromBoundingClientRect$', () => {
 
     const {x, y} = testee.getBoundingClientRect();
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y}));
 
     // Move element to the right.
     await waitUntilIdle();
     testee.style.transform = 'translate(1px, 0)';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 1, y}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 1, y}));
 
     await waitUntilIdle();
     testee.style.transform = 'translate(2px, 0)';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 2, y}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 2, y}));
 
     await waitUntilIdle();
     testee.style.transform = 'translate(3px, 0)';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 3, y}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 3, y}));
 
     // Move element to the bottom.
     await waitUntilIdle();
     testee.style.transform = 'translate(3px, 1px)';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 3, y: y + 1}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 3, y: y + 1}));
 
     await waitUntilIdle();
     testee.style.transform = 'translate(3px, 2px)';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 3, y: y + 2}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 3, y: y + 2}));
 
     await waitUntilIdle();
     testee.style.transform = 'translate(3px, 3px)';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 3, y: y + 3}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 3, y: y + 3}));
 
     // Move element to the left.
     await waitUntilIdle();
     testee.style.transform = 'translate(2px, 3px)';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 2, y: y + 3}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 2, y: y + 3}));
 
     await waitUntilIdle();
     testee.style.transform = 'translate(1px, 3px)';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 1, y: y + 3}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 1, y: y + 3}));
 
     await waitUntilIdle();
     testee.style.transform = 'translate(0, 3px)';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x, y: y + 3}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x, y: y + 3}));
 
     // Move element to the top.
     await waitUntilIdle();
     testee.style.transform = 'translate(0, 2px)';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x, y: y + 2}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x, y: y + 2}));
 
     await waitUntilIdle();
     testee.style.transform = 'translate(0, 1px)';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x, y: y + 1}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x, y: y + 1}));
 
     await waitUntilIdle();
     testee.style.transform = 'translate(0, 0px)';
     await emitCaptor.waitUntilEmitCount(++emissionCount); // eslint-disable-line no-useless-assignment
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x, y: y}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x, y: y}));
   });
 
   it('should detect position change when layout changes', async () => {
@@ -293,19 +293,19 @@ describe('fromBoundingClientRect$', () => {
 
     const {x, y} = testee.getBoundingClientRect();
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y}));
 
     // Change height of 'div#top' from 50px to 75px.
     await waitUntilIdle();
     top.style.height = '75px';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y: y + 25}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y: y + 25}));
 
     // Change width of 'div#left' from 50px to 75px.
     await waitUntilIdle();
     left.style.width = '75px';
     await emitCaptor.waitUntilEmitCount(++emissionCount); // eslint-disable-line no-useless-assignment
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 25, y: y + 25}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 25, y: y + 25}));
   });
 
   it('should detect position change when viewport overflows horizontally', async () => {
@@ -325,7 +325,7 @@ describe('fromBoundingClientRect$', () => {
 
     const {x, y} = testee.getBoundingClientRect();
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y}));
 
     // Expect no horizontal scrollbar.
     expect(document.documentElement.scrollWidth).toEqual(document.documentElement.clientWidth);
@@ -333,7 +333,7 @@ describe('fromBoundingClientRect$', () => {
     // Simulate horizontal scrollbar.
     container.style.width = '200vw';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y}));
 
     // Expect horizontal scrollbar to display.
     expect(document.documentElement.scrollWidth).toBeGreaterThan(document.documentElement.clientWidth);
@@ -342,13 +342,13 @@ describe('fromBoundingClientRect$', () => {
     await waitUntilIdle();
     testee.style.marginLeft = '25px';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 25, y}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 25, y}));
 
     // Move element to the bottom.
     await waitUntilIdle();
     testee.style.marginTop = '25px';
     await emitCaptor.waitUntilEmitCount(++emissionCount); // eslint-disable-line no-useless-assignment
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 25, y: y + 25}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 25, y: y + 25}));
   });
 
   it('should detect position change when viewport overflows vertically', async () => {
@@ -368,7 +368,7 @@ describe('fromBoundingClientRect$', () => {
 
     const {x, y} = testee.getBoundingClientRect();
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y}));
 
     // Expect no vertical scrollbar.
     expect(document.documentElement.scrollHeight).toEqual(document.documentElement.clientHeight);
@@ -383,13 +383,13 @@ describe('fromBoundingClientRect$', () => {
     await waitUntilIdle();
     testee.style.marginLeft = '25px';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 25, y}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 25, y}));
 
     // Move element to the bottom.
     await waitUntilIdle();
     testee.style.marginTop = '25px';
     await emitCaptor.waitUntilEmitCount(++emissionCount); // eslint-disable-line no-useless-assignment
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 25, y: y + 25}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 25, y: y + 25}));
     await new Promise<void>(resolve => setTimeout(() => resolve()));
   });
 
@@ -406,37 +406,37 @@ describe('fromBoundingClientRect$', () => {
 
     const {x, y} = testee.getBoundingClientRect();
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y, width: 100, height: 100}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y, width: 100, height: 100}));
 
     await waitUntilIdle();
     testee.style.width = '110px';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y, width: 110, height: 100}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y, width: 110, height: 100}));
 
     await waitUntilIdle();
     testee.style.width = '90px';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y, width: 90, height: 100}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y, width: 90, height: 100}));
 
     await waitUntilIdle();
     testee.style.width = '100px';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y, width: 100, height: 100}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y, width: 100, height: 100}));
 
     await waitUntilIdle();
     testee.style.height = '110px';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y, width: 100, height: 110}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y, width: 100, height: 110}));
 
     await waitUntilIdle();
     testee.style.height = '90px';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y, width: 100, height: 90}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y, width: 100, height: 90}));
 
     await waitUntilIdle();
     testee.style.height = '100px';
     await emitCaptor.waitUntilEmitCount(++emissionCount); // eslint-disable-line no-useless-assignment
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y, width: 100, height: 100}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y, width: 100, height: 100}));
   });
 
   it('should detect position change when scrolled the viewport', async () => {
@@ -472,37 +472,37 @@ describe('fromBoundingClientRect$', () => {
     await waitUntilIdle();
     testee.style.transform = 'translateX(10px)';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x1 + 10, y: y1, width: 100, height: 100}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x1 + 10, y: y1, width: 100, height: 100}));
 
     // Expect emission when moving element to the right.
     await waitUntilIdle();
     testee.style.transform = 'translateX(20px)';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x1 + 20, y: y1, width: 100, height: 100}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x1 + 20, y: y1, width: 100, height: 100}));
 
     // Expect emission when moving element to the left.
     await waitUntilIdle();
     testee.style.transform = '';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x1, y: y1, width: 100, height: 100}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x1, y: y1, width: 100, height: 100}));
 
     // Expect emission when moving element to the top.
     await waitUntilIdle();
     testee.style.transform = 'translateY(-10px)';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x1, y: y1 - 10, width: 100, height: 100}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x1, y: y1 - 10, width: 100, height: 100}));
 
     // Expect emission when moving element to the top.
     await waitUntilIdle();
     testee.style.transform = 'translateY(-20px)';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x1, y: y1 - 20, width: 100, height: 100}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x1, y: y1 - 20, width: 100, height: 100}));
 
     // Expect emission when moving element to the bottom.
     await waitUntilIdle();
     testee.style.transform = '';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x1, y: y1, width: 100, height: 100}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x1, y: y1, width: 100, height: 100}));
 
     // Move viewport to the bottom.
     await waitUntilIdle();
@@ -516,25 +516,25 @@ describe('fromBoundingClientRect$', () => {
     await waitUntilIdle();
     testee.style.transform = 'translateX(10px)';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x2 + 10, y: y2, width: 100, height: 100}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x2 + 10, y: y2, width: 100, height: 100}));
 
     // Expect emission when moving element to the right.
     await waitUntilIdle();
     testee.style.transform = 'translateX(20px)';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x2 + 20, y: y2, width: 100, height: 100}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x2 + 20, y: y2, width: 100, height: 100}));
 
     // Expect emission when moving element to the top.
     await waitUntilIdle();
     testee.style.transform = 'translateY(-10px)';
     await emitCaptor.waitUntilEmitCount(++emissionCount);
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x2, y: y2 - 10, width: 100, height: 100}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x2, y: y2 - 10, width: 100, height: 100}));
 
     // Expect emission when moving element to the top.
     await waitUntilIdle();
     testee.style.transform = 'translateY(-20px)';
     await emitCaptor.waitUntilEmitCount(++emissionCount); // eslint-disable-line no-useless-assignment
-    expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x2, y: y2 - 20, width: 100, height: 100}));
+    expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x2, y: y2 - 20, width: 100, height: 100}));
   });
 
   it('should position document root element (html)', () => {
@@ -548,7 +548,7 @@ describe('fromBoundingClientRect$', () => {
     document.documentElement.style.removeProperty('position');
 
     // Expect document root to be positioned.
-    expect(getComputedStyle(document.documentElement)).toEqual(jasmine.objectContaining({
+    expect(getComputedStyle(document.documentElement)).toEqual(expect.objectContaining({
       position: 'absolute',
     }));
   });
@@ -564,7 +564,7 @@ describe('fromBoundingClientRect$', () => {
     document.documentElement.style.removeProperty('position');
 
     // Expect document root to be positioned.
-    expect(getComputedStyle(document.documentElement)).toEqual(jasmine.objectContaining({
+    expect(getComputedStyle(document.documentElement)).toEqual(expect.objectContaining({
       position: 'absolute',
     }));
 
@@ -578,7 +578,7 @@ describe('fromBoundingClientRect$', () => {
     onDestroy(() => Arrays.remove(document.adoptedStyleSheets, styleSheet));
 
     // Expect overrides to be applied.
-    expect(getComputedStyle(document.documentElement)).toEqual(jasmine.objectContaining({
+    expect(getComputedStyle(document.documentElement)).toEqual(expect.objectContaining({
       position: 'relative',
     }));
   });
@@ -603,7 +603,7 @@ describe('fromBoundingClientRect$', () => {
     onDestroy(() => subscription.unsubscribe());
 
     // Expect element to be positioned relative.
-    expect(getComputedStyle(testee)).toEqual(jasmine.objectContaining({
+    expect(getComputedStyle(testee)).toEqual(expect.objectContaining({
       position: 'relative',
     }));
   });
@@ -629,7 +629,7 @@ describe('fromBoundingClientRect$', () => {
     onDestroy(() => subscription.unsubscribe());
 
     // Expect element to be positioned relative.
-    expect(getComputedStyle(testee)).toEqual(jasmine.objectContaining({
+    expect(getComputedStyle(testee)).toEqual(expect.objectContaining({
       position: 'relative',
     }));
   });
@@ -655,7 +655,7 @@ describe('fromBoundingClientRect$', () => {
     onDestroy(() => subscription.unsubscribe());
 
     // Expect element to be positioned relative.
-    expect(getComputedStyle(testee)).toEqual(jasmine.objectContaining({
+    expect(getComputedStyle(testee)).toEqual(expect.objectContaining({
       position: 'relative',
     }));
   });
@@ -681,7 +681,7 @@ describe('fromBoundingClientRect$', () => {
     onDestroy(() => subscription.unsubscribe());
 
     // Expect element to be positioned relative.
-    expect(getComputedStyle(testee)).toEqual(jasmine.objectContaining({
+    expect(getComputedStyle(testee)).toEqual(expect.objectContaining({
       position: 'relative',
     }));
   });
@@ -707,7 +707,7 @@ describe('fromBoundingClientRect$', () => {
     onDestroy(() => subscription.unsubscribe());
 
     // Expect element to be positioned absolute.
-    expect(getComputedStyle(testee)).toEqual(jasmine.objectContaining({
+    expect(getComputedStyle(testee)).toEqual(expect.objectContaining({
       position: 'absolute',
     }));
   });
@@ -732,92 +732,92 @@ describe('fromBoundingClientRect$', () => {
 
       const {x, y} = testee.getBoundingClientRect();
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y}));
 
       await waitUntilIdle();
       testee.style.left = '94px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 94, y}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 94, y}));
 
       await waitUntilIdle();
       testee.style.left = '95px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 95, y}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 95, y}));
 
       await waitUntilIdle();
       testee.style.left = '96px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 96, y}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 96, y}));
 
       await waitUntilIdle();
       testee.style.left = '97px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 97, y}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 97, y}));
 
       await waitUntilIdle();
       testee.style.left = '98px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 98, y}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 98, y}));
 
       await waitUntilIdle();
       testee.style.left = '99px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 99, y}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 99, y}));
 
       await waitUntilIdle();
       testee.style.left = '100px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 100, y}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 100, y}));
 
       await waitUntilIdle();
       testee.style.left = '101px'; // out of viewport
-      await expectAsync(emitCaptor.waitUntilEmitCount(emissionCount + 1, 250)).toBeRejected();
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 100, y}));
+      await expect(emitCaptor.waitUntilEmitCount(emissionCount + 1, 250)).rejects.toThrow();
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 100, y}));
 
       await waitUntilIdle();
       testee.style.left = '102px'; // out of viewport
-      await expectAsync(emitCaptor.waitUntilEmitCount(emissionCount + 1, 250)).toBeRejected();
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 100, y}));
+      await expect(emitCaptor.waitUntilEmitCount(emissionCount + 1, 250)).rejects.toThrow();
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 100, y}));
 
       await waitUntilIdle();
       testee.style.left = '101px'; // out of viewport
-      await expectAsync(emitCaptor.waitUntilEmitCount(emissionCount + 1, 250)).toBeRejected();
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 100, y}));
+      await expect(emitCaptor.waitUntilEmitCount(emissionCount + 1, 250)).rejects.toThrow();
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 100, y}));
 
       await waitUntilIdle();
       testee.style.left = '100px'; // out of viewport
-      await expectAsync(emitCaptor.waitUntilEmitCount(emissionCount + 1, 250)).toBeRejected();
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 100, y}));
+      await expect(emitCaptor.waitUntilEmitCount(emissionCount + 1, 250)).rejects.toThrow();
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 100, y}));
 
       await waitUntilIdle();
       testee.style.left = '99px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 99, y}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 99, y}));
 
       await waitUntilIdle();
       testee.style.left = '98px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 98, y}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 98, y}));
 
       await waitUntilIdle();
       testee.style.left = '97px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 97, y}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 97, y}));
 
       await waitUntilIdle();
       testee.style.left = '96px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 96, y}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 96, y}));
 
       await waitUntilIdle();
       testee.style.left = '95px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 95, y}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 95, y}));
 
       await waitUntilIdle();
       testee.style.left = '94px';
       await emitCaptor.waitUntilEmitCount(++emissionCount); // eslint-disable-line no-useless-assignment
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 94, y}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 94, y}));
     });
 
     it('should emit until moved the element out of the viewport (moving element to the left)', async () => {
@@ -838,102 +838,102 @@ describe('fromBoundingClientRect$', () => {
 
       const {x, y} = testee.getBoundingClientRect();
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y}));
 
       await waitUntilIdle();
       testee.style.left = '2px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 2, y}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 2, y}));
 
       await waitUntilIdle();
       testee.style.left = '1px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 1, y}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 1, y}));
 
       await waitUntilIdle();
       testee.style.left = '0';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x, y}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x, y}));
 
       await waitUntilIdle();
       testee.style.left = '-1px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x - 1, y}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x - 1, y}));
 
       await waitUntilIdle();
       testee.style.left = '-2px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x - 2, y}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x - 2, y}));
 
       await waitUntilIdle();
       testee.style.left = '-3px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x - 3, y}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x - 3, y}));
 
       await waitUntilIdle();
       testee.style.left = '-4px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x - 4, y}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x - 4, y}));
 
       await waitUntilIdle();
       testee.style.left = '-5px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x - 5, y}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x - 5, y}));
 
       await waitUntilIdle();
       testee.style.left = '-6px'; // out of viewport
-      await expectAsync(emitCaptor.waitUntilEmitCount(emissionCount + 1, 250)).toBeRejected();
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x - 5, y}));
+      await expect(emitCaptor.waitUntilEmitCount(emissionCount + 1, 250)).rejects.toThrow();
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x - 5, y}));
 
       await waitUntilIdle();
       testee.style.left = '-7px'; // out of viewport
-      await expectAsync(emitCaptor.waitUntilEmitCount(emissionCount + 1, 250)).toBeRejected();
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x - 5, y}));
+      await expect(emitCaptor.waitUntilEmitCount(emissionCount + 1, 250)).rejects.toThrow();
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x - 5, y}));
 
       await waitUntilIdle();
       testee.style.left = '-6px'; // out of viewport
-      await expectAsync(emitCaptor.waitUntilEmitCount(emissionCount + 1, 250)).toBeRejected();
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x - 5, y}));
+      await expect(emitCaptor.waitUntilEmitCount(emissionCount + 1, 250)).rejects.toThrow();
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x - 5, y}));
 
       await waitUntilIdle();
       testee.style.left = '-5px'; // out of viewport
-      await expectAsync(emitCaptor.waitUntilEmitCount(emissionCount + 1, 250)).toBeRejected();
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x - 5, y}));
+      await expect(emitCaptor.waitUntilEmitCount(emissionCount + 1, 250)).rejects.toThrow();
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x - 5, y}));
 
       await waitUntilIdle();
       testee.style.left = '-4px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x - 4, y}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x - 4, y}));
 
       await waitUntilIdle();
       testee.style.left = '-3px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x - 3, y}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x - 3, y}));
 
       await waitUntilIdle();
       testee.style.left = '-2px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x - 2, y}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x - 2, y}));
 
       await waitUntilIdle();
       testee.style.left = '-1px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x - 1, y}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x - 1, y}));
 
       await waitUntilIdle();
       testee.style.left = '0px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x, y}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x, y}));
 
       await waitUntilIdle();
       testee.style.left = '1px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 1, y}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 1, y}));
 
       await waitUntilIdle();
       testee.style.left = '2px';
       await emitCaptor.waitUntilEmitCount(++emissionCount); // eslint-disable-line no-useless-assignment
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x: x + 2, y}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x: x + 2, y}));
     });
 
     it('should emit until moved the element out of the viewport (moving element to the bottom)', async () => {
@@ -954,92 +954,92 @@ describe('fromBoundingClientRect$', () => {
 
       const {x, y} = testee.getBoundingClientRect();
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y}));
 
       await waitUntilIdle();
       testee.style.top = '94px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y: y + 94}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y: y + 94}));
 
       await waitUntilIdle();
       testee.style.top = '95px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y: y + 95}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y: y + 95}));
 
       await waitUntilIdle();
       testee.style.top = '96px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y: y + 96}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y: y + 96}));
 
       await waitUntilIdle();
       testee.style.top = '97px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y: y + 97}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y: y + 97}));
 
       await waitUntilIdle();
       testee.style.top = '98px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y: y + 98}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y: y + 98}));
 
       await waitUntilIdle();
       testee.style.top = '99px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y: y + 99}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y: y + 99}));
 
       await waitUntilIdle();
       testee.style.top = '100px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y: y + 100}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y: y + 100}));
 
       await waitUntilIdle();
       testee.style.top = '101px'; // out of viewport
-      await expectAsync(emitCaptor.waitUntilEmitCount(emissionCount + 1, 250)).toBeRejected();
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y: y + 100}));
+      await expect(emitCaptor.waitUntilEmitCount(emissionCount + 1, 250)).rejects.toThrow();
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y: y + 100}));
 
       await waitUntilIdle();
       testee.style.top = '102px'; // out of viewport
-      await expectAsync(emitCaptor.waitUntilEmitCount(emissionCount + 1, 250)).toBeRejected();
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y: y + 100}));
+      await expect(emitCaptor.waitUntilEmitCount(emissionCount + 1, 250)).rejects.toThrow();
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y: y + 100}));
 
       await waitUntilIdle();
       testee.style.top = '101px'; // out of viewport
-      await expectAsync(emitCaptor.waitUntilEmitCount(emissionCount + 1, 250)).toBeRejected();
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y: y + 100}));
+      await expect(emitCaptor.waitUntilEmitCount(emissionCount + 1, 250)).rejects.toThrow();
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y: y + 100}));
 
       await waitUntilIdle();
       testee.style.top = '100px'; // out of viewport
-      await expectAsync(emitCaptor.waitUntilEmitCount(emissionCount + 1, 250)).toBeRejected();
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y: y + 100}));
+      await expect(emitCaptor.waitUntilEmitCount(emissionCount + 1, 250)).rejects.toThrow();
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y: y + 100}));
 
       await waitUntilIdle();
       testee.style.top = '99px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y: y + 99}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y: y + 99}));
 
       await waitUntilIdle();
       testee.style.top = '98px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y: y + 98}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y: y + 98}));
 
       await waitUntilIdle();
       testee.style.top = '97px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y: y + 97}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y: y + 97}));
 
       await waitUntilIdle();
       testee.style.top = '96px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y: y + 96}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y: y + 96}));
 
       await waitUntilIdle();
       testee.style.top = '95px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y: y + 95}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y: y + 95}));
 
       await waitUntilIdle();
       testee.style.top = '94px';
       await emitCaptor.waitUntilEmitCount(++emissionCount); // eslint-disable-line no-useless-assignment
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y: y + 94}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y: y + 94}));
     });
 
     it('should emit until moved the element out of the viewport (moving element to the top)', async () => {
@@ -1060,102 +1060,102 @@ describe('fromBoundingClientRect$', () => {
 
       const {x, y} = testee.getBoundingClientRect();
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y}));
 
       await waitUntilIdle();
       testee.style.top = '2px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y: y + 2}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y: y + 2}));
 
       await waitUntilIdle();
       testee.style.top = '1px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y: y + 1}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y: y + 1}));
 
       await waitUntilIdle();
       testee.style.top = '0';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y}));
 
       await waitUntilIdle();
       testee.style.top = '-1px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y: y - 1}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y: y - 1}));
 
       await waitUntilIdle();
       testee.style.top = '-2px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y: y - 2}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y: y - 2}));
 
       await waitUntilIdle();
       testee.style.top = '-3px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y: y - 3}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y: y - 3}));
 
       await waitUntilIdle();
       testee.style.top = '-4px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y: y - 4}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y: y - 4}));
 
       await waitUntilIdle();
       testee.style.top = '-5px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y: y - 5}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y: y - 5}));
 
       await waitUntilIdle();
       testee.style.top = '-6px'; // out of viewport
-      await expectAsync(emitCaptor.waitUntilEmitCount(emissionCount + 1, 250)).toBeRejected();
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y: y - 5}));
+      await expect(emitCaptor.waitUntilEmitCount(emissionCount + 1, 250)).rejects.toThrow();
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y: y - 5}));
 
       await waitUntilIdle();
       testee.style.top = '-7px'; // out of viewport
-      await expectAsync(emitCaptor.waitUntilEmitCount(emissionCount + 1, 250)).toBeRejected();
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y: y - 5}));
+      await expect(emitCaptor.waitUntilEmitCount(emissionCount + 1, 250)).rejects.toThrow();
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y: y - 5}));
 
       await waitUntilIdle();
       testee.style.top = '-6px'; // out of viewport
-      await expectAsync(emitCaptor.waitUntilEmitCount(emissionCount + 1, 250)).toBeRejected();
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y: y - 5}));
+      await expect(emitCaptor.waitUntilEmitCount(emissionCount + 1, 250)).rejects.toThrow();
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y: y - 5}));
 
       await waitUntilIdle();
       testee.style.top = '-5px'; // out of viewport
-      await expectAsync(emitCaptor.waitUntilEmitCount(emissionCount + 1, 250)).toBeRejected();
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y: y - 5}));
+      await expect(emitCaptor.waitUntilEmitCount(emissionCount + 1, 250)).rejects.toThrow();
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y: y - 5}));
 
       await waitUntilIdle();
       testee.style.top = '-4px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y: y - 4}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y: y - 4}));
 
       await waitUntilIdle();
       testee.style.top = '-3px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y: y - 3}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y: y - 3}));
 
       await waitUntilIdle();
       testee.style.top = '-2px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y: y - 2}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y: y - 2}));
 
       await waitUntilIdle();
       testee.style.top = '-1px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y: y - 1}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y: y - 1}));
 
       await waitUntilIdle();
       testee.style.top = '0px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y}));
 
       await waitUntilIdle();
       testee.style.top = '1px';
       await emitCaptor.waitUntilEmitCount(++emissionCount);
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y: y + 1}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y: y + 1}));
 
       await waitUntilIdle();
       testee.style.top = '2px';
       await emitCaptor.waitUntilEmitCount(++emissionCount); // eslint-disable-line no-useless-assignment
-      expect(emitCaptor.getLastValue()).toEqual(jasmine.objectContaining({x, y: y + 2}));
+      expect(emitCaptor.getLastValue()).toEqual(expect.objectContaining({x, y: y + 2}));
     });
   });
 

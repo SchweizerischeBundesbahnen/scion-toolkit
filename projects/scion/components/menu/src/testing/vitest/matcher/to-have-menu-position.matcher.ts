@@ -8,40 +8,24 @@
  * SPDX-License-Identifier: EPL-2.0
  */
 
-import CustomMatcherResult = jasmine.CustomMatcherResult;
-import CustomAsyncMatcher = jasmine.CustomAsyncMatcher;
+import type {MatcherResult} from 'vitest';
 import {MenuPO} from '../../../menu/menu.po';
 import {retryOnError} from '@scion/toolkit/testing';
 
 /**
- * Provides the implementation of {@link CustomAsyncMatcherFactories#toHaveMenuPosition}.
+ * Provides the implementation of {@link Assertion.toHaveMenuPosition}.
  */
-export const toHaveMenuPositionCustomMatcher: jasmine.CustomAsyncMatcherFactories = {
-  toHaveMenuPosition: (): CustomAsyncMatcher => {
-    return {
-      async compare(actual: MenuPO, expected: ExpectedMenuPosition, failOutput: string | undefined): Promise<CustomMatcherResult> {
-        try {
-          await retryOnError(() => {
-            assertMenuPosition(expected, actual);
-          });
-
-          return pass();
-        }
-        catch (error) {
-          return fail(error instanceof Error ? error.message : `${error}`);
-        }
-
-        function pass(): CustomMatcherResult {
-          return {pass: true};
-        }
-
-        function fail(message: string): CustomMatcherResult {
-          return {pass: false, message: message.concat(failOutput ? ` (${failOutput})` : '')};
-        }
-      },
-    };
-  },
-};
+export async function toHaveMenuPosition(actual: unknown, expected: ExpectedMenuPosition): Promise<Awaited<MatcherResult>> {
+  try {
+    await retryOnError(() => {
+      assertMenuPosition(expected, actual as MenuPO);
+    });
+    return {pass: true, message: () => 'Expected menu position not to match.'};
+  }
+  catch (error) {
+    return {pass: false, message: () => error instanceof Error ? error.message : `${error}`};
+  }
+}
 
 function assertMenuPosition(expected: ExpectedMenuPosition, actual: MenuPO): void {
   const menuRect = actual.nativeElement.getBoundingClientRect();

@@ -13,14 +13,9 @@ import {ComponentFixtureAutoDetect, TestBed} from '@angular/core/testing';
 import {SciIconComponent} from './icon.component';
 import {By} from '@angular/platform-browser';
 import {provideIconProvider} from './icon.provider';
-import {toEqualIconCustomMatcher} from './testing/jasmine/matcher/to-equal-icon.matcher';
 import {SciIconFontComponent} from './icon-font.component';
 
 describe('IconComponent', () => {
-
-  beforeEach(() => {
-    jasmine.addAsyncMatchers(toEqualIconCustomMatcher);
-  });
 
   it('should render icon', async () => {
     TestBed.configureTestingModule({
@@ -51,11 +46,11 @@ describe('IconComponent', () => {
 
     // Render icon-1.
     fixture.componentInstance.icon.set('icon-1');
-    await expectAsync(fixture).toEqualIcon({icon: 'icon-1', component: SpecIcon1Component, textContent: 'icon 1'});
+    await expect(fixture).toEqualIcon({icon: 'icon-1', component: SpecIcon1Component, textContent: 'icon 1'});
 
     // Render icon-2.
     fixture.componentInstance.icon.set('icon-2');
-    await expectAsync(fixture).toEqualIcon({icon: 'icon-2', component: SpecIcon2Component, textContent: 'icon 2'});
+    await expect(fixture).toEqualIcon({icon: 'icon-2', component: SpecIcon2Component, textContent: 'icon 2'});
   });
 
   it('should render icon with input', async () => {
@@ -78,11 +73,11 @@ describe('IconComponent', () => {
 
     // Render icon-1.
     fixture.componentInstance.icon.set('icon-1');
-    await expectAsync(fixture).toEqualIcon({icon: 'icon-1', component: SpecIconComponent, textContent: 'icon-1'});
+    await expect(fixture).toEqualIcon({icon: 'icon-1', component: SpecIconComponent, textContent: 'icon-1'});
 
     // Render icon-2.
     fixture.componentInstance.icon.set('icon-2');
-    await expectAsync(fixture).toEqualIcon({icon: 'icon-2', component: SpecIconComponent, textContent: 'icon-2'});
+    await expect(fixture).toEqualIcon({icon: 'icon-2', component: SpecIconComponent, textContent: 'icon-2'});
   });
 
   it('should render icon with changed input ', async () => {
@@ -109,15 +104,15 @@ describe('IconComponent', () => {
 
     const fixture = TestBed.createComponent(SpecRootComponent);
     fixture.componentInstance.icon.set('icon');
-    await expectAsync(fixture).toEqualIcon({icon: 'icon', component: SpecIconComponent, textContent: 'icon - value'});
+    await expect(fixture).toEqualIcon({icon: 'icon', component: SpecIconComponent, textContent: 'icon - value'});
 
     // Render icon.
     inputSignal.set('value 1');
-    await expectAsync(fixture).toEqualIcon({icon: 'icon', component: SpecIconComponent, textContent: 'icon - value 1'});
+    await expect(fixture).toEqualIcon({icon: 'icon', component: SpecIconComponent, textContent: 'icon - value 1'});
 
     // Change input.
     inputSignal.set('value 2');
-    await expectAsync(fixture).toEqualIcon({icon: 'icon', component: SpecIconComponent, textContent: 'icon - value 2'});
+    await expect(fixture).toEqualIcon({icon: 'icon', component: SpecIconComponent, textContent: 'icon - value 2'});
   });
 
   it('should render icon with custom injector', async () => {
@@ -142,11 +137,11 @@ describe('IconComponent', () => {
 
     // Render icon-1.
     fixture.componentInstance.icon.set('icon-1');
-    await expectAsync(fixture).toEqualIcon({icon: 'icon-1', component: SpecIconComponent, textContent: 'icon-1'});
+    await expect(fixture).toEqualIcon({icon: 'icon-1', component: SpecIconComponent, textContent: 'icon-1'});
 
     // Render icon-2.
     fixture.componentInstance.icon.set('icon-2');
-    await expectAsync(fixture).toEqualIcon({icon: 'icon-2', component: SpecIconComponent, textContent: 'icon-2'});
+    await expect(fixture).toEqualIcon({icon: 'icon-2', component: SpecIconComponent, textContent: 'icon-2'});
   });
 
   it('should render icon with custom provider', async () => {
@@ -171,11 +166,11 @@ describe('IconComponent', () => {
 
     // Render icon-1.
     fixture.componentInstance.icon.set('icon-1');
-    await expectAsync(fixture).toEqualIcon({icon: 'icon-1', component: SpecIconComponent, textContent: 'icon-1'});
+    await expect(fixture).toEqualIcon({icon: 'icon-1', component: SpecIconComponent, textContent: 'icon-1'});
 
     // Render icon-2.
     fixture.componentInstance.icon.set('icon-2');
-    await expectAsync(fixture).toEqualIcon({icon: 'icon-2', component: SpecIconComponent, textContent: 'icon-2'});
+    await expect(fixture).toEqualIcon({icon: 'icon-2', component: SpecIconComponent, textContent: 'icon-2'});
   });
 
   it('should render empty icon if no ligature', async () => {
@@ -190,7 +185,7 @@ describe('IconComponent', () => {
 
     // Render icon (not provided).
     fixture.componentInstance.icon.set(undefined);
-    await expectAsync(fixture).toEqualIcon({icon: null, component: null});
+    await expect(fixture).toEqualIcon({icon: null, component: null});
   });
 
   it('should destroy icon when changing ligature', async () => {
@@ -220,14 +215,14 @@ describe('IconComponent', () => {
 
     // Render icon.
     fixture.componentInstance.icon.set('icon-1');
-    await expectAsync(fixture).toEqualIcon({icon: 'icon-1', component: SpecIconComponent, textContent: 'icon-1'});
+    await expect(fixture).toEqualIcon({icon: 'icon-1', component: SpecIconComponent, textContent: 'icon-1'});
     const iconComponent = fixture.debugElement.query(By.directive(SpecIconComponent)).componentInstance as SpecIconComponent;
-    expect(iconComponent.destroyed).toBeFalse();
+    expect(iconComponent.destroyed).toBe(false);
 
     // Change icon.
     fixture.componentInstance.icon.set('icon-2');
-    await expectAsync(fixture).toEqualIcon({icon: 'icon-2', component: SpecIconComponent, textContent: 'icon-2'});
-    expect(iconComponent.destroyed).toBeTrue();
+    await expect(fixture).toEqualIcon({icon: 'icon-2', component: SpecIconComponent, textContent: 'icon-2'});
+    expect(iconComponent.destroyed).toBe(true);
   });
 
   it('should destroy icon when removing ligature', async () => {
@@ -257,14 +252,14 @@ describe('IconComponent', () => {
 
     // Render icon.
     fixture.componentInstance.icon.set('icon');
-    await expectAsync(fixture).toEqualIcon({icon: 'icon', component: SpecIconComponent, textContent: 'icon'});
+    await expect(fixture).toEqualIcon({icon: 'icon', component: SpecIconComponent, textContent: 'icon'});
     const iconComponent = fixture.debugElement.query(By.directive(SpecIconComponent)).componentInstance as SpecIconComponent;
-    expect(iconComponent.destroyed).toBeFalse();
+    expect(iconComponent.destroyed).toBe(false);
 
     // Remove icon.
     fixture.componentInstance.icon.set(undefined);
-    await expectAsync(fixture).toEqualIcon({icon: null, component: null});
-    expect(iconComponent.destroyed).toBeTrue();
+    await expect(fixture).toEqualIcon({icon: null, component: null});
+    expect(iconComponent.destroyed).toBe(true);
   });
 
   it('should support multiple icon providers', async () => {
@@ -310,15 +305,15 @@ describe('IconComponent', () => {
 
     // Render icon-a (provider 1).
     fixture.componentInstance.icon.set('icon-a');
-    await expectAsync(fixture).toEqualIcon({icon: 'icon-a', component: SpecIcon1Component, textContent: 'icon 1 [provider=1]'});
+    await expect(fixture).toEqualIcon({icon: 'icon-a', component: SpecIcon1Component, textContent: 'icon 1 [provider=1]'});
 
     // Render icon-b (provider 1 and provider 2).
     fixture.componentInstance.icon.set('icon-b');
-    await expectAsync(fixture).toEqualIcon({icon: 'icon-b', component: SpecIcon2Component, textContent: 'icon 2 [provider=1]'});
+    await expect(fixture).toEqualIcon({icon: 'icon-b', component: SpecIcon2Component, textContent: 'icon 2 [provider=1]'});
 
     // Render icon-c (provider 2).
     fixture.componentInstance.icon.set('icon-c');
-    await expectAsync(fixture).toEqualIcon({icon: 'icon-c', component: SpecIcon4Component, textContent: 'icon 4 [provider=2]'});
+    await expect(fixture).toEqualIcon({icon: 'icon-c', component: SpecIcon4Component, textContent: 'icon 4 [provider=2]'});
   });
 
   it('should call icon provider in injection context', async () => {
@@ -346,7 +341,7 @@ describe('IconComponent', () => {
 
     // Render icon.
     fixture.componentInstance.icon.set('icon');
-    await expectAsync(fixture).toEqualIcon({icon: 'icon', component: SpecIconComponent, textContent: 'icon'});
+    await expect(fixture).toEqualIcon({icon: 'icon', component: SpecIconComponent, textContent: 'icon'});
     expect(injector).toBeDefined();
   });
 
@@ -370,11 +365,11 @@ describe('IconComponent', () => {
 
     // Render icon.
     fixture.componentInstance.icon.set('icon');
-    await expectAsync(fixture).toEqualIcon({icon: 'icon', component: SpecIconComponent, textContent: 'icon'});
+    await expect(fixture).toEqualIcon({icon: 'icon', component: SpecIconComponent, textContent: 'icon'});
 
     // Expect 'no-translate' HTML attribute to be set on the icon.
     const iconComponent = fixture.debugElement.query(By.directive(SpecIconComponent));
-    expect(iconComponent.attributes).toEqual(jasmine.objectContaining({'translate': 'no'}));
+    expect(iconComponent.attributes).toEqual(expect.objectContaining({'translate': 'no'}));
   });
 
   it('should inherit font-size from location', async () => {
@@ -408,7 +403,7 @@ describe('IconComponent', () => {
 
     // Render icon.
     fixture.componentInstance.icon.set('icon');
-    await expectAsync(fixture).toEqualIcon({icon: 'icon', component: SpecIconComponent, textContent: 'icon'});
+    await expect(fixture).toEqualIcon({icon: 'icon', component: SpecIconComponent, textContent: 'icon'});
     await fixture.whenStable();
 
     // Expect font size to be var(--sci-icon-size, 1em).
@@ -448,7 +443,7 @@ describe('IconComponent', () => {
 
     // Render icon.
     fixture.componentInstance.icon.set('icon');
-    await expectAsync(fixture).toEqualIcon({icon: 'icon', component: SpecIconComponent, textContent: 'icon'});
+    await expect(fixture).toEqualIcon({icon: 'icon', component: SpecIconComponent, textContent: 'icon'});
 
     // Expect font size to be var(--sci-icon-size, 1em).
     const iconComponent = fixture.debugElement.query(By.directive(SpecIconComponent)).nativeElement as HTMLElement;
@@ -476,7 +471,7 @@ describe('IconComponent', () => {
 
     const fixture = TestBed.createComponent(SpecRootComponent);
     fixture.componentInstance.icon.set('icon');
-    await expectAsync(fixture).toEqualIcon({
+    await expect(fixture).toEqualIcon({
       icon: 'icon',
       component: SpecIconComponent,
       textContent: 'icon',
@@ -513,7 +508,7 @@ describe('IconComponent', () => {
 
     const fixture = TestBed.createComponent(SpecRootComponent);
     fixture.componentInstance.icon.set('icon');
-    await expectAsync(fixture).toEqualIcon({
+    await expect(fixture).toEqualIcon({
       icon: 'icon',
       component: SpecIconComponent,
       textContent: '',
@@ -523,10 +518,6 @@ describe('IconComponent', () => {
 });
 
 describe('Built-in Icon Providers', () => {
-
-  beforeEach(() => {
-    jasmine.addAsyncMatchers(toEqualIconCustomMatcher);
-  });
 
   it('should render Material icon if no providers', async () => {
     TestBed.configureTestingModule({
@@ -538,7 +529,7 @@ describe('Built-in Icon Providers', () => {
     const fixture = TestBed.createComponent(SpecRootComponent);
 
     fixture.componentInstance.icon.set('ligature');
-    await expectAsync(fixture).toEqualIcon({
+    await expect(fixture).toEqualIcon({
       icon: 'ligature',
       component: SciIconFontComponent,
       textContent: '',
@@ -558,7 +549,7 @@ describe('Built-in Icon Providers', () => {
     const fixture = TestBed.createComponent(SpecRootComponent);
 
     fixture.componentInstance.icon.set('ligature');
-    await expectAsync(fixture).toEqualIcon({
+    await expect(fixture).toEqualIcon({
       icon: 'ligature',
       component: SciIconFontComponent,
       textContent: '',
@@ -579,7 +570,7 @@ describe('Built-in Icon Providers', () => {
     fixture.componentInstance.icon.set('icon');
 
     // Expect Material icon to be rendered.
-    await expectAsync(fixture).toEqualIcon({
+    await expect(fixture).toEqualIcon({
       icon: 'icon',
       component: SciIconFontComponent,
       textContent: '',
@@ -600,7 +591,7 @@ describe('Built-in Icon Providers', () => {
     fixture.componentInstance.icon.set('scion:close');
 
     // Expect SCION icon to be rendered.
-    await expectAsync(fixture).toEqualIcon({
+    await expect(fixture).toEqualIcon({
       icon: 'scion:close',
       component: SciIconFontComponent,
       textContent: '',
@@ -633,7 +624,7 @@ describe('Built-in Icon Providers', () => {
     fixture.componentInstance.icon.set('icon');
 
     // Expect custom icon to be rendered.
-    await expectAsync(fixture).toEqualIcon({icon: 'icon', component: SpecCustomIconComponent, textContent: 'Custom Icon for "icon"'});
+    await expect(fixture).toEqualIcon({icon: 'icon', component: SpecCustomIconComponent, textContent: 'Custom Icon for "icon"'});
 
     // Expect custom icon to have specified CSS classes.
     const customIconComponent = fixture.debugElement.query(By.directive(SpecCustomIconComponent));
