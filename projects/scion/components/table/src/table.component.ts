@@ -16,7 +16,7 @@ import {dimension} from '@scion/components/dimension';
 import {SciTableSelectionService} from './table-selection.service';
 import {SciTableRowComponent} from './table-row/table-row.component';
 import {SciTableKeyboardNavigatorDirective} from './table-keyboard-navigator.directive';
-import {SciTableColumnsComponent} from './table-columns/table-columns.component';
+import {SciTableColumnSplittersComponent} from './table-column-splitters/table-column-splitters.component';
 import {SciTextPipe} from '@scion/components/text';
 import {SciThrobberComponent} from '@scion/components/throbber';
 import {SciTableGridComponent} from './table-grid.component';
@@ -26,6 +26,7 @@ import {SciAttributesDirective, ɵisEventFromInput} from '@scion/components/comm
 import {SciIconComponent} from '@scion/components/icon';
 import {contributeMenu, installMenuAccelerators, SciMenuRef, SciMenuService, SciToolbarComponent} from '@scion/components/menu';
 import {UUID} from '@scion/toolkit/uuid';
+import {SciTableColumnsComponent} from './table-columns/table-columns.component';
 
 /**
  * Provides a table to display tabular or hierarchical data.
@@ -114,7 +115,7 @@ import {UUID} from '@scion/toolkit/uuid';
     SciTableGridComponent,
     SciTableBodyComponent,
     SciTableRowComponent,
-    SciTableColumnsComponent,
+    SciTableColumnSplittersComponent,
     SciTableKeyboardNavigatorDirective,
     SciAttributesDirective,
     SciScrollbarComponent,
@@ -122,6 +123,7 @@ import {UUID} from '@scion/toolkit/uuid';
     SciThrobberComponent,
     SciIconComponent,
     SciToolbarComponent,
+    SciTableColumnsComponent,
   ],
   providers: [
     provideSciTable(),

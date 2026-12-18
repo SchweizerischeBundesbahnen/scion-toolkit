@@ -30,7 +30,6 @@ export class TablePO {
   }
 
   public get viewport(): HTMLElement {
-    // TODO [Marc] vertical or horizontal viewport, or both?
     return this.element.querySelector('div.viewport.vertical')!;
   }
 

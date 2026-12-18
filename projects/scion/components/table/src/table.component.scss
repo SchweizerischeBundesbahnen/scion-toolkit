@@ -78,8 +78,10 @@
       grid-template-columns: subgrid;
       anchor-name: --sci-table-viewport-vertical;
       margin: var(--sci-table-inset);
+      --ɵsci-table-splitter-context: viewport;
 
       > sci-table-body {
+        grid-row: 1;
         display: grid;
         grid-template-columns: subgrid;
         grid-column: 1/-1;
@@ -116,6 +118,11 @@
         &:not(:has(sci-table-row[data-active])) > div.active-row-outline {
           display: none;
         }
+      }
+
+      // Fill entire table grid.
+      > sci-table-column-splitters {
+        grid-area: 1 / 1 / -1 / -1;
       }
     }
 
@@ -214,7 +221,7 @@
         1fr; // status message (e.g., "No Items Found" or error message)
 
       // Prevent column splitters from overlapping the message.
-      > sci-table-columns {
+      > sci-table-column-splitters {
         grid-row-end: -2;
       }
     }

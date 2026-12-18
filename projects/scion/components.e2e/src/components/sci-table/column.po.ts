@@ -33,7 +33,7 @@ export class ColumnPO {
     this.columnFilter = table.locator.locator('sci-column-filter').locator(selectByColumn(locateBy));
     this.filterIcon = this.columnFilter.locator('sci-icon.e2e-filter');
     this.filterInput = this.columnFilter.locator('input');
-    this.splitter = new ColumnSplitterPO(table.locator.locator('sci-table-columns > sci-splitter').locator(selectByColumn(locateBy)), table);
+    this.splitter = new ColumnSplitterPO(table.locator.locator('div.viewport.vertical > sci-table-column-splitters > sci-splitter').locator(selectByColumn(locateBy)), table);
     this.cells = table.rows.locator('sci-table-cell').locator(selectByColumn(locateBy));
   }
 

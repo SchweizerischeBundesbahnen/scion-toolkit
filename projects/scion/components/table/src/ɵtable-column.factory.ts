@@ -255,6 +255,7 @@ export class ɵSciTableColumnFactory<T, ID> implements SciTableColumnFactory<T> 
       }),
       minWidth: descriptor.minWidth ?? 100,
       resizing: signal(false),
+      hoveringSplitter: signal(false),
       padding: true,
       location: {x: 0, width: 0}, // set in `SciTableColumnComponent`
     };

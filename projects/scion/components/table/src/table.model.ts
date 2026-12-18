@@ -375,6 +375,7 @@ export interface SciTableColumn<T = unknown, VALUE = unknown, FILTER = VALUE> {
   width: Signal<string>;
   minWidth: number;
   resizing: WritableSignal<boolean>;
+  hoveringSplitter: WritableSignal<boolean>;
   location: {x: number; width: number};
   compare: SciTableColumnSortComparatorFn<T, VALUE>;
   matches: SciTableColumnFilterMatcherFn<T, VALUE, FILTER>;

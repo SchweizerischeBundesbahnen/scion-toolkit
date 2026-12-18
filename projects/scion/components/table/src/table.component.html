@@ -18,10 +18,11 @@
         <div class="active-row-outline e2e-active-row-outline"></div>
       }
     </sci-table-body>
+
+    <sci-table-column-splitters (contextmenu)="onContextMenuOpen($event)"/>
   </div>
 
-  <!-- Render column splitters. -->
-  <sci-table-columns (contextmenu)="onContextMenuOpen($event)" [rows]="rows()"/>
+  <sci-table-columns/>
 
   <!-- Disable keyboard accelerators for row actions, as triggering an action via accelerator on the hovered row is unexpected. -->
   <!-- [attr.data-selected] Required because Firefox fails to match/invalidate `sci-table-grid:has(sci-table-row[data-hovered][data-selected])` dynamically. -->

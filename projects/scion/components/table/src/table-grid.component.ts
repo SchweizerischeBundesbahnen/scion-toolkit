@@ -31,6 +31,7 @@ import {ɵSCI_TABLE} from './ɵtable.model';
     '[style.--ɵsci-table-cell-padding-inline]': '`${table().tableViewRef()?.cellPadding() ?? 0}px`',
     '[style.--ɵsci-table-row-height]': '`${table().tableViewRef()?.itemHeight() ?? 0}px`',
     '[style.--ɵsci-table-row-action-menu-open]': `table().tableViewRef()?.rowActionToolbar.menuOpen() ? 'true' : null`,
+    '[style.--ɵsci-table-column-count]': `table().columns().length`,
   },
 })
 export class SciTableGridComponent {

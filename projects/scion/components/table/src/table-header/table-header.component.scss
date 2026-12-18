@@ -1,22 +1,39 @@
 :host {
   display: grid;
   grid-template-columns: subgrid;
-  grid-auto-rows: var(--sci-table-header-height);
+  grid-template-rows: minmax(var(--sci-table-header-height), auto); // flexible row height to support header wrapping
   background-color: var(--sci-table-header-background-color);
   border-bottom: var(--ɵsci-table-border-size) solid var(--ɵsci-table-border-color);
   user-select: none;
+  --ɵsci-table-splitter-context: header;
 
-  @container style(--ɵsci-column-header-visible: true) {
-    grid-template-rows: minmax(var(--sci-table-header-height), auto); // flexible row height to support header wrapping
+  &:has(> sci-column-header):has(> sci-column-filter) {
+    grid-template-rows: minmax(var(--sci-table-header-height), auto) var(--sci-table-header-height);
   }
 
-  // Force column filters to start a new row.
-  > sci-column-filter:first-of-type {
-    grid-column: 1;
+  &:not(:has(> sci-column-header)):has(> sci-column-filter) {
+    grid-template-rows: var(--sci-table-header-height);
   }
 
   // Prevent hovering header while resizing.
   @container style(--ɵsci-table-resizing: true) {
     pointer-events: none;
+  }
+
+  // Position column headers and filters because `sci-table-columns` requires explicit placement for all grid items.
+  > :is(sci-column-header, sci-column-filter) {
+    grid-row: 1;
+    grid-column: sibling-index();
+  }
+
+  // Position column headers and filters because `sci-table-columns` requires explicit placement for all grid items.
+  > sci-column-header ~ sci-column-filter {
+    grid-row: 2;
+    grid-column: calc(mod(sibling-index() - 1, var(--ɵsci-table-column-count)) + 1);
+  }
+
+  > sci-table-column-splitters {
+    grid-area: 1 / 1 / -1 / -1; // Fill entire table header.
+    margin-bottom: calc(-1 * var(--ɵsci-table-border-size)); // Overlap the header's bottom border with the splitters.
   }
 }

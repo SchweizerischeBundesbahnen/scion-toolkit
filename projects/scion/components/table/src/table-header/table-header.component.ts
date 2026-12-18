@@ -12,6 +12,7 @@ import {Component, inject} from '@angular/core';
 import {ɵSCI_TABLE} from '../ɵtable.model';
 import {SciColumnHeaderComponent} from '../column-header/column-header.component';
 import {SciColumnFilterComponent} from '../column-filter/column-filter.component';
+import {SciTableColumnSplittersComponent} from '../table-column-splitters/table-column-splitters.component';
 
 @Component({
   selector: 'sci-table-header',
@@ -20,6 +21,7 @@ import {SciColumnFilterComponent} from '../column-filter/column-filter.component
   imports: [
     SciColumnHeaderComponent,
     SciColumnFilterComponent,
+    SciTableColumnSplittersComponent,
   ],
 })
 export class SciTableHeaderComponent {

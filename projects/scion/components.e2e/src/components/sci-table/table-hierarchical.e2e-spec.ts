@@ -385,7 +385,7 @@ test.describe('sci-table hierarchical', () => {
       ], {datasource: 'loader-http', hierarchical: true});
 
       await tablePage.expandAll();
-      await expect.poll(() => table.scrollHeight()).toBe(2020);
+      await expect.poll(() => table.viewport.scrollHeight()).toBe(2020);
       await table.body.focus();
       await page.keyboard.press('End');
       await expect(tablePage.selection).toHaveText('100');
