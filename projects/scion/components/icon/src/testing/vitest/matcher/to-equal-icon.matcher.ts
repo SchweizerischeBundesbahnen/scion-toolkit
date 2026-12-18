@@ -8,40 +8,39 @@
  * SPDX-License-Identifier: EPL-2.0
  */
 
-import CustomMatcherResult = jasmine.CustomMatcherResult;
-import CustomAsyncMatcher = jasmine.CustomAsyncMatcher;
+import {MatcherResult} from 'vitest';
 import {retryOnError} from '@scion/toolkit/testing';
 import {ComponentFixture} from '@angular/core/testing';
 import {DebugElement} from '@angular/core';
 import {ComponentType} from '@angular/cdk/portal';
 import {By} from '@angular/platform-browser';
 
+declare module 'vitest' {
+  interface Assertion {
+    toEqualIcon(expected: ExpectedIcon): Promise<void>;
+  }
+}
+
 /**
- * Provides the implementation of {@link CustomAsyncMatcherFactories#toEqualIcon}.
+ * Provides the implementation of {@link Assertion.toEqualIcon}.
  */
-export const toEqualIconCustomMatcher: jasmine.CustomAsyncMatcherFactories = {
-  toEqualIcon: (): CustomAsyncMatcher => {
-    return {
-      async compare(actual: ComponentFixture<unknown> | DebugElement, expected: ExpectedIcon, failOutput: string | undefined): Promise<CustomMatcherResult> {
-        try {
-          await retryOnError(() => assertIcon(actual, expected));
-          return pass();
-        }
-        catch (error) {
-          return fail(error instanceof Error ? error.message : `${error}`);
-        }
+export async function toEqualIcon(actual: ComponentFixture<unknown> | DebugElement, expected: ExpectedIcon): Promise<Awaited<MatcherResult>> {
+  try {
+    await retryOnError(() => assertIcon(actual, expected));
+    return pass();
+  }
+  catch (error) {
+    return fail(error instanceof Error ? error.message : `${error}`);
+  }
 
-        function pass(): CustomMatcherResult {
-          return {pass: true};
-        }
+  function pass(): Awaited<MatcherResult> {
+    return {pass: true, message: () => 'Expected icon not to match.'};
+  }
 
-        function fail(message: string): CustomMatcherResult {
-          return {pass: false, message: message.concat(failOutput ? `(${failOutput})` : '')};
-        }
-      },
-    };
-  },
-};
+  function fail(message: string): Awaited<MatcherResult> {
+    return {pass: false, message: () => message};
+  }
+}
 
 /**
  * Expects the specified icon to display.

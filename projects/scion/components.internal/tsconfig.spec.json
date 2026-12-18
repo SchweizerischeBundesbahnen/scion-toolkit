@@ -6,10 +6,11 @@
     "rootDir": "..",
     "outDir": "../../../out-tsc/components.internal.spec",
     "types": [
-      "jasmine"
+      "vitest/globals"
     ]
   },
   "include": [
-    "**/*.ts"
+    "**/*.ts",
+    "vitest.config.mts"
   ]
 }

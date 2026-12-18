@@ -22,34 +22,36 @@
           "defaultConfiguration": "production"
         },
         "test": {
-          "builder": "@angular/build:karma",
+          "builder": "@angular/build:unit-test",
           "options": {
             "tsConfig": "projects/scion/toolkit/tsconfig.spec.json",
-            "karmaConfig": "projects/scion/toolkit/karma.conf.js",
-            "exclude": [
-              "projects/scion/toolkit/**/*.zone.spec.ts"
-            ]
-          }
-        },
-        "test-zone": {
-          "builder": "@angular/build:karma",
-          "options": {
-            "tsConfig": "projects/scion/toolkit/tsconfig.spec.json",
-            "karmaConfig": "projects/scion/toolkit/karma.conf.js",
-            "include": [
-              "projects/scion/toolkit/**/*.zone.spec.ts"
+            "runnerConfig": "projects/scion/toolkit/vitest.config.mts",
+            "browsers": [
+              "chromium"
             ],
-            "polyfills": [
-              "zone.js",
-              "zone.js/testing"
-            ]
+            "browserViewport": "1920x1200",
+            "exclude": [
+              "**/*.zone.spec.ts"
+            ],
+            "polyfills": []
+          },
+          "configurations": {
+            "zone": {
+              "include": [
+                "**/*.zone.spec.ts"
+              ],
+              "exclude": [],
+              "polyfills": [
+                "zone.js"
+              ]
+            }
           }
         },
         "lint": {
           "builder": "@angular-eslint/builder:lint",
           "options": {
             "lintFilePatterns": [
-              "projects/scion/toolkit/**/*.ts",
+              "projects/scion/toolkit/**/*.{ts,mts}",
               "projects/scion/toolkit/**/*.html"
             ],
             "eslintConfig": "projects/scion/toolkit/eslint.config.js"
@@ -75,14 +77,10 @@
           },
           "defaultConfiguration": "production"
         },
-        "test": {
-          "builder": "@angular/build:karma",
+        "build-test": {
+          "builder": "@angular/build:application",
           "options": {
             "tsConfig": "projects/scion/components/tsconfig.spec.json",
-            "karmaConfig": "projects/scion/components/karma.conf.js",
-            "exclude": [
-              "projects/scion/components/**/*.zone.spec.ts"
-            ],
             "inlineStyleLanguage": "scss",
             "stylePreprocessorOptions": {
               "includePaths": [
@@ -95,35 +93,40 @@
             ]
           }
         },
-        "test-zone": {
-          "builder": "@angular/build:karma",
+        "test": {
+          "builder": "@angular/build:unit-test",
           "options": {
-            "tsConfig": "projects/scion/components/tsconfig.spec.json",
-            "karmaConfig": "projects/scion/components/karma.conf.js",
-            "include": [
-              "projects/scion/components/**/*.zone.spec.ts"
+            "buildTarget": ":build-test",
+            "runnerConfig": "projects/scion/components/vitest.config.mts",
+            "setupFiles": [
+              "projects/scion/components/testing/vitest/setup.ts"
             ],
-            "inlineStyleLanguage": "scss",
-            "stylePreprocessorOptions": {
-              "includePaths": [
-                "projects/scion/components"
+            "browsers": [
+              "chromium"
+            ],
+            "browserViewport": "1920x1200",
+            "exclude": [
+              "**/*.zone.spec.ts"
+            ],
+            "polyfills": []
+          },
+          "configurations": {
+            "zone": {
+              "include": [
+                "**/*.zone.spec.ts"
+              ],
+              "exclude": [],
+              "polyfills": [
+                "zone.js"
               ]
-            },
-            "styles": [
-              "projects/scion/components/_index.scss",
-              "resources/scion-icons/scion-icon-font.css"
-            ],
-            "polyfills": [
-              "zone.js",
-              "zone.js/testing"
-            ]
+            }
           }
         },
         "lint": {
           "builder": "@angular-eslint/builder:lint",
           "options": {
             "lintFilePatterns": [
-              "projects/scion/components/**/*.ts",
+              "projects/scion/components/**/*.{ts,mts}",
               "projects/scion/components/**/*.html"
             ],
             "eslintConfig": "projects/scion/components/eslint.config.js"
@@ -165,11 +168,10 @@
           },
           "defaultConfiguration": "production"
         },
-        "test": {
-          "builder": "@angular/build:karma",
+        "build-test": {
+          "builder": "@angular/build:application",
           "options": {
             "tsConfig": "projects/scion/components.internal/tsconfig.spec.json",
-            "karmaConfig": "projects/scion/components.internal/karma.conf.js",
             "inlineStyleLanguage": "scss",
             "stylePreprocessorOptions": {
               "includePaths": [
@@ -179,11 +181,23 @@
             }
           }
         },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "buildTarget": ":build-test",
+            "runnerConfig": "projects/scion/components.internal/vitest.config.mts",
+            "browsers": [
+              "chromium"
+            ],
+            "browserViewport": "1920x1200",
+            "polyfills": []
+          }
+        },
         "lint": {
           "builder": "@angular-eslint/builder:lint",
           "options": {
             "lintFilePatterns": [
-              "projects/scion/components.internal/**/*.ts",
+              "projects/scion/components.internal/**/*.{ts,mts}",
               "projects/scion/components.internal/**/*.html"
             ],
             "eslintConfig": "projects/scion/components.internal/eslint.config.js"

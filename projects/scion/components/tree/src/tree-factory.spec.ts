@@ -37,18 +37,20 @@ describe('Tree Factory', () => {
     expect(() => tree<string>({
       label: () => '',
       datasource: provideTreeDatasource(signal([] as string[]), () => []),
-    })).toThrowError(/NG0203:/i);
+    })).toThrow(/NG0203:/i);
   });
 
-  it('should error if called in reactive context', done => {
-    effect(() => {
-      expect(() => tree<string>({
-        label: () => '',
-        datasource: provideTreeDatasource(signal([] as string[]), () => []),
-        injector: TestBed.inject(Injector),
-      })).toThrowError(/NG0602:/i);
-      done();
-    }, {injector: TestBed.inject(Injector)});
+  it('should error if called in reactive context', async () => {
+    await new Promise<void>(resolve => {
+      effect(() => {
+        expect(() => tree<string>({
+          label: () => '',
+          datasource: provideTreeDatasource(signal([] as string[]), () => []),
+          injector: TestBed.inject(Injector),
+        })).toThrow(/NG0602:/i);
+        resolve();
+      }, {injector: TestBed.inject(Injector)});
+    });
   });
 
   it('should infer data types (no type error)', () => {

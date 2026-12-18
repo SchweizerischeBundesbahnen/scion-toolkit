@@ -16,74 +16,74 @@ describe('Arrays', () => {
 
     it('should be equal for same array references', () => {
       const array = ['a', 'b', 'c'];
-      expect(Arrays.isEqual(array, array)).toBeTrue(); // eslint-disable-line @typescript-eslint/no-deprecated
+      expect(Arrays.isEqual(array, array)).toBe(true); // eslint-disable-line @typescript-eslint/no-deprecated
     });
 
     it('should be equal for same elements (same order)', () => {
       const array1 = ['a', 'b', 'c'];
       const array2 = ['a', 'b', 'c'];
-      expect(Arrays.isEqual(array1, array2)).toBeTrue(); // eslint-disable-line @typescript-eslint/no-deprecated
-      expect(Arrays.isEqual(array2, array1)).toBeTrue(); // eslint-disable-line @typescript-eslint/no-deprecated
+      expect(Arrays.isEqual(array1, array2)).toBe(true); // eslint-disable-line @typescript-eslint/no-deprecated
+      expect(Arrays.isEqual(array2, array1)).toBe(true); // eslint-disable-line @typescript-eslint/no-deprecated
     });
 
     it('should be equal for same elements (unordered)', () => {
       const array1 = ['a', 'b', 'c'];
       const array2 = ['a', 'c', 'b'];
-      expect(Arrays.isEqual(array1, array2, {exactOrder: false})).toBeTrue(); // eslint-disable-line @typescript-eslint/no-deprecated
-      expect(Arrays.isEqual(array2, array1, {exactOrder: false})).toBeTrue(); // eslint-disable-line @typescript-eslint/no-deprecated
+      expect(Arrays.isEqual(array1, array2, {exactOrder: false})).toBe(true); // eslint-disable-line @typescript-eslint/no-deprecated
+      expect(Arrays.isEqual(array2, array1, {exactOrder: false})).toBe(true); // eslint-disable-line @typescript-eslint/no-deprecated
     });
 
     it('should not be equal for duplicate elements (same order)', () => {
       const array1 = ['a', 'a', 'a'];
       const array2 = ['a', 'b', 'c'];
-      expect(Arrays.isEqual(array1, array2)).toBeFalse(); // eslint-disable-line @typescript-eslint/no-deprecated
-      expect(Arrays.isEqual(array2, array1)).toBeFalse(); // eslint-disable-line @typescript-eslint/no-deprecated
+      expect(Arrays.isEqual(array1, array2)).toBe(false); // eslint-disable-line @typescript-eslint/no-deprecated
+      expect(Arrays.isEqual(array2, array1)).toBe(false); // eslint-disable-line @typescript-eslint/no-deprecated
     });
 
     it('should not be equal for duplicate elements (unordered)', () => {
       const array1 = ['a', 'a', 'a'];
       const array2 = ['a', 'c', 'b'];
-      expect(Arrays.isEqual(array1, array2, {exactOrder: false})).toBeFalse(); // eslint-disable-line @typescript-eslint/no-deprecated
-      expect(Arrays.isEqual(array2, array1, {exactOrder: false})).toBeFalse(); // eslint-disable-line @typescript-eslint/no-deprecated
+      expect(Arrays.isEqual(array1, array2, {exactOrder: false})).toBe(false); // eslint-disable-line @typescript-eslint/no-deprecated
+      expect(Arrays.isEqual(array2, array1, {exactOrder: false})).toBe(false); // eslint-disable-line @typescript-eslint/no-deprecated
     });
 
     it('should not be equal for different elements (1)', () => {
       const array1 = ['a', 'b', 'c'];
       const array2 = ['a', 'b', 'c', 'e'];
-      expect(Arrays.isEqual(array1, array2)).toBeFalse(); // eslint-disable-line @typescript-eslint/no-deprecated
-      expect(Arrays.isEqual(array2, array1)).toBeFalse(); // eslint-disable-line @typescript-eslint/no-deprecated
+      expect(Arrays.isEqual(array1, array2)).toBe(false); // eslint-disable-line @typescript-eslint/no-deprecated
+      expect(Arrays.isEqual(array2, array1)).toBe(false); // eslint-disable-line @typescript-eslint/no-deprecated
     });
 
     it('should not be equal for different elements (2)', () => {
       const array1 = ['a', 'b', 'c'];
       const array2 = ['a', 'B', 'c'];
-      expect(Arrays.isEqual(array1, array2)).toBeFalse(); // eslint-disable-line @typescript-eslint/no-deprecated
-      expect(Arrays.isEqual(array2, array1)).toBeFalse(); // eslint-disable-line @typescript-eslint/no-deprecated
+      expect(Arrays.isEqual(array1, array2)).toBe(false); // eslint-disable-line @typescript-eslint/no-deprecated
+      expect(Arrays.isEqual(array2, array1)).toBe(false); // eslint-disable-line @typescript-eslint/no-deprecated
     });
 
     it('should not be equal if ordered differently', () => {
       const array1 = ['a', 'b', 'c'];
       const array2 = ['a', 'c', 'b'];
-      expect(Arrays.isEqual(array1, array2)).toBeFalse(); // eslint-disable-line @typescript-eslint/no-deprecated
-      expect(Arrays.isEqual(array2, array1)).toBeFalse(); // eslint-disable-line @typescript-eslint/no-deprecated
+      expect(Arrays.isEqual(array1, array2)).toBe(false); // eslint-disable-line @typescript-eslint/no-deprecated
+      expect(Arrays.isEqual(array2, array1)).toBe(false); // eslint-disable-line @typescript-eslint/no-deprecated
     });
 
     it('should be equal if ordered differently', () => {
       const array1 = ['a', 'b', 'c'];
       const array2 = ['a', 'c', 'b'];
-      expect(Arrays.isEqual(array1, array2, {exactOrder: false})).toBeTrue(); // eslint-disable-line @typescript-eslint/no-deprecated
-      expect(Arrays.isEqual(array2, array1, {exactOrder: false})).toBeTrue(); // eslint-disable-line @typescript-eslint/no-deprecated
+      expect(Arrays.isEqual(array1, array2, {exactOrder: false})).toBe(true); // eslint-disable-line @typescript-eslint/no-deprecated
+      expect(Arrays.isEqual(array2, array1, {exactOrder: false})).toBe(true); // eslint-disable-line @typescript-eslint/no-deprecated
     });
 
     it('should compare \'null\' and \'undefined\' arrays', () => {
-      expect(Arrays.isEqual(null, ['a', 'b', 'c'])).toBeFalse(); // eslint-disable-line @typescript-eslint/no-deprecated
-      expect(Arrays.isEqual(undefined, ['a', 'b', 'c'])).toBeFalse(); // eslint-disable-line @typescript-eslint/no-deprecated
-      expect(Arrays.isEqual(['a', 'b', 'c'], null)).toBeFalse(); // eslint-disable-line @typescript-eslint/no-deprecated
-      expect(Arrays.isEqual(['a', 'b', 'c'], undefined)).toBeFalse(); // eslint-disable-line @typescript-eslint/no-deprecated
-      expect(Arrays.isEqual(null, null)).toBeTrue(); // eslint-disable-line @typescript-eslint/no-deprecated
-      expect(Arrays.isEqual(undefined, undefined)).toBeTrue(); // eslint-disable-line @typescript-eslint/no-deprecated
-      expect(Arrays.isEqual(null, undefined)).toBeFalse(); // eslint-disable-line @typescript-eslint/no-deprecated
-      expect(Arrays.isEqual(undefined, null)).toBeFalse(); // eslint-disable-line @typescript-eslint/no-deprecated
+      expect(Arrays.isEqual(null, ['a', 'b', 'c'])).toBe(false); // eslint-disable-line @typescript-eslint/no-deprecated
+      expect(Arrays.isEqual(undefined, ['a', 'b', 'c'])).toBe(false); // eslint-disable-line @typescript-eslint/no-deprecated
+      expect(Arrays.isEqual(['a', 'b', 'c'], null)).toBe(false); // eslint-disable-line @typescript-eslint/no-deprecated
+      expect(Arrays.isEqual(['a', 'b', 'c'], undefined)).toBe(false); // eslint-disable-line @typescript-eslint/no-deprecated
+      expect(Arrays.isEqual(null, null)).toBe(true); // eslint-disable-line @typescript-eslint/no-deprecated
+      expect(Arrays.isEqual(undefined, undefined)).toBe(true); // eslint-disable-line @typescript-eslint/no-deprecated
+      expect(Arrays.isEqual(null, undefined)).toBe(false); // eslint-disable-line @typescript-eslint/no-deprecated
+      expect(Arrays.isEqual(undefined, null)).toBe(false); // eslint-disable-line @typescript-eslint/no-deprecated
     });
   });
 
@@ -229,7 +229,7 @@ describe('Arrays', () => {
     it('should intersect same-element arrays (unordered)', () => {
       const array1 = ['a', 'b', 'c'];
       const array2 = ['c', 'b', 'a'];
-      expect(Arrays.intersect(array1, array2)).toEqual(jasmine.arrayContaining(['a', 'b', 'c']));
+      expect(Arrays.intersect(array1, array2)).toEqual(expect.arrayContaining(['a', 'b', 'c']));
     });
 
     it('should return an empty array if intersecting with an empty array', () => {
@@ -243,27 +243,27 @@ describe('Arrays', () => {
       const array1 = ['a', 'e', 'b', 'c', 'd'];
       const array2 = ['a', 'b', 'd', 'c'];
       const array3 = ['c', 'a', 'b'];
-      expect(Arrays.intersect(array1, array2, array3)).toEqual(jasmine.arrayContaining(['a', 'b', 'c']));
-      expect(Arrays.intersect(array3, array1, array2)).toEqual(jasmine.arrayContaining(['a', 'b', 'c']));
-      expect(Arrays.intersect(array2, array3, array1)).toEqual(jasmine.arrayContaining(['a', 'b', 'c']));
+      expect(Arrays.intersect(array1, array2, array3)).toEqual(expect.arrayContaining(['a', 'b', 'c']));
+      expect(Arrays.intersect(array3, array1, array2)).toEqual(expect.arrayContaining(['a', 'b', 'c']));
+      expect(Arrays.intersect(array2, array3, array1)).toEqual(expect.arrayContaining(['a', 'b', 'c']));
     });
 
     it('should ignore `undefined` arrays', () => {
       const array1 = ['a', 'b', 'c'];
       const array2 = undefined;
       const array3 = ['c', 'd', 'e'];
-      expect(Arrays.intersect(array1, array2, array3)).toEqual(jasmine.arrayContaining(['c']));
-      expect(Arrays.intersect(array3, array1, array2)).toEqual(jasmine.arrayContaining(['c']));
-      expect(Arrays.intersect(array2, array3, array1)).toEqual(jasmine.arrayContaining(['c']));
+      expect(Arrays.intersect(array1, array2, array3)).toEqual(expect.arrayContaining(['c']));
+      expect(Arrays.intersect(array3, array1, array2)).toEqual(expect.arrayContaining(['c']));
+      expect(Arrays.intersect(array2, array3, array1)).toEqual(expect.arrayContaining(['c']));
     });
 
     it('should ignore `null` arrays', () => {
       const array1 = ['a', 'b', 'c'];
       const array2 = null;
       const array3 = ['c', 'd', 'e'];
-      expect(Arrays.intersect(array1, array2, array3)).toEqual(jasmine.arrayContaining(['c']));
-      expect(Arrays.intersect(array3, array1, array2)).toEqual(jasmine.arrayContaining(['c']));
-      expect(Arrays.intersect(array2, array3, array1)).toEqual(jasmine.arrayContaining(['c']));
+      expect(Arrays.intersect(array1, array2, array3)).toEqual(expect.arrayContaining(['c']));
+      expect(Arrays.intersect(array3, array1, array2)).toEqual(expect.arrayContaining(['c']));
+      expect(Arrays.intersect(array2, array3, array1)).toEqual(expect.arrayContaining(['c']));
     });
   });
 

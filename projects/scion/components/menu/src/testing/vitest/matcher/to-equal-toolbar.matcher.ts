@@ -8,41 +8,40 @@
  * SPDX-License-Identifier: EPL-2.0
  */
 
-import CustomMatcherResult = jasmine.CustomMatcherResult;
-import CustomAsyncMatcher = jasmine.CustomAsyncMatcher;
+import type {MatcherResult} from 'vitest';
 import {retryOnError} from '@scion/toolkit/testing';
 import {ToolbarButtonPO, ToolbarControlPO, ToolbarGroupPO, ToolbarPO, ToolbarSplitButtonPO} from '../../../toolbar/toolbar.po';
 import {Arrays} from '@scion/toolkit/util';
 import {ExpectedSciMenu, ExpectedSciMenuGroup, ExpectedSciMenuItem, ExpectedSciMenuItemLike} from './custom-matcher.model';
 
+declare module 'vitest' {
+  interface Assertion {
+    toEqualToolbar(expected: ExpectedSciMenuItemLike[]): Promise<void>;
+  }
+}
+
 /**
- * Provides the implementation of {@link CustomAsyncMatcherFactories#toEqualToolbar}.
+ * Provides the implementation of {@link Assertion.toEqualToolbar}.
  */
-export const toEqualToolbarCustomMatcher: jasmine.CustomAsyncMatcherFactories = {
-  toEqualToolbar: (): CustomAsyncMatcher => {
-    return {
-      async compare(actual: ToolbarPO, expected: ExpectedSciMenuItemLike[], failOutput: string | undefined): Promise<CustomMatcherResult> {
-        try {
-          await retryOnError(() => {
-            assertToolbar(expected, actual);
-          });
-          return pass();
-        }
-        catch (error) {
-          return fail(error instanceof Error ? error.message : `${error}`);
-        }
+export async function toEqualToolbar(actual: ToolbarPO, expected: ExpectedSciMenuItemLike[]): Promise<Awaited<MatcherResult>> {
+  try {
+    await retryOnError(() => {
+      assertToolbar(expected, actual);
+    });
+    return pass();
+  }
+  catch (error) {
+    return fail(error instanceof Error ? error.message : `${error}`);
+  }
 
-        function pass(): CustomMatcherResult {
-          return {pass: true};
-        }
+  function pass(): Awaited<MatcherResult> {
+    return {pass: true, message: () => 'Expected toolbar not to match.'};
+  }
 
-        function fail(message: string): CustomMatcherResult {
-          return {pass: false, message: message.concat(failOutput ? ` (${failOutput})` : '')};
-        }
-      },
-    };
-  },
-};
+  function fail(message: string): Awaited<MatcherResult> {
+    return {pass: false, message: () => message};
+  }
+}
 
 export function assertToolbar(expected: ExpectedSciMenuItemLike[], toolbar: ToolbarPO): void {
   assertToolbarItems(expected, toolbar.items());

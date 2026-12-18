@@ -164,7 +164,7 @@ describe('Text Pipe', () => {
 
   it('should not propagate error', async () => {
     // Spy console.
-    spyOn(console, 'error').and.callThrough();
+    vi.spyOn(console, 'error');
 
     TestBed.configureTestingModule({
       providers: [
@@ -192,7 +192,7 @@ describe('Text Pipe', () => {
     // Expect key to be displayed.
     expect(fixture.debugElement.nativeElement.innerText).toEqual('%key');
     // Expected error to be logged.
-    expect(console.error).toHaveBeenCalledWith(jasmine.stringContaining('[TextProviderError] Failed to get text for \'%%key\'. Caused by:'), error);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('[TextProviderError] Failed to get text for \'%%key\'. Caused by:'), error);
   });
 });
 

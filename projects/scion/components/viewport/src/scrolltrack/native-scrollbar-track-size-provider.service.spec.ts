@@ -17,8 +17,8 @@ describe('SciNativeScrollbarTrackSizeProvider', () => {
   it('computes correct scrollbar track sizes', inject([SciNativeScrollbarTrackSizeProvider], (testee: SciNativeScrollbarTrackSizeProvider) => {
     const fixture = TestBed.createComponent(AppComponent);
 
-    expect(testee.trackSize()!.vScrollbarTrackWidth).withContext('vScrollbarTrackWidth').toEqual(fixture.componentInstance.vScrollbarTrackWidth());
-    expect(testee.trackSize()!.hScrollbarTrackHeight).withContext('hScrollbarTrackHeight').toEqual(fixture.componentInstance.hScrollbarTrackHeight());
+    expect(testee.trackSize()!.vScrollbarTrackWidth, 'vScrollbarTrackWidth').toEqual(fixture.componentInstance.vScrollbarTrackWidth());
+    expect(testee.trackSize()!.hScrollbarTrackHeight, 'hScrollbarTrackHeight').toEqual(fixture.componentInstance.hScrollbarTrackHeight());
   }));
 });
 

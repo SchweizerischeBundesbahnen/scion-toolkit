@@ -242,7 +242,7 @@ describe('WebStorage', () => {
     it('should return `false` if the `false` value is associated with the given key (falsy value)', () => {
       const testee = new WebStorage(window.sessionStorage);
       testee.put('key', false);
-      expect(testee.get('key')).toBeFalse();
+      expect(testee.get('key')).toBe(false);
     });
 
     it('should return an empty string if the "" value is associated with the given key (falsy value)', () => {
@@ -254,7 +254,7 @@ describe('WebStorage', () => {
     it('should throw if failed to parse the value associated with the given key', () => {
       const testee = new WebStorage(window.sessionStorage);
       sessionStorage.setItem('key', 'VALUE NOT IN JSON FORMAT');
-      expect(() => testee.get('key')).toThrowError(/Unexpected token 'V'/);
+      expect(() => testee.get('key')).toThrow(/Unexpected token 'V'/);
     });
   });
 
@@ -262,37 +262,37 @@ describe('WebStorage', () => {
 
     it('should not be present if no value is associated with the key', () => {
       const testee = new WebStorage(window.sessionStorage);
-      expect(testee.isPresent('key')).toBeFalse();
+      expect(testee.isPresent('key')).toBe(false);
     });
 
     it('should be present if the `null` value is associated with the key', () => {
       const testee = new WebStorage(window.sessionStorage);
       sessionStorage.setItem('key', null!);
-      expect(testee.isPresent('key')).toBeTrue();
+      expect(testee.isPresent('key')).toBe(true);
     });
 
     it('should be present if the `undefined` value is associated with the key', () => {
       const testee = new WebStorage(window.sessionStorage);
       sessionStorage.setItem('key', undefined!);
-      expect(testee.isPresent('key')).toBeTrue();
+      expect(testee.isPresent('key')).toBe(true);
     });
 
     it('should be present if a value is associated with the key', () => {
       const testee = new WebStorage(window.sessionStorage);
       sessionStorage.setItem('key', 'value');
-      expect(testee.isPresent('key')).toBeTrue();
+      expect(testee.isPresent('key')).toBe(true);
     });
 
     it('should be present if a falsy value is associated with the key', () => {
       const testee = new WebStorage(window.sessionStorage);
       testee.put('key', 0);
-      expect(testee.isPresent('key')).toBeTrue();
+      expect(testee.isPresent('key')).toBe(true);
 
       testee.put('key', '');
-      expect(testee.isPresent('key')).toBeTrue();
+      expect(testee.isPresent('key')).toBe(true);
 
       testee.put('key', false);
-      expect(testee.isPresent('key')).toBeTrue();
+      expect(testee.isPresent('key')).toBe(true);
     });
   });
 

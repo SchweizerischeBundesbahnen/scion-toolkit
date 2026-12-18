@@ -44,25 +44,25 @@ describe('SingleTaskExecutor', () => {
     // Wait for task 1 to be executed.
     await firstValueFrom(timer(100));
     expect(executionLog).toEqual(['task 1']);
-    await expectAsync(task1).toBePending();
-    await expectAsync(task2).toBePending();
-    await expectAsync(task3).toBePending();
+    await expectPending(task1);
+    await expectPending(task2);
+    await expectPending(task3);
 
     // Complete task 1.
     completeTask1$.next();
     await firstValueFrom(timer(100));
     expect(executionLog).toEqual(['task 1', 'task 2']);
-    await expectAsync(task1).toBeResolvedTo('task 1 completed');
-    await expectAsync(task2).toBePending();
-    await expectAsync(task3).toBePending();
+    await expect(task1).resolves.toBe('task 1 completed');
+    await expectPending(task2);
+    await expectPending(task3);
 
     // Complete task 2.
     completeTask2$.next();
     await firstValueFrom(timer(100));
     expect(executionLog).toEqual(['task 1', 'task 2', 'task 3']);
-    await expectAsync(task1).toBeResolvedTo('task 1 completed');
-    await expectAsync(task2).toBeResolvedTo('task 2 completed');
-    await expectAsync(task3).toBeResolvedTo('task 3 completed');
+    await expect(task1).resolves.toBe('task 1 completed');
+    await expect(task2).resolves.toBe('task 2 completed');
+    await expect(task3).resolves.toBe('task 3 completed');
   });
 
   it('should discard pending tasks when destroying the executor', async () => {
@@ -85,8 +85,8 @@ describe('SingleTaskExecutor', () => {
     // Wait for task 1 to be executed.
     await firstValueFrom(timer(100));
     expect(executionLog).toEqual(['task 1']);
-    await expectAsync(task1).toBePending();
-    await expectAsync(task2).toBePending();
+    await expectPending(task1);
+    await expectPending(task2);
 
     // Destroy injector.
     executor.destroy();
@@ -97,7 +97,13 @@ describe('SingleTaskExecutor', () => {
 
     // Expect task 2 not to be executed.
     expect(executionLog).toEqual(['task 1']);
-    await expectAsync(task1).toBeResolved();
-    await expectAsync(task2).toBePending();
+    await expect(task1).resolves.not.toThrow();
+    await expectPending(task2);
   });
 });
+
+async function expectPending<T>(promise: Promise<T>): Promise<void> {
+  const pending = Symbol('pending');
+  const result = await Promise.race([promise, Promise.resolve(pending)]);
+  expect(result).toBe(pending);
+}

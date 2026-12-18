@@ -104,8 +104,8 @@ describe('Operators', () => {
         expect(observeCaptor.getValues()).toEqual([
           ['a', 'c'],
         ]);
-        expect(observeCaptor.hasErrored()).toBeFalse();
-        expect(observeCaptor.hasCompleted()).toBeFalse();
+        expect(observeCaptor.hasErrored()).toBe(false);
+        expect(observeCaptor.hasCompleted()).toBe(false);
       });
     });
 
@@ -240,7 +240,7 @@ describe('Operators', () => {
         expect(observeCaptor.getValues()).toEqual([
           ['a', 'b'],
         ]);
-        expect(observeCaptor.hasCompleted()).toBeFalse();
+        expect(observeCaptor.hasCompleted()).toBe(false);
 
         // WHEN predicate 'a' completes
         predicates.get('a')!.complete();
@@ -248,7 +248,7 @@ describe('Operators', () => {
         expect(observeCaptor.getValues()).toEqual([
           ['a', 'b'],
         ]);
-        expect(observeCaptor.hasCompleted()).toBeFalse();
+        expect(observeCaptor.hasCompleted()).toBe(false);
       });
 
       it('should not error when predicate errors', () => {
@@ -273,7 +273,7 @@ describe('Operators', () => {
         expect(observeCaptor.getValues()).toEqual([
           ['a', 'c'],
         ]);
-        expect(observeCaptor.hasErrored()).toBeFalse();
+        expect(observeCaptor.hasErrored()).toBe(false);
 
         observeCaptor.reset();
 
@@ -283,8 +283,8 @@ describe('Operators', () => {
         expect(observeCaptor.getValues()).toEqual([
           ['c'],
         ]);
-        expect(observeCaptor.hasErrored()).toBeFalse();
-        expect(observeCaptor.hasCompleted()).toBeFalse();
+        expect(observeCaptor.hasErrored()).toBe(false);
+        expect(observeCaptor.hasCompleted()).toBe(false);
 
         observeCaptor.reset();
 
@@ -292,8 +292,8 @@ describe('Operators', () => {
         predicates.get('e')!.error('error');
         // THEN expect no emission because 'e' had a `false` predicate
         expect(observeCaptor.getValues()).toEqual([]);
-        expect(observeCaptor.hasErrored()).toBeFalse();
-        expect(observeCaptor.hasCompleted()).toBeFalse();
+        expect(observeCaptor.hasErrored()).toBe(false);
+        expect(observeCaptor.hasCompleted()).toBe(false);
 
         observeCaptor.reset();
 
@@ -303,8 +303,8 @@ describe('Operators', () => {
         expect(observeCaptor.getValues()).toEqual([
           ['c', 'd'],
         ]);
-        expect(observeCaptor.hasErrored()).toBeFalse();
-        expect(observeCaptor.hasCompleted()).toBeFalse();
+        expect(observeCaptor.hasErrored()).toBe(false);
+        expect(observeCaptor.hasCompleted()).toBe(false);
       });
 
       it('should continue filtering the source even if some predicate complete without first emission', () => {
@@ -864,12 +864,12 @@ describe('Operators', () => {
       // emit error.
       closingNotifier$.error('Error');
       expect(observeCaptor.getValues()).toEqual([]);
-      expect(observeCaptor.hasErrored()).toBeTrue();
+      expect(observeCaptor.hasErrored()).toBe(true);
 
       // emit after notifier error.
       source$.next('d');
       expect(observeCaptor.getValues()).toEqual([]);
-      expect(observeCaptor.hasErrored()).toBeTrue();
+      expect(observeCaptor.hasErrored()).toBe(true);
     });
 
     it('should share buffer status among subscriptions', () => {

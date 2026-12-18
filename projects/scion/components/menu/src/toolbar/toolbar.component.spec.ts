@@ -10,23 +10,21 @@
 
 import {Component, DestroyRef, forwardRef, inject, InjectionToken, Injector, signal} from '@angular/core';
 import {ComponentFixtureAutoDetect, TestBed} from '@angular/core/testing';
-import {toEqualToolbarCustomMatcher} from '../testing/jasmine/matcher/to-equal-toolbar.matcher';
-import {toEqualMenuCustomMatcher} from '../testing/jasmine/matcher/to-equal-menu.matcher';
 import {ToolbarPO} from './toolbar.po';
 import {contributeMenu} from '../menu-contribution';
 import {SciToolbarComponent} from './toolbar.component';
 import {MenuPO} from '../menu/menu.po';
-import {toBeAttachedCustomMatcher} from '../testing/jasmine/matcher/to-be-attached.matcher';
 import {By} from '@angular/platform-browser';
 import {provideMenuAcceleratorTargetProvider, provideMenuContextProvider, provideMenuInjectionContextProvider} from '../menu-environment/menu-environment.provider';
 import {noop} from 'rxjs';
+import {ctrlKeySymbol} from '../menu/accelerator-format.pipe';
+import {toEqualMenu} from '../testing/vitest/matcher/to-equal-menu.matcher';
+import {toEqualToolbar} from '../testing/vitest/matcher/to-equal-toolbar.matcher';
 
 describe('Toolbar', () => {
-
-  beforeEach(() => {
-    jasmine.addAsyncMatchers(toEqualToolbarCustomMatcher);
-    jasmine.addAsyncMatchers(toEqualMenuCustomMatcher);
-    jasmine.addAsyncMatchers(toBeAttachedCustomMatcher);
+  expect.extend({
+    toEqualToolbar,
+    toEqualMenu,
   });
 
   it('should contribute to toolbar', async () => {
@@ -46,7 +44,7 @@ describe('Toolbar', () => {
 
     // Expect toolbar.
     const toolbar = new ToolbarPO(fixture, {cssClass: 'testee'});
-    await expectAsync(toolbar).toEqualToolbar([
+    await expect(toolbar).toEqualToolbar([
       {type: 'menu-item', icon: 'icon-1'},
     ]);
 
@@ -56,7 +54,7 @@ describe('Toolbar', () => {
     );
 
     // Expect toolbar.
-    await expectAsync(toolbar).toEqualToolbar([
+    await expect(toolbar).toEqualToolbar([
       {type: 'menu-item', icon: 'icon-1'},
       {type: 'menu-item', icon: 'icon-2'},
     ]);
@@ -80,7 +78,7 @@ describe('Toolbar', () => {
 
     // Expect toolbar.
     const toolbar = new ToolbarPO(fixture, {cssClass: 'testee'});
-    await expectAsync(toolbar).toEqualToolbar([
+    await expect(toolbar).toEqualToolbar([
       {type: 'menu-item', icon: 'icon-1'},
     ]);
 
@@ -91,7 +89,7 @@ describe('Toolbar', () => {
     await fixture.whenStable();
 
     // Expect toolbar.
-    await expectAsync(toolbar).toEqualToolbar([
+    await expect(toolbar).toEqualToolbar([
       {
         type: 'menu-item',
         icon: 'icon-1',
@@ -127,19 +125,19 @@ describe('Toolbar', () => {
 
     // Expect toolbar.
     const toolbar = new ToolbarPO(fixture, {cssClass: 'testee'});
-    await expectAsync(toolbar).toEqualToolbar([]);
+    await expect(toolbar).toEqualToolbar([]);
 
     // Show toolbar item.
     itemVisible.set(true);
 
     // Expect toolbar.
-    await expectAsync(toolbar).toEqualToolbar([{type: 'menu-item', icon: 'icon'}]);
+    await expect(toolbar).toEqualToolbar([{type: 'menu-item', icon: 'icon'}]);
 
     // Hide toolbar item.
     itemVisible.set(false);
 
     // Expect toolbar.
-    await expectAsync(toolbar).toEqualToolbar([]);
+    await expect(toolbar).toEqualToolbar([]);
   });
 
   it('should call toolbar factory function only when tracked signal changes', async () => {
@@ -183,8 +181,8 @@ describe('Toolbar', () => {
     const toolbar2 = new ToolbarPO(fixture, {cssClass: 'testee-2'});
     expect(contribution1.callCount).toBe(1);
     expect(contribution2.callCount).toBe(0);
-    await expectAsync(toolbar1).toEqualToolbar([{type: 'menu-item', icon: 'icon-1'}]);
-    await expectAsync(toolbar2).toEqualToolbar([{type: 'menu-item', icon: 'icon-1'}]);
+    await expect(toolbar1).toEqualToolbar([{type: 'menu-item', icon: 'icon-1'}]);
+    await expect(toolbar2).toEqualToolbar([{type: 'menu-item', icon: 'icon-1'}]);
 
     // Contribute to toolbar again.
     contributeMenu('toolbar:testee', toolbar => {
@@ -197,11 +195,11 @@ describe('Toolbar', () => {
     // Expect toolbar.
     expect(contribution1.callCount).toBe(1);
     expect(contribution2.callCount).toBe(1);
-    await expectAsync(toolbar1).toEqualToolbar([
+    await expect(toolbar1).toEqualToolbar([
       {type: 'menu-item', icon: 'icon-1'},
       {type: 'menu-item', icon: 'icon-2'},
     ]);
-    await expectAsync(toolbar2).toEqualToolbar([
+    await expect(toolbar2).toEqualToolbar([
       {type: 'menu-item', icon: 'icon-1'},
       {type: 'menu-item', icon: 'icon-2'},
     ]);
@@ -256,16 +254,16 @@ describe('Toolbar', () => {
     expect(toolbarFactoryFunctionCallCount).toBe(1);
     const toolbar1 = new ToolbarPO(fixture, {cssClass: 'testee-1'});
     const toolbar2 = new ToolbarPO(fixture, {cssClass: 'testee-2'});
-    await expectAsync(toolbar1).toEqualToolbar([{type: 'menu-item', icon: 'icon'}]);
-    await expectAsync(toolbar2).toEqualToolbar([{type: 'menu-item', icon: 'icon'}]);
+    await expect(toolbar1).toEqualToolbar([{type: 'menu-item', icon: 'icon'}]);
+    await expect(toolbar2).toEqualToolbar([{type: 'menu-item', icon: 'icon'}]);
 
     // Change signal.
     visible.set(false);
     await fixture.whenStable();
 
     // Expect toolbar.
-    await expectAsync(toolbar1).toEqualToolbar([]);
-    await expectAsync(toolbar2).toEqualToolbar([]);
+    await expect(toolbar1).toEqualToolbar([]);
+    await expect(toolbar2).toEqualToolbar([]);
     expect(toolbarFactoryFunctionCallCount).toBe(1);
   });
 
@@ -285,7 +283,7 @@ describe('Toolbar', () => {
 
     // Expect toolbar.
     const toolbar = new ToolbarPO(fixture, {cssClass: 'testee'});
-    await expectAsync(toolbar).toEqualToolbar([
+    await expect(toolbar).toEqualToolbar([
       {type: 'menu-item', icon: 'icon-1'},
       {type: 'menu-item', icon: 'icon-2'},
     ]);
@@ -295,7 +293,7 @@ describe('Toolbar', () => {
     await fixture.whenStable();
 
     // Expect toolbar.
-    await expectAsync(toolbar).toEqualToolbar([
+    await expect(toolbar).toEqualToolbar([
       {type: 'menu-item', icon: 'icon-2'},
     ]);
 
@@ -303,7 +301,7 @@ describe('Toolbar', () => {
     toolbarContribution2.dispose();
 
     // Expect toolbar.
-    await expectAsync(toolbar).toEqualToolbar([]);
+    await expect(toolbar).toEqualToolbar([]);
   });
 
   it('should destroy injector when toolbar is removed', async () => {
@@ -341,21 +339,21 @@ describe('Toolbar', () => {
     await fixture.whenStable();
 
     // Expect injector not to be destroyed.
-    expect(destroyed).toBeFalse();
+    expect(destroyed).toBe(false);
 
     // Remove toolbar 1.
     fixture.componentInstance.toolbar1Visible.set(false);
     await fixture.whenStable();
 
     // Expect injector not to be destroyed.
-    expect(destroyed).toBeFalse();
+    expect(destroyed).toBe(false);
 
     // Remove toolbar 2.
     fixture.componentInstance.toolbar2Visible.set(false);
     await fixture.whenStable();
 
     // Expect injector to be destroyed.
-    expect(destroyed).toBeTrue();
+    expect(destroyed).toBe(true);
   });
 
   it('should change toolbar name', async () => {
@@ -405,7 +403,7 @@ describe('Toolbar', () => {
     // Expect toolbar.
     expect(toolbarFactoryFunction1CallCount).toBe(1);
     expect(toolbarFactoryFunction2CallCount).toBe(0);
-    await expectAsync(toolbar).toEqualToolbar([
+    await expect(toolbar).toEqualToolbar([
       {type: 'menu-item', icon: 'icon-1'},
     ]);
 
@@ -416,7 +414,7 @@ describe('Toolbar', () => {
     // Expect toolbar.
     expect(toolbarFactoryFunction1CallCount).toBe(1);
     expect(toolbarFactoryFunction2CallCount).toBe(1);
-    await expectAsync(toolbar).toEqualToolbar([
+    await expect(toolbar).toEqualToolbar([
       {type: 'menu-item', icon: 'icon-2'},
     ]);
 
@@ -427,7 +425,7 @@ describe('Toolbar', () => {
     // Expect toolbar.
     expect(toolbarFactoryFunction1CallCount).toBe(1);
     expect(toolbarFactoryFunction2CallCount).toBe(1);
-    await expectAsync(toolbar).toEqualToolbar([
+    await expect(toolbar).toEqualToolbar([
       {type: 'menu-item', icon: 'icon-1'},
     ]);
   });
@@ -452,7 +450,7 @@ describe('Toolbar', () => {
     const menu = new MenuPO(fixture);
 
     // Expect menu.
-    await expectAsync(menu).toEqualMenu([
+    await expect(menu).toEqualMenu([
       {type: 'menu-item', label: 'label'},
     ]);
 
@@ -461,7 +459,7 @@ describe('Toolbar', () => {
     await fixture.whenStable();
 
     // Expect menu ont to be attached.
-    await expectAsync(() => menu.debugElement).not.toBeAttached();
+    await expect.poll(() => menu.debugElement).not.toBeAttached();
   });
 
   it('should not display toolbar button if menu is empty', async () => {
@@ -485,7 +483,7 @@ describe('Toolbar', () => {
 
     // Expect toolbar.
     const toolbar = new ToolbarPO(fixture, {cssClass: 'testee'});
-    await expectAsync(toolbar).toEqualToolbar([
+    await expect(toolbar).toEqualToolbar([
       {type: 'menu-item', label: 'label-1'},
     ]);
   });
@@ -516,7 +514,7 @@ describe('Toolbar', () => {
 
     // Expect toolbar.
     const toolbar = new ToolbarPO(fixture, {cssClass: 'testee'});
-    await expectAsync(toolbar).toEqualToolbar([
+    await expect(toolbar).toEqualToolbar([
       {type: 'menu-item', label: 'label-1'},
     ]);
   });
@@ -561,32 +559,32 @@ describe('Toolbar', () => {
         // Click button in toolbar 1.
         toolbar1.button({cssClass: 'testee'}).nativeElement.click();
         await fixture.whenStable();
-        await expectAsync(toolbar1).toEqualToolbar([{type: 'menu-item', checked: true}]);
-        await expectAsync(toolbar2).toEqualToolbar([{type: 'menu-item', checked: true}]);
+        await expect(toolbar1).toEqualToolbar([{type: 'menu-item', checked: true}]);
+        await expect(toolbar2).toEqualToolbar([{type: 'menu-item', checked: true}]);
 
         // Set context on toolbar 1.
         fixture.componentInstance.contextToolbar1.set(new Map().set('context', 'A'));
         await fixture.whenStable();
-        await expectAsync(toolbar1).toEqualToolbar([{type: 'menu-item', checked: false}]);
-        await expectAsync(toolbar2).toEqualToolbar([{type: 'menu-item', checked: true}]);
+        await expect(toolbar1).toEqualToolbar([{type: 'menu-item', checked: false}]);
+        await expect(toolbar2).toEqualToolbar([{type: 'menu-item', checked: true}]);
 
         // Set context on toolbar 2.
         fixture.componentInstance.contextToolbar2.set(new Map().set('context', 'B'));
         await fixture.whenStable();
-        await expectAsync(toolbar1).toEqualToolbar([{type: 'menu-item', checked: false}]);
-        await expectAsync(toolbar2).toEqualToolbar([{type: 'menu-item', checked: false}]);
+        await expect(toolbar1).toEqualToolbar([{type: 'menu-item', checked: false}]);
+        await expect(toolbar2).toEqualToolbar([{type: 'menu-item', checked: false}]);
 
         // Click button in toolbar 1.
         toolbar1.button({cssClass: 'testee'}).nativeElement.click();
         await fixture.whenStable();
-        await expectAsync(toolbar1).toEqualToolbar([{type: 'menu-item', checked: true}]);
-        await expectAsync(toolbar2).toEqualToolbar([{type: 'menu-item', checked: false}]);
+        await expect(toolbar1).toEqualToolbar([{type: 'menu-item', checked: true}]);
+        await expect(toolbar2).toEqualToolbar([{type: 'menu-item', checked: false}]);
 
         // Click button in toolbar 2.
         toolbar2.button({cssClass: 'testee'}).nativeElement.click();
         await fixture.whenStable();
-        await expectAsync(toolbar1).toEqualToolbar([{type: 'menu-item', checked: true}]);
-        await expectAsync(toolbar2).toEqualToolbar([{type: 'menu-item', checked: true}]);
+        await expect(toolbar1).toEqualToolbar([{type: 'menu-item', checked: true}]);
+        await expect(toolbar2).toEqualToolbar([{type: 'menu-item', checked: true}]);
       });
 
       it('should inherit context from environment', async () => {
@@ -628,37 +626,37 @@ describe('Toolbar', () => {
         const toolbar = new ToolbarPO(fixture, {selector: 'sci-toolbar'});
 
         // Expect toolbar.
-        await expectAsync(toolbar).toEqualToolbar([]);
+        await expect(toolbar).toEqualToolbar([]);
 
         // Set root context to A.
         rootContext.set(new Map().set('context', 'A'));
         await fixture.whenStable();
-        await expectAsync(toolbar).toEqualToolbar([{type: 'menu-item', icon: 'A'}]);
+        await expect(toolbar).toEqualToolbar([{type: 'menu-item', icon: 'A'}]);
 
         // Set component context to B.
         componentContext.set(new Map().set('context', 'B'));
         await fixture.whenStable();
-        await expectAsync(toolbar).toEqualToolbar([{type: 'menu-item', icon: 'B'}]);
+        await expect(toolbar).toEqualToolbar([{type: 'menu-item', icon: 'B'}]);
 
         // Clear component context.
         componentContext.set(new Map());
         await fixture.whenStable();
-        await expectAsync(toolbar).toEqualToolbar([{type: 'menu-item', icon: 'A'}]);
+        await expect(toolbar).toEqualToolbar([{type: 'menu-item', icon: 'A'}]);
 
         // Set context on toolbar to B.
         fixture.componentInstance.context.set(new Map().set('context', 'B'));
         await fixture.whenStable();
-        await expectAsync(toolbar).toEqualToolbar([{type: 'menu-item', icon: 'B'}]);
+        await expect(toolbar).toEqualToolbar([{type: 'menu-item', icon: 'B'}]);
 
         // Set context on toolbar to C.
         fixture.componentInstance.context.set(new Map().set('context', 'C'));
         await fixture.whenStable();
-        await expectAsync(toolbar).toEqualToolbar([]);
+        await expect(toolbar).toEqualToolbar([]);
 
         // Set context on toolbar to undefined.
         fixture.componentInstance.context.set(new Map().set('context', undefined));
         await fixture.whenStable();
-        await expectAsync(toolbar).toEqualToolbar([]);
+        await expect(toolbar).toEqualToolbar([]);
       });
     });
 
@@ -712,17 +710,17 @@ describe('Toolbar', () => {
         const toolbar = new ToolbarPO(fixture, {selector: 'sci-toolbar'});
 
         // Expect toolbar.
-        await expectAsync(toolbar).toEqualToolbar([{type: 'menu-item', icon: 'A'}]);
+        await expect(toolbar).toEqualToolbar([{type: 'menu-item', icon: 'A'}]);
 
         // Set parent context to B.
         parentContributionContext.set(new Map().set('context', 'B'));
         await fixture.whenStable();
-        await expectAsync(toolbar).toEqualToolbar([]);
+        await expect(toolbar).toEqualToolbar([]);
 
         // Set child context to A.
         childContributionContext.set(new Map().set('context', 'A'));
         await fixture.whenStable();
-        await expectAsync(toolbar).toEqualToolbar([{type: 'menu-item', icon: 'A'}]);
+        await expect(toolbar).toEqualToolbar([{type: 'menu-item', icon: 'A'}]);
 
         // Dispose contribution 1.
         contribution1.dispose();
@@ -732,12 +730,12 @@ describe('Toolbar', () => {
           toolbar.addToolbarButton({icon: `${context.get('context')}`, onSelect: noop});
         }, {requiredContext: new Map().set('context', 'C'), injector: childContributionInjector});
         await fixture.whenStable();
-        await expectAsync(toolbar).toEqualToolbar([]);
+        await expect(toolbar).toEqualToolbar([]);
 
         // Set context on toolbar to C.
         fixture.componentInstance.context.set(new Map().set('context', 'C'));
         await fixture.whenStable();
-        await expectAsync(toolbar).toEqualToolbar([{type: 'menu-item', icon: 'C'}]);
+        await expect(toolbar).toEqualToolbar([{type: 'menu-item', icon: 'C'}]);
 
         // Dispose contribution 2.
         contribution2.dispose();
@@ -747,7 +745,7 @@ describe('Toolbar', () => {
           toolbar.addToolbarButton({icon: `${context.get('context')}`, onSelect: noop});
         }, {requiredContext: new Map().set('context', undefined), injector: childContributionInjector});
         await fixture.whenStable();
-        await expectAsync(toolbar).toEqualToolbar([{type: 'menu-item', icon: 'C'}]);
+        await expect(toolbar).toEqualToolbar([{type: 'menu-item', icon: 'C'}]);
       });
 
       it('should inherit injection tokens from environment', async () => {
@@ -807,7 +805,7 @@ describe('Toolbar', () => {
         const toolbar = new ToolbarPO(fixture, {selector: 'sci-toolbar'});
 
         // Expect toolbar.
-        await expectAsync(toolbar).toEqualToolbar([{type: 'menu-item', label: '[PARENT_PROVIDER=parent, CHILD_PROVIDER=child, TOKEN=level-2-A]'}]);
+        await expect(toolbar).toEqualToolbar([{type: 'menu-item', label: '[PARENT_PROVIDER=parent, CHILD_PROVIDER=child, TOKEN=level-2-A]'}]);
       });
 
       it('should require any context value (*)', async () => {
@@ -837,27 +835,27 @@ describe('Toolbar', () => {
         const toolbar = new ToolbarPO(fixture, {selector: 'sci-toolbar'});
 
         // Expect toolbar.
-        await expectAsync(toolbar).toEqualToolbar([]);
+        await expect(toolbar).toEqualToolbar([]);
 
         // Set context on toolbar to A.
         fixture.componentInstance.context.set(new Map().set('context', 'A'));
         await fixture.whenStable();
-        await expectAsync(toolbar).toEqualToolbar([{type: 'menu-item', icon: 'A'}]);
+        await expect(toolbar).toEqualToolbar([{type: 'menu-item', icon: 'A'}]);
 
         // Set context on toolbar to B.
         fixture.componentInstance.context.set(new Map().set('context', 'B'));
         await fixture.whenStable();
-        await expectAsync(toolbar).toEqualToolbar([{type: 'menu-item', icon: 'B'}]);
+        await expect(toolbar).toEqualToolbar([{type: 'menu-item', icon: 'B'}]);
 
         // Set context on toolbar to undefined.
         fixture.componentInstance.context.set(new Map().set('context', undefined));
         await fixture.whenStable();
-        await expectAsync(toolbar).toEqualToolbar([]);
+        await expect(toolbar).toEqualToolbar([]);
 
         // Clear context on toolbar.
         fixture.componentInstance.context.set(new Map());
         await fixture.whenStable();
-        await expectAsync(toolbar).toEqualToolbar([]);
+        await expect(toolbar).toEqualToolbar([]);
       });
     });
 
@@ -882,7 +880,7 @@ describe('Toolbar', () => {
           ],
         })
         class SpecTesteeComponent {
-          public acceleratorTargets = signal<Element[] | null>(null);
+          public acceleratorTargets = signal<Element[] | undefined>(undefined);
         }
 
         TestBed.configureTestingModule({
@@ -900,7 +898,7 @@ describe('Toolbar', () => {
         const acceleratorTarget4 = document.querySelector('div#accelerator-target-4')!;
 
         // Spy console.
-        const spy = spyOn(console, 'log').and.callThrough();
+        const spy = vi.spyOn(console, 'log');
 
         // Contribute to toolbar.
         contributeMenu('toolbar:testee', toolbar => {
@@ -909,12 +907,12 @@ describe('Toolbar', () => {
         await fixture.whenStable();
 
         const toolbar = new ToolbarPO(fixture, {selector: 'sci-toolbar'});
-        await expectAsync(toolbar).toEqualToolbar([{type: 'menu-item', icon: 'icon'}]);
+        await expect(toolbar).toEqualToolbar([{type: 'menu-item', icon: 'icon'}]);
 
         // Press alt-1 on document.
         document.dispatchEvent(new KeyboardEvent('keydown', {key: '1', altKey: true}));
         expect(console.log).toHaveBeenCalledWith('onSelect item');
-        spy.calls.reset();
+        spy.mockClear();
 
         // Set accelerator target 1 on root.
         rootAcceleratorTargets.set([acceleratorTarget1]);
@@ -923,12 +921,12 @@ describe('Toolbar', () => {
         // Press alt-1 on accelerator target 1.
         acceleratorTarget1.dispatchEvent(new KeyboardEvent('keydown', {key: '1', altKey: true}));
         expect(console.log).toHaveBeenCalledWith('onSelect item');
-        spy.calls.reset();
+        spy.mockClear();
 
         // Press alt-1 on document.
         document.dispatchEvent(new KeyboardEvent('keydown', {key: '1', altKey: true}));
         expect(console.log).not.toHaveBeenCalledWith('onSelect item');
-        spy.calls.reset();
+        spy.mockClear();
 
         // Set accelerator target 2 on child.
         childAcceleratorTargets.set([acceleratorTarget2]);
@@ -937,17 +935,17 @@ describe('Toolbar', () => {
         // Press alt-1 on accelerator target 1.
         acceleratorTarget1.dispatchEvent(new KeyboardEvent('keydown', {key: '1', altKey: true}));
         expect(console.log).toHaveBeenCalledWith('onSelect item');
-        spy.calls.reset();
+        spy.mockClear();
 
         // Press alt-1 on accelerator target 2.
         acceleratorTarget2.dispatchEvent(new KeyboardEvent('keydown', {key: '1', altKey: true}));
         expect(console.log).toHaveBeenCalledWith('onSelect item');
-        spy.calls.reset();
+        spy.mockClear();
 
         // Press alt-1 on document.
         document.dispatchEvent(new KeyboardEvent('keydown', {key: '1', altKey: true}));
         expect(console.log).not.toHaveBeenCalledWith('onSelect item');
-        spy.calls.reset();
+        spy.mockClear();
 
         // Set accelerator target 1 and target 3 on root.
         rootAcceleratorTargets.set([acceleratorTarget1, acceleratorTarget3]);
@@ -956,22 +954,22 @@ describe('Toolbar', () => {
         // Press alt-1 on accelerator target 1.
         acceleratorTarget1.dispatchEvent(new KeyboardEvent('keydown', {key: '1', altKey: true}));
         expect(console.log).toHaveBeenCalledWith('onSelect item');
-        spy.calls.reset();
+        spy.mockClear();
 
         // Press alt-1 on accelerator target 2.
         acceleratorTarget2.dispatchEvent(new KeyboardEvent('keydown', {key: '1', altKey: true}));
         expect(console.log).toHaveBeenCalledWith('onSelect item');
-        spy.calls.reset();
+        spy.mockClear();
 
         // Press alt-1 on accelerator target 3.
         acceleratorTarget3.dispatchEvent(new KeyboardEvent('keydown', {key: '1', altKey: true}));
         expect(console.log).toHaveBeenCalledWith('onSelect item');
-        spy.calls.reset();
+        spy.mockClear();
 
         // Press alt-1 on document.
         document.dispatchEvent(new KeyboardEvent('keydown', {key: '1', altKey: true}));
         expect(console.log).not.toHaveBeenCalledWith('onSelect item');
-        spy.calls.reset();
+        spy.mockClear();
 
         // Set accelerator target 4 on toolbar.
         fixture.componentInstance.acceleratorTargets.set([acceleratorTarget4]);
@@ -980,27 +978,27 @@ describe('Toolbar', () => {
         // Press alt-1 on accelerator target 1.
         acceleratorTarget1.dispatchEvent(new KeyboardEvent('keydown', {key: '1', altKey: true}));
         expect(console.log).not.toHaveBeenCalledWith('onSelect item');
-        spy.calls.reset();
+        spy.mockClear();
 
         // Press alt-1 on accelerator target 2.
         acceleratorTarget2.dispatchEvent(new KeyboardEvent('keydown', {key: '1', altKey: true}));
         expect(console.log).not.toHaveBeenCalledWith('onSelect item');
-        spy.calls.reset();
+        spy.mockClear();
 
         // Press alt-1 on accelerator target 3.
         acceleratorTarget3.dispatchEvent(new KeyboardEvent('keydown', {key: '1', altKey: true}));
         expect(console.log).not.toHaveBeenCalledWith('onSelect item');
-        spy.calls.reset();
+        spy.mockClear();
 
         // Press alt-1 on accelerator target 4.
         acceleratorTarget4.dispatchEvent(new KeyboardEvent('keydown', {key: '1', altKey: true}));
         expect(console.log).toHaveBeenCalledWith('onSelect item');
-        spy.calls.reset();
+        spy.mockClear();
 
         // Press alt-1 on document.
         document.dispatchEvent(new KeyboardEvent('keydown', {key: '1', altKey: true}));
         expect(console.log).not.toHaveBeenCalledWith('onSelect item');
-        spy.calls.reset();
+        spy.mockClear();
       });
     });
   });
@@ -1027,7 +1025,7 @@ describe('Toolbar', () => {
 
       // Expect toolbar.
       const toolbar = new ToolbarPO(fixture, {cssClass: 'testee'});
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {
           type: 'menu-item',
           icon: 'testee-1',
@@ -1044,7 +1042,7 @@ describe('Toolbar', () => {
 
       // Update icon.
       icon.set('TESTEE-2');
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {
           type: 'menu-item',
           icon: 'testee-1',
@@ -1080,7 +1078,7 @@ describe('Toolbar', () => {
 
       // Expect toolbar.
       const toolbar = new ToolbarPO(fixture, {cssClass: 'testee'});
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {
           type: 'menu-item',
           label: 'testee-1',
@@ -1097,7 +1095,7 @@ describe('Toolbar', () => {
 
       // Update label.
       label.set('TESTEE-2');
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {
           type: 'menu-item',
           label: 'testee-1',
@@ -1141,7 +1139,7 @@ describe('Toolbar', () => {
 
       // Expect toolbar.
       const toolbar = new ToolbarPO(fixture, {cssClass: 'testee'});
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {
           type: 'menu-item',
           tooltip: 'testee',
@@ -1164,7 +1162,7 @@ describe('Toolbar', () => {
         },
         {
           type: 'menu-item',
-          tooltip: 'testee (Ctrl+3)',
+          tooltip: `testee (${ctrlKeySymbol}+3)`,
         },
         {
           type: 'menu-item',
@@ -1172,25 +1170,25 @@ describe('Toolbar', () => {
         },
         {
           type: 'menu-item',
-          tooltip: 'testee (Ctrl+Shift+5)',
+          tooltip: `testee (${ctrlKeySymbol}+Shift+5)`,
         },
         {
           type: 'menu-item',
-          tooltip: 'testee (Ctrl+Alt+6)',
+          tooltip: `testee (${ctrlKeySymbol}+Alt+6)`,
         },
         {
           type: 'menu-item',
-          tooltip: 'testee (Ctrl+Shift+Alt+7)',
+          tooltip: `testee (${ctrlKeySymbol}+Shift+Alt+7)`,
         },
         {
           type: 'menu-item',
-          tooltip: 'testee (Ctrl+Space)',
+          tooltip: `testee (${ctrlKeySymbol}+Space)`,
         },
       ]);
 
       // Update tooltip.
       tooltip.set('TESTEE-1');
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {
           type: 'menu-item',
           tooltip: 'testee',
@@ -1213,7 +1211,7 @@ describe('Toolbar', () => {
         },
         {
           type: 'menu-item',
-          tooltip: 'testee (Ctrl+3)',
+          tooltip: `testee (${ctrlKeySymbol}+3)`,
         },
         {
           type: 'menu-item',
@@ -1221,19 +1219,19 @@ describe('Toolbar', () => {
         },
         {
           type: 'menu-item',
-          tooltip: 'testee (Ctrl+Shift+5)',
+          tooltip: `testee (${ctrlKeySymbol}+Shift+5)`,
         },
         {
           type: 'menu-item',
-          tooltip: 'testee (Ctrl+Alt+6)',
+          tooltip: `testee (${ctrlKeySymbol}+Alt+6)`,
         },
         {
           type: 'menu-item',
-          tooltip: 'testee (Ctrl+Shift+Alt+7)',
+          tooltip: `testee (${ctrlKeySymbol}+Shift+Alt+7)`,
         },
         {
           type: 'menu-item',
-          tooltip: 'testee (Ctrl+Space)',
+          tooltip: `testee (${ctrlKeySymbol}+Space)`,
         },
       ]);
     });
@@ -1259,7 +1257,7 @@ describe('Toolbar', () => {
 
       // Expect toolbar.
       const toolbar = new ToolbarPO(fixture, {cssClass: 'testee'});
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {
           type: 'menu-item',
           icon: 'icon-1',
@@ -1284,7 +1282,7 @@ describe('Toolbar', () => {
 
       // Update disabled.
       disabled.set(false);
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {
           type: 'menu-item',
           icon: 'icon-1',
@@ -1329,7 +1327,7 @@ describe('Toolbar', () => {
 
       // Expect toolbar.
       const toolbar = new ToolbarPO(fixture, {cssClass: 'testee'});
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {
           type: 'menu-item',
           checked: false,
@@ -1350,7 +1348,7 @@ describe('Toolbar', () => {
 
       // Update checked.
       checked.set(false);
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {
           type: 'menu-item',
           checked: false,
@@ -1391,7 +1389,7 @@ describe('Toolbar', () => {
 
       // Expect toolbar.
       const toolbar = new ToolbarPO(fixture, {cssClass: 'testee'});
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {
           type: 'menu-item',
           icon: 'icon-1',
@@ -1408,7 +1406,7 @@ describe('Toolbar', () => {
 
       // Update visible.
       visible.set(false);
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {
           type: 'menu-item',
           icon: 'icon-1',
@@ -1436,7 +1434,7 @@ describe('Toolbar', () => {
       await fixture.whenStable();
 
       // Spy console.
-      spyOn(console, 'log').and.callThrough();
+      vi.spyOn(console, 'log');
 
       const toolbar = new ToolbarPO(fixture, {cssClass: 'testee'});
 
@@ -1465,7 +1463,7 @@ describe('Toolbar', () => {
       await fixture.whenStable();
 
       // Spy console.
-      spyOn(console, 'log').and.callThrough();
+      vi.spyOn(console, 'log');
 
       // Press alt-1 on document.
       document.dispatchEvent(new KeyboardEvent('keydown', {key: '1', altKey: true}));
@@ -1491,7 +1489,7 @@ describe('Toolbar', () => {
 
       // Expect toolbar.
       const toolbar = new ToolbarPO(fixture, {cssClass: 'testee'});
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {
           type: 'menu-item',
           cssClass: ['testee-1', 'testee-2'],
@@ -1514,7 +1512,7 @@ describe('Toolbar', () => {
 
       // Expect toolbar.
       const toolbar = new ToolbarPO(fixture, {cssClass: 'testee'});
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {
           type: 'menu-item',
           attributes: {attr1: 'testee-1', attr2: 'testee-2'},
@@ -1541,7 +1539,7 @@ describe('Toolbar', () => {
       await fixture.whenStable();
 
       // Spy console.
-      spyOn(console, 'log').and.callThrough();
+      vi.spyOn(console, 'log');
 
       const toolbar = new ToolbarPO(fixture, {cssClass: 'testee'});
 
@@ -1574,7 +1572,7 @@ describe('Toolbar', () => {
 
       // Expect menu.
       const menu = new MenuPO(fixture);
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {
           type: 'menu-item',
           label: 'label',
@@ -1600,7 +1598,7 @@ describe('Toolbar', () => {
 
       // Expect toolbar.
       const toolbar = new ToolbarPO(fixture, {cssClass: 'testee'});
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {
           type: 'menu-item',
           control: {selector: 'spec-control'},
@@ -1624,7 +1622,7 @@ describe('Toolbar', () => {
 
       // Expect toolbar.
       const toolbar = new ToolbarPO(fixture, {cssClass: 'testee'});
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {
           type: 'menu-item',
           tooltip: 'testee',
@@ -1648,7 +1646,7 @@ describe('Toolbar', () => {
 
       // Expect toolbar.
       const toolbar = new ToolbarPO(fixture, {cssClass: 'testee'});
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {
           type: 'menu-item',
           cssClass: ['testee-1', 'testee-2'],
@@ -1672,7 +1670,7 @@ describe('Toolbar', () => {
 
       // Expect toolbar.
       const toolbar = new ToolbarPO(fixture, {cssClass: 'testee'});
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {
           type: 'menu-item',
           attributes: {attr1: 'testee-1', attr2: 'testee-2'},
@@ -1703,7 +1701,7 @@ describe('Toolbar', () => {
 
       // Expect toolbar.
       const toolbar = new ToolbarPO(fixture, {cssClass: 'testee'});
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {
           type: 'menu',
           icon: 'testee-1',
@@ -1720,7 +1718,7 @@ describe('Toolbar', () => {
 
       // Update icon.
       icon.set('TESTEE-2');
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {
           type: 'menu',
           icon: 'testee-1',
@@ -1756,7 +1754,7 @@ describe('Toolbar', () => {
 
       // Expect toolbar.
       const toolbar = new ToolbarPO(fixture, {cssClass: 'testee'});
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {
           type: 'menu',
           label: 'testee-1',
@@ -1773,7 +1771,7 @@ describe('Toolbar', () => {
 
       // Update label.
       label.set('TESTEE-2');
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {
           type: 'menu',
           label: 'testee-1',
@@ -1808,7 +1806,7 @@ describe('Toolbar', () => {
 
       // Expect toolbar.
       const toolbar = new ToolbarPO(fixture, {cssClass: 'testee'});
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {
           type: 'menu',
           tooltip: 'testee-1',
@@ -1821,7 +1819,7 @@ describe('Toolbar', () => {
 
       // Update tooltip.
       tooltip.set('TESTEE-2');
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {
           type: 'menu',
           tooltip: 'testee-1',
@@ -1854,7 +1852,7 @@ describe('Toolbar', () => {
 
       // Expect toolbar.
       const toolbar = new ToolbarPO(fixture, {cssClass: 'testee'});
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {
           type: 'menu',
           label: 'label-1',
@@ -1879,7 +1877,7 @@ describe('Toolbar', () => {
 
       // Update disabled.
       disabled.set(false);
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {
           type: 'menu',
           label: 'label-1',
@@ -1924,7 +1922,7 @@ describe('Toolbar', () => {
 
       // Expect toolbar.
       const toolbar = new ToolbarPO(fixture, {cssClass: 'testee'});
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {
           type: 'menu',
           visualMenuIndicator: true,
@@ -2072,7 +2070,7 @@ describe('Toolbar', () => {
       expect(menu.viewport!.nativeElement.getBoundingClientRect().height).toEqual(200);
 
       // Expect menu.
-      await expectAsync(menu).toEqualMenu([
+      await expect(menu).toEqualMenu([
         {type: 'menu-item', label: 'label'},
         {type: 'menu-item', label: 'label'},
         {type: 'menu-item', label: 'label'},
@@ -2111,7 +2109,7 @@ describe('Toolbar', () => {
 
       // Expect toolbar.
       const toolbar = new ToolbarPO(fixture, {cssClass: 'testee'});
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {
           type: 'menu',
           cssClass: ['testee-1', 'testee-2'],
@@ -2135,7 +2133,7 @@ describe('Toolbar', () => {
 
       // Expect toolbar.
       const toolbar = new ToolbarPO(fixture, {cssClass: 'testee'});
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {
           type: 'menu',
           attributes: {attr1: 'testee-1', attr2: 'testee-2'},
@@ -2169,13 +2167,13 @@ describe('Toolbar', () => {
 
       // Expect toolbar.
       const toolbar = new ToolbarPO(fixture, {cssClass: 'testee'});
-      await expectAsync(toolbar).toEqualToolbar([]);
+      await expect(toolbar).toEqualToolbar([]);
 
       // Show toolbar item.
       itemVisible.set(true);
 
       // Expect toolbar.
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {
           type: 'group',
           children: [
@@ -2188,7 +2186,7 @@ describe('Toolbar', () => {
       itemVisible.set(false);
 
       // Expect toolbar.
-      await expectAsync(toolbar).toEqualToolbar([]);
+      await expect(toolbar).toEqualToolbar([]);
     });
 
     it('should call toolbar factory function only when tracked signal changes', async () => {
@@ -2221,7 +2219,7 @@ describe('Toolbar', () => {
       // Expect toolbar.
       const toolbar = new ToolbarPO(fixture, {cssClass: 'testee'});
       expect(contribution1.callCount).toBe(1);
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {type: 'menu-item', icon: 'icon-1'},
       ]);
 
@@ -2236,7 +2234,7 @@ describe('Toolbar', () => {
       // Expect toolbar.
       expect(contribution1.callCount).toBe(1);
       expect(contribution2.callCount).toBe(1);
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {type: 'menu-item', icon: 'icon-1'},
         {
           type: 'group',
@@ -2292,7 +2290,7 @@ describe('Toolbar', () => {
       // Expect toolbar.
       const toolbar = new ToolbarPO(fixture, {cssClass: 'testee'});
       expect(contribution1.callCount).toBe(1);
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {type: 'menu-item', icon: 'icon-1'},
       ]);
 
@@ -2306,7 +2304,7 @@ describe('Toolbar', () => {
       // Expect toolbar.
       expect(contribution1.callCount).toBe(1);
       expect(contribution2.callCount).toBe(1);
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {type: 'menu-item', icon: 'icon-1'},
         {
           type: 'group',
@@ -2323,7 +2321,7 @@ describe('Toolbar', () => {
       // Expect factory function not to be called again.
       expect(contribution1.callCount).toBe(1);
       expect(contribution2.callCount).toBe(1);
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {type: 'menu-item', icon: 'icon-1a'},
         {
           type: 'group',
@@ -2340,7 +2338,7 @@ describe('Toolbar', () => {
       // Expect factory function not to be called again.
       expect(contribution1.callCount).toBe(1);
       expect(contribution2.callCount).toBe(1);
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {type: 'menu-item', icon: 'icon-1a'},
         {
           type: 'group',
@@ -2372,7 +2370,7 @@ describe('Toolbar', () => {
 
       // Expect toolbar.
       const toolbar = new ToolbarPO(fixture, {cssClass: 'testee'});
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {
           type: 'group',
           children: [
@@ -2413,7 +2411,7 @@ describe('Toolbar', () => {
 
       // Update disabled.
       disabled.set(false);
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {
           type: 'group',
           children: [
@@ -2469,7 +2467,7 @@ describe('Toolbar', () => {
 
       // Expect toolbar.
       const toolbar = new ToolbarPO(fixture, {cssClass: 'testee'});
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {
           type: 'group',
           cssClass: ['testee-1', 'testee-2'],
@@ -2502,7 +2500,7 @@ describe('Toolbar', () => {
 
       // Expect toolbar.
       const toolbar = new ToolbarPO(fixture, {cssClass: 'testee'});
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {
           type: 'menu-item',
           icon: 'icon-testee',
@@ -2544,7 +2542,7 @@ describe('Toolbar', () => {
 
       // Expect toolbar.
       const toolbar = new ToolbarPO(fixture, {cssClass: 'testee'});
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {
           type: 'menu-item',
           icon: 'icon-1',
@@ -2586,7 +2584,7 @@ describe('Toolbar', () => {
 
       // Expect toolbar.
       const toolbar = new ToolbarPO(fixture, {cssClass: 'testee'});
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {
           type: 'menu-item',
           icon: 'icon-1',
@@ -2628,7 +2626,7 @@ describe('Toolbar', () => {
 
       // Expect toolbar.
       const toolbar = new ToolbarPO(fixture, {cssClass: 'testee'});
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {
           type: 'menu-item',
           icon: 'icon-1',
@@ -2671,7 +2669,7 @@ describe('Toolbar', () => {
 
       // Expect toolbar.
       const toolbar = new ToolbarPO(fixture, {cssClass: 'testee'});
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {
           type: 'menu-item',
           icon: 'icon-1',
@@ -2714,7 +2712,7 @@ describe('Toolbar', () => {
 
       // Expect toolbar.
       const toolbar = new ToolbarPO(fixture, {cssClass: 'testee'});
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {
           type: 'menu-item',
           icon: 'icon-1',
@@ -2757,7 +2755,7 @@ describe('Toolbar', () => {
 
       // Expect toolbar.
       const toolbar = new ToolbarPO(fixture, {cssClass: 'testee'});
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {
           type: 'menu-item',
           icon: 'icon-1',
@@ -2805,7 +2803,7 @@ describe('Toolbar', () => {
 
       // Expect toolbar.
       const toolbar = new ToolbarPO(fixture, {cssClass: 'testee'});
-      await expectAsync(toolbar).toEqualToolbar([
+      await expect(toolbar).toEqualToolbar([
         {
           type: 'menu-item',
           icon: 'icon-1',

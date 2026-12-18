@@ -8,41 +8,40 @@
  * SPDX-License-Identifier: EPL-2.0
  */
 
-import CustomMatcherResult = jasmine.CustomMatcherResult;
-import CustomAsyncMatcher = jasmine.CustomAsyncMatcher;
+import type {MatcherResult} from 'vitest';
 import {retryOnError} from '@scion/toolkit/testing';
 import {Arrays} from '@scion/toolkit/util';
 import {MenubarItemPO, MenubarPO} from '../../../menubar/menubar.po';
 import {ExpectedSciMenuItem} from './custom-matcher.model';
 
+declare module 'vitest' {
+  interface Assertion {
+    toEqualMenubar(expected: ExpectedSciMenuItem[]): Promise<void>;
+  }
+}
+
 /**
- * Provides the implementation of {@link CustomAsyncMatcherFactories#toEqualMenubar}.
+ * Provides the implementation of {@link Assertion.toEqualMenubar}.
  */
-export const toEqualMenubarCustomMatcher: jasmine.CustomAsyncMatcherFactories = {
-  toEqualMenubar: (): CustomAsyncMatcher => {
-    return {
-      async compare(actual: MenubarPO, expected: ExpectedSciMenuItem[], failOutput: string | undefined): Promise<CustomMatcherResult> {
-        try {
-          await retryOnError(() => {
-            assertMenubar(expected, actual);
-          });
-          return pass();
-        }
-        catch (error) {
-          return fail(error instanceof Error ? error.message : `${error}`);
-        }
+export async function toEqualMenubar(actual: MenubarPO, expected: ExpectedSciMenuItem[]): Promise<Awaited<MatcherResult>> {
+  try {
+    await retryOnError(() => {
+      assertMenubar(expected, actual);
+    });
+    return pass();
+  }
+  catch (error) {
+    return fail(error instanceof Error ? error.message : `${error}`);
+  }
 
-        function pass(): CustomMatcherResult {
-          return {pass: true};
-        }
+  function pass(): Awaited<MatcherResult> {
+    return {pass: true, message: () => 'Expected menubar not to match.'};
+  }
 
-        function fail(message: string): CustomMatcherResult {
-          return {pass: false, message: message.concat(failOutput ? ` (${failOutput})` : '')};
-        }
-      },
-    };
-  },
-};
+  function fail(message: string): Awaited<MatcherResult> {
+    return {pass: false, message: () => message};
+  }
+}
 
 export function assertMenubar(expected: ExpectedSciMenuItem[], menubar: MenubarPO): void {
   assertMenubarItems(expected, menubar.items());

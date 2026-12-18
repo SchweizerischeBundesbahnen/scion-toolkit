@@ -59,18 +59,18 @@ describe('Operators', () => {
         });
 
         // THEN
-        expect(NgZone.isInAngularZone()).toBeTrue();
-        expect(insideAngularCaptor.onConstruct).toBeFalse();
-        expect(insideAngularCaptor.onNextBeforeSubscribeIn).toBeFalse();
-        expect(insideAngularCaptor.onNextAfterSubscribeIn).toBeFalse();
-        expect(insideAngularCaptor.onNextAfterObserveIn).toBeTrue();
-        expect(insideAngularCaptor.onNext).toBeTrue();
-        expect(insideAngularCaptor.onComplete).toBeTrue();
+        expect(NgZone.isInAngularZone()).toBe(true);
+        expect(insideAngularCaptor.onConstruct).toBe(false);
+        expect(insideAngularCaptor.onNextBeforeSubscribeIn).toBe(false);
+        expect(insideAngularCaptor.onNextAfterSubscribeIn).toBe(false);
+        expect(insideAngularCaptor.onNextAfterObserveIn).toBe(true);
+        expect(insideAngularCaptor.onNext).toBe(true);
+        expect(insideAngularCaptor.onComplete).toBe(true);
 
         subscription.unsubscribe();
 
-        expect(insideAngularCaptor.onTeardown).toBeFalse();
-        expect(insideAngularCaptor.onFinalize).toBeTrue();
+        expect(insideAngularCaptor.onTeardown).toBe(false);
+        expect(insideAngularCaptor.onFinalize).toBe(true);
       });
     });
   });

@@ -24,8 +24,8 @@ describe('ɵcreateDestroyableInjector', () => {
     parentInjector.destroy();
 
     // Expect injectors to be destroyed.
-    expect(parentDestroyRef.destroyed).toBeTrue();
-    expect(childDestroyRef.destroyed).toBeTrue();
+    expect(parentDestroyRef.destroyed).toBe(true);
+    expect(childDestroyRef.destroyed).toBe(true);
   });
 
   it('should destroy providers when parent injector is destroyed', async () => {
@@ -50,7 +50,7 @@ describe('ɵcreateDestroyableInjector', () => {
     parentInjector.destroy();
 
     // Expect provider to be destroyed.
-    expect(providerDestroyed).toBeTrue();
+    expect(providerDestroyed).toBe(true);
   });
 
   it('should destroy providers when injector is destroyed', async () => {
@@ -73,7 +73,7 @@ describe('ɵcreateDestroyableInjector', () => {
     injector.destroy();
 
     // Expect provider to be destroyed.
-    expect(providerDestroyed).toBeTrue();
+    expect(providerDestroyed).toBe(true);
   });
 
   it('should not error when destroying already destroyed injector', async () => {
@@ -97,8 +97,8 @@ describe('ɵcreateDestroyableInjector', () => {
     currentInjector.destroy();
 
     // Expect injectors to be destroyed.
-    expect(currentDestroyRef.destroyed).toBeTrue();
-    expect(childDestroyRef.destroyed).toBeTrue();
+    expect(currentDestroyRef.destroyed).toBe(true);
+    expect(childDestroyRef.destroyed).toBe(true);
   });
 
   /**
@@ -113,7 +113,7 @@ describe('ɵcreateDestroyableInjector', () => {
     parentInjector.destroy();
 
     // Expect child injector not to be destroyed.
-    expect(childDestroyRef.destroyed).toBeFalse();
+    expect(childDestroyRef.destroyed).toBe(false);
 
     // Expect error when destroying already destroyed injector.
     expect(() => parentInjector.destroy()).toThrow();
@@ -127,23 +127,23 @@ describe('ɵSingleActiveInjectorFactory', () => {
 
     const factory = new ɵSingleActiveInjectorFactory({parent: parentInjector});
     const destroyRefInjector1 = factory.create().get(DestroyRef);
-    expect(destroyRefInjector1.destroyed).toBeFalse();
+    expect(destroyRefInjector1.destroyed).toBe(false);
 
     // Create new injector.
     const destroyRefInjector2 = factory.create().get(DestroyRef);
-    expect(destroyRefInjector1.destroyed).toBeTrue();
-    expect(destroyRefInjector2.destroyed).toBeFalse();
+    expect(destroyRefInjector1.destroyed).toBe(true);
+    expect(destroyRefInjector2.destroyed).toBe(false);
 
     // Create new injector.
     const destroyRefInjector3 = factory.create().get(DestroyRef);
-    expect(destroyRefInjector1.destroyed).toBeTrue();
-    expect(destroyRefInjector2.destroyed).toBeTrue();
-    expect(destroyRefInjector3.destroyed).toBeFalse();
+    expect(destroyRefInjector1.destroyed).toBe(true);
+    expect(destroyRefInjector2.destroyed).toBe(true);
+    expect(destroyRefInjector3.destroyed).toBe(false);
 
     // Destroy parent injector.
     parentInjector.destroy();
-    expect(destroyRefInjector1.destroyed).toBeTrue();
-    expect(destroyRefInjector2.destroyed).toBeTrue();
-    expect(destroyRefInjector3.destroyed).toBeTrue();
+    expect(destroyRefInjector1.destroyed).toBe(true);
+    expect(destroyRefInjector2.destroyed).toBe(true);
+    expect(destroyRefInjector3.destroyed).toBe(true);
   });
 });
