@@ -101,15 +101,15 @@
     "angular-eslint": "22.5.0",
     "conventional-changelog-cli": "5.0.0",
     "cross-env": "10.1.0",
-    "eslint": "10.11.0",
+    "eslint": "10.17.0",
     "markdown-include": "0.4.3",
     "ng-packagr": "22.1.1",
     "npm-run-all2": "9.0.3",
     "serve": "14.2.6",
     "playwright": "1.66.0",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.70.0",
-    "vercel": "54.14.0",
+    "typescript-eslint": "8.79.0",
+    "vercel": "69.11.1",
     "vitest": "5.1.2"
   },
   "repository": {
